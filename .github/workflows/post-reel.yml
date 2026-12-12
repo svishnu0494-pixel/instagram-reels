@@ -9,6 +9,7 @@ on:
     - cron: "30 11 * * *"   # 17:00 IST  mixed topic
     - cron: "30 14 * * *"   # 20:00 IST  daily story series (next part)
     - cron: "30 16 * * *"   # 22:00 IST  mixed topic
+  pull_request:          # test build on pull requests: never posts
   workflow_dispatch:
     inputs:
       kind:
@@ -68,7 +69,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
             python main.py make ${{ steps.pick.outputs.flag }}
           else
             python main.py run ${{ steps.pick.outputs.flag }}
@@ -82,7 +83,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Save posting history and story progress
-        if: always()
+        if: always() && github.event_name != 'pull_request' && inputs.dry_run != true
         run: |
           git config user.name "reel-bot"
           git config user.email "reel-bot@users.noreply.github.com"
