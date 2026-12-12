@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+Values.txt
+
+# local-only folders
+output/
+__pycache__/
+.venv/
+tools/
+Zip file/
+remotion/
+.agents/
+.claude/
+music/*
+!music/README.md
+agent/
+Raw footage/
+Reference/
+skills-lock.json
