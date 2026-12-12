@@ -1,0 +1,64 @@
+"""Remembers what was already posted so topics never repeat."""
+import json
+from datetime import datetime, timezone
+
+from .config import ROOT
+
+STATE_FILE = ROOT / "state" / "history.json"
+
+
+def load() -> dict:
+    if STATE_FILE.exists():
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    return {"posts": []}
+
+
+def recent_titles(limit: int = 60) -> list[str]:
+    return [p["title"] for p in load()["posts"][-limit:]]
+
+
+def next_pillar(pillars: list[str]) -> str:
+    return pillars[len(load()["posts"]) % len(pillars)]
+
+
+def _save(data: dict) -> None:
+    STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    STATE_FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def series() -> dict | None:
+    """The story currently being posted: {"plan": {...}, "next_part": n}, or None."""
+    return load().get("series")
+
+
+def start_series(plan: dict) -> None:
+    data = load()
+    data["series"] = {"plan": plan, "next_part": 1}
+    _save(data)
+
+
+def advance_series() -> None:
+    data = load()
+    s = data.get("series")
+    if not s:
+        return
+    s["next_part"] += 1
+    if s["next_part"] > len(s["plan"]["parts"]):
+        data.setdefault("finished_series", []).append(s["plan"]["title"])
+        data["series"] = None
+    _save(data)
+
+
+def finished_series() -> list[str]:
+    return load().get("finished_series", [])
+
+
+def record(title: str, video: str, media_id: str | None) -> None:
+    data = load()
+    data["posts"].append({
+        "title": title,
+        "video": video,
+        "media_id": media_id,
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
+    _save(data)
