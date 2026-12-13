@@ -32,6 +32,9 @@ series_max_seconds: 95      # story parts run longer, like popular story pages (
 # Story look: drawn cartoon scenes (free Gemini image model, then Pollinations; photos if both fail),
 # original flute + tanpura music (reels/music_gen.py), and a storyteller voice style.
 story_illustrations: true
+# auto: drawn 3D scenes only when the Cloudflare key is set, otherwise sharp photos + presenter (Vishnu liked the
+# morning market look more than the free drawings, 13 Dec). drawn: always draw. photos: never draw.
+story_visuals: "auto"
 story_image_providers: ["cloudflare", "gemini", "pollinations"]
 story_image_model: "gemini-2.5-flash-image"
 story_particles: true        # floating lights, twinkling sparkles, warm glow
