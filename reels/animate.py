@@ -20,7 +20,11 @@ def key_scenes(n_lines: int, count: int) -> list[int]:
 def animate_image(img: Path, prompt: str, out: Path, cfg: dict) -> Path:
     from gradio_client import Client, handle_file
     token = env("HF_TOKEN", required=False)
-    client = Client(cfg.get("hf_video_space", "zerogpu-aoti/wan2-2-fp8da-aoti-faster"), hf_token=token or None)
+    space = cfg.get("hf_video_space", "zerogpu-aoti/wan2-2-fp8da-aoti-faster")
+    try:  # newer gradio_client calls it `token`, older ones `hf_token`
+        client = Client(space, token=token or None)
+    except TypeError:
+        client = Client(space, hf_token=token or None)
     result = client.predict(
         handle_file(str(img)), f"{prompt} {MOTION}"[:900], 6,
         "static, frozen, blurry, distorted face, extra limbs, text, watermark",
