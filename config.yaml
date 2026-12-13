@@ -79,6 +79,11 @@ gemini_tts_voice: "Kore"
 music_dir: "music"
 music_volume: 0.12
 
+# ---- Sound effects (sfx/ folder, made once with earshot; no extra install) ----
+# Soft hit at the start, whoosh on each picture change, pop on key words, ding on the closing line.
+sound_effects: true
+sfx_volume: 0.35             # 0 = silent; keep low so the voice stays clear
+
 # ---- Video ----
 width: 1080
 height: 1920

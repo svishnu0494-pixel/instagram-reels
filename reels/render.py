@@ -149,6 +149,8 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
              f"[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]",
              "-map", "[a]", "-ar", "48000", "mixed.wav"], cwd=work)
         audio = work / "mixed.wav"
+    from .sfx import add_effects
+    audio = add_effects(audio, work / "with_sfx.wav", lines, durations, cfg, cta_last, highlights, GAP)
 
     build_captions(lines, durations, cfg, work / "captions.ass", cta_last, highlights)
     if cfg.get("presenter", True):  # cartoon presenter talking along with the voice, bottom-left
