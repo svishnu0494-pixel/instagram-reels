@@ -58,6 +58,21 @@ class InstagramPublisher:
                 time.sleep(30 * attempt)
         raise AssertionError("unreachable")
 
+    def try_upload_chunked(self, video: Path, caption: str, chunk: int = 4 * 1024 * 1024) -> str:
+        r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
+            "media_type": "REELS", "upload_type": "resumable", "caption": caption, "access_token": self.token})
+        container = self._check(r)
+        uri = container.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{self.version}/{container['id']}"
+        data = video.read_bytes()
+        out = []
+        for off in range(0, len(data), chunk):
+            r = requests.post(uri, data=data[off:off + chunk], timeout=600, headers={
+                "Authorization": f"OAuth {self.token}", "offset": str(off), "file_size": str(len(data))})
+            out.append(f"{off}:{r.status_code} {r.text[:120]}")
+            if not r.ok:
+                break
+        return " | ".join(out)
+
     def try_upload(self, video: Path, caption: str) -> str:
         """Creates a container and uploads the bytes, never publishes. Returns the upload response text."""
         r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
