@@ -7,6 +7,7 @@
   python main.py run --series    # build + post the next part of the daily story series
   python main.py make --series   # build the next story part without posting
   python main.py run --market    # build + post the morning stocks / gold / silver update
+  python main.py scheduled      # what the GitHub schedule runs: works out the IST slot, skips if already posted
   python main.py check           # verify Instagram credentials and posting quota
   python main.py make --demo     # offline smoke test, no API keys needed
   python main.py make --sample   # built-in sample script (skips Claude), real footage + voice
@@ -19,7 +20,8 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 from reels import state
@@ -45,10 +47,24 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40]
 
 
-def build_caption(script: dict, n_tags: int) -> str:
-    tags = " ".join("#" + re.sub(r"[^\w]", "", t) for t in script["hashtags"][:n_tags])
+def build_caption(script: dict, cfg: dict) -> str:
+    tags = " ".join("#" + re.sub(r"[^\w]", "", t) for t in script["hashtags"][:cfg["hashtag_count"]])
+    cta = f"\n\n{cfg['cta_caption']}" if cfg.get("cta_caption") else ""
     credit = f"\n\n{script['photo_credit']}" if script.get("photo_credit") else ""
-    return f"{script['caption']}{credit}\n\n{tags}"
+    return f"{script['caption']}{cta}{credit}\n\n{tags}"
+
+
+def add_cta(script: dict, cfg: dict) -> dict:
+    """Every reel ends with the same share / comment / follow line (voice + screen)."""
+    s = script.get("series")
+    if s and s["part"] < s["total"] and cfg.get("cta_series_line"):
+        line = cfg["cta_series_line"].format(next=s["part"] + 1)
+    else:
+        line = cfg.get("cta_line")
+    if line and not script.get("cta_added"):
+        script["lines"].append({"text": line, "footage_query": cfg.get("cta_footage_query", "smartphone social media")})
+        script["cta_added"] = True
+    return script
 
 
 def demo_clip(i: int, out: Path) -> Path:
@@ -77,7 +93,7 @@ def series_script(cfg: dict) -> dict:
 def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path | None = None,
          series: bool = False, market: bool = False) -> Path:
     from reels.render import render_reel
-    from reels.voice import synthesize
+    from reels.voice import synthesize_all
 
     if demo:
         script, cfg = DEMO_SCRIPT, {**cfg, "voice_provider": "espeak"}
@@ -91,13 +107,15 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script = generate_market_script(cfg, f"{datetime.now():%A %d %B %Y}")
     elif script_file:
         script = json.loads(script_file.read_text(encoding="utf-8"))
-        script.pop("photo_credit", None)
+        script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
         print(f"Writing script ({pillar})...")
         script = generate_script(cfg, pillar, state.recent_titles())
 
+    if not demo:
+        script = add_cta(script, cfg)
     folder = ROOT / "output" / f"{datetime.now():%Y%m%d-%H%M}-{slugify(script['title'])}"
     work = folder / "work"
     work.mkdir(parents=True, exist_ok=True)
@@ -106,7 +124,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 
     lines = [l["text"] for l in script["lines"]]
     print("Recording voiceover...")
-    voices = [synthesize(t, work / f"voice{i:02d}.mp3", cfg) for i, t in enumerate(lines)]
+    voices = synthesize_all(lines, work, cfg)
 
     print("Fetching footage...")
     clips = []
@@ -128,20 +146,49 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 
     (folder / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
     print("Rendering...")
-    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4")
-    (folder / "caption.txt").write_text(build_caption(script, cfg["hashtag_count"]), encoding="utf-8")
+    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")))
+    (folder / "caption.txt").write_text(build_caption(script, cfg), encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     print(f"Done: {video}")
     return folder
 
 
-def post(cfg: dict, folder: Path) -> str:
+# IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
+# (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
+# the first run that succeeds posts and the later ones skip.
+SLOTS = {8: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
+EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
+
+
+def current_slot(now: datetime) -> tuple[str, str] | None:
+    for hour, kind in SLOTS.items():
+        at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
+        if at - EARLY <= now <= at + LATE:
+            return f"{at:%Y-%m-%d %H:00}", kind
+    return None
+
+
+def scheduled(cfg: dict) -> None:
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    slot = current_slot(now)
+    if not slot:
+        print(f"{now:%H:%M} IST is not in a posting slot; nothing to do.")
+        return
+    key, kind = slot
+    if state.slot_done(key):
+        print(f"Slot {key} IST already posted; skipping.")
+        return
+    print(f"Posting slot {key} IST ({kind})")
+    post(cfg, make(cfg, series=kind == "series", market=kind == "market"), slot=key)
+
+
+def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     from reels.instagram import InstagramPublisher
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     caption = (folder / "caption.txt").read_text(encoding="utf-8")
     print("Uploading to Instagram...")
     media_id = InstagramPublisher(cfg).publish_reel(folder / "reel.mp4", caption)
-    state.record(script["title"], str(folder.relative_to(ROOT)), media_id)
+    state.record(script["title"], str(folder.relative_to(ROOT)), media_id, slot)
     if script.get("series"):
         state.advance_series()
     print(f"Published Reel, media id {media_id}")
@@ -157,7 +204,7 @@ def main() -> None:
     m.add_argument("--market", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
-    sub.add_parser("check")
+    sub.add_parser("check"); sub.add_parser("scheduled")
     args = p.parse_args()
     cfg = load_config()
 
@@ -169,6 +216,8 @@ def main() -> None:
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
         post(cfg, make(cfg, series=args.series, market=args.market))
+    elif args.cmd == "scheduled":
+        scheduled(cfg)
     elif args.cmd == "check":
         from reels.instagram import InstagramPublisher
         ig = InstagramPublisher(cfg)

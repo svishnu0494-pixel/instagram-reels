@@ -2,13 +2,22 @@ name: Post a Reel
 
 on:
   schedule:
-    # Times are UTC (IST = UTC + 5:30). GitHub may start scheduled runs a few minutes late.
-    - cron: "30 2 * * *"    # 08:00 IST  morning markets: stocks, gold, silver
-    - cron: "30 5 * * *"    # 11:00 IST  mixed topic
-    - cron: "30 8 * * *"    # 14:00 IST  mixed topic
-    - cron: "30 11 * * *"   # 17:00 IST  mixed topic
-    - cron: "30 14 * * *"   # 20:00 IST  daily story series (next part)
-    - cron: "30 16 * * *"   # 22:00 IST  mixed topic
+    # Times are UTC (IST = UTC + 5:30). GitHub starts scheduled runs late, and at busy times
+    # (on the hour / half hour) sometimes not at all. So every slot gets three tries at odd
+    # minutes: ~7:52, ~8:22 and ~8:52 IST for the 8 AM slot, and so on. `main.py scheduled`
+    # works out the slot from the IST clock and skips if that slot is already posted.
+    - cron: "22,52 2 * * *"   # 08:00 IST  morning markets: stocks, gold, silver
+    - cron: "22 3 * * *"
+    - cron: "22,52 5 * * *"   # 11:00 IST  mixed topic
+    - cron: "22 6 * * *"
+    - cron: "22,52 8 * * *"   # 14:00 IST  mixed topic
+    - cron: "22 9 * * *"
+    - cron: "22,52 11 * * *"  # 17:00 IST  mixed topic
+    - cron: "22 12 * * *"
+    - cron: "22,52 14 * * *"  # 20:00 IST  daily story series (next part)
+    - cron: "22 15 * * *"
+    - cron: "22,52 16 * * *"  # 22:00 IST  mixed topic
+    - cron: "22 17 * * *"
   pull_request:          # test build on pull requests: never posts
   workflow_dispatch:
     inputs:
@@ -39,19 +48,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ffmpeg and fonts
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
       - name: Install Python packages
         run: pip install -r requirements.txt
       - name: Pick what to make
         id: pick
         run: |
           KIND="${{ inputs.kind }}"
-          case "${{ github.event.schedule }}" in
-            "30 2 * * *")  KIND=market ;;
-            "30 14 * * *") KIND=series ;;
-            "") ;;
-            *) KIND=mixed ;;
-          esac
           case "$KIND" in
             market) echo "flag=--market" >> "$GITHUB_OUTPUT" ;;
             series) echo "flag=--series" >> "$GITHUB_OUTPUT" ;;
@@ -69,7 +72,9 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          if [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python main.py scheduled
+          elif [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
             python main.py make ${{ steps.pick.outputs.flag }}
           else
             python main.py run ${{ steps.pick.outputs.flag }}

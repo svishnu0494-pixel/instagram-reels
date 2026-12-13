@@ -53,12 +53,19 @@ def finished_series() -> list[str]:
     return load().get("finished_series", [])
 
 
-def record(title: str, video: str, media_id: str | None) -> None:
+def slot_done(slot: str) -> bool:
+    return any(p.get("slot") == slot for p in load()["posts"])
+
+
+def record(title: str, video: str, media_id: str | None, slot: str | None = None) -> None:
     data = load()
-    data["posts"].append({
+    entry = {
         "title": title,
         "video": video,
         "media_id": media_id,
         "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    })
+    }
+    if slot:
+        entry["slot"] = slot
+    data["posts"].append(entry)
     _save(data)
