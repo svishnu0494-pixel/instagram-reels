@@ -1,0 +1,103 @@
+"""Uploads a Reel to YouTube as a Short (YouTube Data API v3, resumable upload).
+
+Needs three secrets, made once by scripts/youtube_auth.py on the PC:
+  YT_CLIENT_ID, YT_CLIENT_SECRET  - a Google Cloud "Desktop app" OAuth client (free)
+  YT_REFRESH_TOKEN                - the channel owner's consent for the youtube.upload scope
+
+A vertical video up to 3 minutes is shown as a Short automatically; "#Shorts" in the title helps.
+Note: until the Google Cloud project passes YouTube's free API audit, YouTube keeps every
+API upload private. The upload still works, and the video can be made public in YouTube Studio.
+"""
+import re
+import time
+from pathlib import Path
+
+import requests
+
+from .config import env
+
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
+
+
+def configured() -> bool:
+    return all(env(n, required=False) for n in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+
+
+def access_token() -> str:
+    r = requests.post(TOKEN_URL, timeout=30, data={
+        "client_id": env("YT_CLIENT_ID"),
+        "client_secret": env("YT_CLIENT_SECRET"),
+        "refresh_token": env("YT_REFRESH_TOKEN"),
+        "grant_type": "refresh_token",
+    })
+    data = r.json()
+    if "access_token" not in data:
+        # never print the request: it holds the secrets
+        raise RuntimeError(f"YouTube sign-in failed: {data.get('error')}: {data.get('error_description')}")
+    return data["access_token"]
+
+
+def channel(token: str | None = None) -> dict:
+    token = token or access_token()
+    r = requests.get("https://www.googleapis.com/youtube/v3/channels", timeout=30,
+                     params={"part": "snippet", "mine": "true"},
+                     headers={"Authorization": f"Bearer {token}"})
+    items = r.json().get("items") or []
+    if not items:
+        raise RuntimeError(f"No YouTube channel on this Google account ({r.status_code}: {r.text[:200]})")
+    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"]}
+
+
+def make_title(caption: str, limit: int = 100) -> str:
+    """First caption line, without hashtags or < > (YouTube refuses those), ending in #Shorts."""
+    first = next((ln for ln in caption.splitlines() if ln.strip() and not ln.strip().startswith("#")), "Short")
+    first = re.sub(r"[<>]", "", re.sub(r"#\w+", "", first)).strip()
+    suffix = " #Shorts"
+    if len(first) + len(suffix) > limit:
+        first = first[: limit - len(suffix) - 1].rstrip() + "…"
+    return first + suffix
+
+
+def upload_short(video: Path, caption: str, cfg: dict, tags: list[str] | None = None) -> str:
+    yc = cfg.get("youtube", {}) or {}
+    token = access_token()
+    body = {
+        "snippet": {
+            "title": make_title(caption),
+            "description": caption[:4900],
+            "tags": (tags or [])[:15],
+            "categoryId": str(yc.get("category_id", 22)),
+            "defaultLanguage": yc.get("language", "te"),
+            "defaultAudioLanguage": yc.get("language", "te"),
+        },
+        "status": {
+            "privacyStatus": yc.get("privacy", "public"),
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+    data = video.read_bytes()
+    # 1) start a resumable session
+    r = requests.post(UPLOAD_URL, timeout=60, json=body,
+                      params={"uploadType": "resumable", "part": "snippet,status"},
+                      headers={"Authorization": f"Bearer {token}",
+                               "X-Upload-Content-Type": "video/mp4",
+                               "X-Upload-Content-Length": str(len(data))})
+    if r.status_code >= 400 or "Location" not in r.headers:
+        raise RuntimeError(f"YouTube upload start failed {r.status_code}: {r.text[:400]}")
+    session = r.headers["Location"]
+    # 2) send the bytes (retry the PUT a few times on network/5xx errors)
+    for attempt in range(1, 4):
+        try:
+            r = requests.put(session, data=data, timeout=900,
+                             headers={"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"})
+            if r.status_code in (200, 201):
+                return r.json()["id"]
+            if r.status_code < 500:
+                raise RuntimeError(f"YouTube upload failed {r.status_code}: {r.text[:400]}")
+        except requests.RequestException as e:
+            if attempt == 3:
+                raise
+            print(f"YouTube upload attempt {attempt} failed ({e}); retrying")
+        time.sleep(20 * attempt)
+    raise RuntimeError(f"YouTube upload failed {r.status_code}: {r.text[:400]}")
