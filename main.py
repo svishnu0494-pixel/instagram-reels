@@ -263,6 +263,7 @@ def main() -> None:
     sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
+    dg = sub.add_parser("diag-upload"); dg.add_argument("video", type=Path); dg.add_argument("caption", type=Path)
     args = p.parse_args()
     cfg = load_config()
 
@@ -280,6 +281,22 @@ def main() -> None:
         media_id = InstagramPublisher(cfg).publish_reel(args.video.resolve(), caption)
         state.record(args.title, str(args.video), media_id)
         print(f"Published Reel, media id {media_id}")
+    elif args.cmd == "diag-upload":  # find what makes Instagram's upload refuse a reel; never publishes
+        from reels.instagram import InstagramPublisher
+        ig = InstagramPublisher(cfg)
+        print(json.dumps(ig.quota()))
+        cap = args.caption.read_text(encoding="utf-8")
+        short = ROOT / "short.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(args.video), "-t", "20", "-c", "copy", str(short)], check=True)
+        tests = [("full video, full caption", args.video, cap),
+                 ("full video, caption without photo credits", args.video, "\n".join(l for l in cap.splitlines() if not l.startswith("Photos:"))),
+                 ("full video, caption 'test'", args.video, "test"),
+                 ("first 20 s, caption 'test'", short, "test")]
+        for name, v, c in tests:
+            try:
+                print(f"{name}: {ig.try_upload(v.resolve(), c)}")
+            except Exception as e:
+                print(f"{name}: ERROR {e}")
     elif args.cmd == "voices":
         voice_samples(cfg)
     elif args.cmd == "scheduled":

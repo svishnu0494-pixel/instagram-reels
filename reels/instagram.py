@@ -58,6 +58,18 @@ class InstagramPublisher:
                 time.sleep(30 * attempt)
         raise AssertionError("unreachable")
 
+    def try_upload(self, video: Path, caption: str) -> str:
+        """Creates a container and uploads the bytes, never publishes. Returns the upload response text."""
+        r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
+            "media_type": "REELS", "upload_type": "resumable", "caption": caption,
+            "share_to_feed": "true" if self.share_to_feed else "false", "access_token": self.token})
+        container = self._check(r)
+        uri = container.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{self.version}/{container['id']}"
+        data = video.read_bytes()
+        r = requests.post(uri, data=data, timeout=600, headers={
+            "Authorization": f"OAuth {self.token}", "offset": "0", "file_size": str(len(data))})
+        return f"container uri={'returned' if container.get('uri') else 'default'} -> {r.status_code} {r.text[:200]}"
+
     def _publish_once(self, video: Path, caption: str, timeout_s: int) -> str:
         # 1) create a resumable Reel container
         r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={

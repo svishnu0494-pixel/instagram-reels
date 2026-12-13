@@ -77,7 +77,7 @@ jobs:
             # posts reel.mp4 + caption.txt from the "to-post" branch (a reel already built and approved)
             git fetch --depth=1 origin to-post && mkdir -p ready
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
-            if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py diag-upload ready/reel.mp4 ready/caption.txt; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
           elif [ "${{ inputs.kind }}" = "voices" ]; then
             python main.py voices
           elif [ "${{ github.event_name }}" = "schedule" ]; then
