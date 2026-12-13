@@ -19,3 +19,6 @@ agent/
 Raw footage/
 Reference/
 skills-lock.json
+# Google OAuth client files (hold the client secret)
+yt.json
+client_secret*.json

@@ -3,8 +3,11 @@
 Each platform is optional and independent: missing secrets mean "skip", and any error is
 printed and swallowed, so Instagram posting is never affected.
 """
+import os
 import re
 from pathlib import Path
+
+import requests
 
 from . import facebook, youtube
 from .render import duration
@@ -20,6 +23,24 @@ def _tags(caption: str) -> list[str]:
     return re.findall(r"#(\w+)", caption)
 
 
+def alert(title: str, body: str) -> None:
+    """Opens a GitHub issue (GitHub emails the repo owner), unless one with this title is already open."""
+    token, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+    if not (token and repo):
+        return
+    api = f"https://api.github.com/repos/{repo}/issues"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    try:
+        open_issues = requests.get(api, headers=headers, params={"state": "open", "per_page": 100}, timeout=30).json()
+        if any(i.get("title") == title for i in open_issues if isinstance(i, dict)):
+            return
+        owner = repo.split("/")[0]
+        requests.post(api, headers=headers, timeout=30, json={"title": title, "body": body, "assignees": [owner]})
+        print(f"Opened a GitHub issue: {title}")
+    except Exception as e:  # noqa: BLE001
+        print(f"Could not open the alert issue: {e}")
+
+
 def crosspost(cfg: dict, video: Path, caption: str) -> dict:
     cp = cfg.get("crosspost", {}) or {}
     results: dict = {}
@@ -33,6 +54,14 @@ def crosspost(cfg: dict, video: Path, caption: str) -> dict:
                 print(f"YouTube: uploaded https://youtube.com/shorts/{results['youtube_id']}")
             except Exception as e:  # noqa: BLE001 - never break the Instagram post
                 print(f"WARNING: YouTube upload failed: {e}")
+                if "invalid_grant" in str(e):
+                    alert("YouTube sign-in expired: Reels are not going to YouTube",
+                          "Google stopped accepting the saved YouTube sign-in (this happens every 7 days while the "
+                          "Google Cloud app is in Testing mode). Instagram and Facebook still post.\n\n"
+                          "Fix (1 minute) on the PC, in PowerShell:\n\n"
+                          "    cd D:\\Claude\\Instagram\n"
+                          "    .\\.venv\\Scripts\\python.exe scripts\\youtube_auth.py yt.json\n\n"
+                          "(`gh` must work in that window.) Close this issue afterwards.")
     if cp.get("facebook", True):
         try:
             fb = facebook.FacebookPublisher(cfg)
