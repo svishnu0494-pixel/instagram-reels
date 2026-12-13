@@ -100,7 +100,7 @@ def generate_script(cfg: dict, pillar: str, avoid_titles: list[str]) -> dict:
         f"Audience: {cfg['audience']}\n"
         f"{_lang(cfg)}\n"
         f"Today's content pillar: {pillar}\n"
-        f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 6-8 short lines. Hard limit: under 40 seconds spoken.\n"
+        f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 8-12 lines. Hard limit: {cfg.get('max_seconds', 85) - 15} seconds spoken.\n"
         f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
         f"Do not repeat any of these recent topics:\n{avoid}\n\n"
         "Write one Reel script."
@@ -165,7 +165,7 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
         + ("- End by stating the moral in one memorable line.\n" if last else
            "- End on the cliffhanger (the 'follow for the next part' line is added automatically).\n")
-        + f"- About {words} spoken words, 6-9 short lines (under 40 seconds spoken). {_lang(cfg)}\n"
+        + f"- About {words} spoken words, 8-13 lines (under {cfg.get('max_seconds', 85) - 15} seconds spoken). {_lang(cfg)}\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
         "- sources: write [\"Original story\"]."
@@ -254,7 +254,7 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's morning market update Reel: hook first (the most interesting move), then Nifty and Sensex, "
         "then gold price in India (24K and 22K per 10 grams), then silver price in India (per kg), then one notable mover, "
-        "then the closing line. Keep it tight: about 30 seconds, 6-8 short lines, hard limit 40 seconds. "
+        "then the closing line. About 50 seconds, 8-12 lines, hard limit 70 seconds. "
         "Set card on each line: summary on the hook, indices on the Nifty/Sensex lines, gold on gold lines, silver on silver lines, none elsewhere. "
         f"{_lang(cfg)} "
         "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "

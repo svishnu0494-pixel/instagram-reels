@@ -17,14 +17,17 @@ language_style: >-
   Natural, conversational spoken Telugu written in Telugu script, the way a popular Telugu
   YouTuber talks: simple everyday words, English words that Telugu speakers really use
   (phone, AI, app, stock market, Sensex) may stay in English. Say numbers in words.
-target_seconds: 30          # 20-40s performs best for this format
-max_seconds: 44             # Instagram's API refused every Reel over ~45 s (tested 13 Dec)
+target_seconds: 50          # Vishnu wants fuller videos (13 Dec)
+max_seconds: 85             # hard cap; scripts are shortened / voice sped up to fit
+# Instagram's API refuses Reels over ~45 s at 1080p but takes 720p up to 90 s+ (tested 13 Dec),
+# so longer Reels are exported at 720x1280.
+hd_max_seconds: 44
 max_speedup: 1.25
 
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
 series_max_parts: 10
-series_target_seconds: 35
+series_target_seconds: 55
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
