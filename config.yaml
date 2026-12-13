@@ -32,7 +32,7 @@ series_max_seconds: 95      # story parts run longer, like popular story pages (
 # Story look: drawn cartoon scenes (free Gemini image model, then Pollinations; photos if both fail),
 # original flute + tanpura music (reels/music_gen.py), and a storyteller voice style.
 story_illustrations: true
-story_image_providers: ["gemini", "pollinations"]
+story_image_providers: ["cloudflare", "gemini", "pollinations"]
 story_image_model: "gemini-2.5-flash-image"
 story_particles: true        # floating lights, twinkling sparkles, warm glow
 story_caption_y: 0.72
