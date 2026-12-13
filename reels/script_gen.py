@@ -193,13 +193,16 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
 
 
 # ---------------- Morning markets post (live data via Claude web search) ----------------
-MARKET_SYSTEM = """You write a daily morning market update as a faceless Instagram Reel for Indian viewers.
+MARKET_SYSTEM = """You write a daily morning market Reel for Indian viewers: what happened in the last session, and what the
+early cues suggest for today.
 Strict rules:
 - Report only the numbers given to you; never invent or estimate a figure.
-- This is information, not advice: no buy/sell/hold calls, no price targets, no stock tips,
-  no predictions presented as certain. Neutral, calm, plain language.
-- Say clearly when data is from the previous close (e.g. markets closed on weekends/holidays).
-- The last spoken line says that this is information only, not financial advice.
+- The outlook is about cues, never certainty: say what GIFT Nifty, global markets, crude, the rupee and FII flows
+  point to ("cues suggest a positive start", "could stay in focus"), with the reason. Never say the market or a stock
+  WILL go up or down.
+- No buy/sell/hold calls, no price targets, no stock tips. Calm, plain language.
+- Say clearly which date the last close is from (e.g. Friday's close on a Monday).
+- The last spoken line says this is information only, not financial advice.
 Respect Instagram's Community Guidelines."""
 
 
@@ -234,11 +237,22 @@ def fetch_market_data(cfg: dict, today: str) -> str:
             f"Today is {today} (India time). Using web search on reliable financial news sites, find:\n"
             "1. The latest close and daily % change of Nifty 50 and Sensex (say which date the close is from).\n"
             "2. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in rupees vs yesterday.\n"
-            "3. One or two notable market movers or news items from the last trading day (facts only).\n"
+            "3. The top 2 Nifty 50 gainers and top 2 losers of the last session with their % change, and why if reported.\n"
+            "4. This morning's early cues for Indian markets: GIFT Nifty level and what it indicates for Nifty's open (points "
+            "and direction vs the last Nifty close), the last close % change of Dow Jones, S&P 500 and Nasdaq, how Asian markets "
+            "(Nikkei, Hang Seng) are trading this morning, Brent crude price and change, USD/INR, and FII and DII net buying/"
+            "selling in crore rupees for the last session.\n"
+            "5. Two or three Indian stocks likely to be in focus today because of fresh news (results, orders, deals, "
+            "regulatory news), with the one-line reason.\n"
             "Cross-check numbers across at least two sources. Reply with JSON only, exactly these keys (numbers as plain "
             "numbers, null if not found): {\"nifty\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, "
             "\"sensex\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, \"gold_24k_10g_inr\": n, "
             "\"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, \"silver_change_inr\": n, "
+            "\"gainers\": [{\"name\": \"...\", \"change_pct\": n}], \"losers\": [{\"name\": \"...\", \"change_pct\": n}], "
+            "\"gift_nifty\": {\"level\": n, \"indication\": \"e.g. 80 points higher start\"}, "
+            "\"us_markets\": {\"dow_pct\": n, \"sp500_pct\": n, \"nasdaq_pct\": n}, \"asia\": \"...\", "
+            "\"brent_usd\": n, \"brent_change_pct\": n, \"usd_inr\": n, \"fii_net_cr\": n, \"dii_net_cr\": n, "
+            "\"stocks_in_focus\": [{\"name\": \"...\", \"reason\": \"...\"}], "
             "\"movers\": [\"...\"], \"notes\": \"...\", \"sources\": [\"url\"]}")
     if cfg.get("script_provider", "gemini") == "gemini":
         from .config import env
@@ -268,15 +282,20 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     data = fetch_market_data(cfg, today)
     prompt = (
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
-        "Write today's morning market update Reel: hook first (the most interesting move), then Nifty and Sensex, "
-        "then gold price in India (24K and 22K per 10 grams), then silver price in India (per kg), then one notable mover, "
-        "then the closing line. About 50 seconds, 8-12 lines, hard limit 70 seconds. "
+        "Write today's morning market Reel in this order: "
+        "1) hook: the single most interesting thing (yesterday's big move or today's strongest cue); "
+        "2) LAST SESSION: how Nifty and Sensex closed (with the date), the top gainer and top loser with why; "
+        "3) TODAY'S CUES: what GIFT Nifty indicates for the open, US and Asian markets, crude and the rupee, FII/DII flows, "
+        "and what these together suggest for today (as cues, not certainty); "
+        "4) STOCKS IN FOCUS: two stocks that could be active today and why; "
+        "5) gold (24K and 22K per 10 grams) and silver (per kg) in one or two lines; "
+        "6) the closing line. Skip any item whose data is null. About 60 seconds, 11-15 lines, hard limit 80 seconds. "
         "Set card on each line: summary on the hook, indices on the Nifty/Sensex lines, gold on gold lines, silver on silver lines, none elsewhere. "
         f"{_lang(cfg)} "
         "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "
         "footage_query must match the line: gold lines 'gold jewellery' or 'gold bars', silver lines 'silver coins' or 'silver bars', "
         "index lines 'stock market chart' or 'mumbai stock exchange', others 'mumbai skyline' or similar. "
-        f"Caption: a 1-2 line summary with the key numbers (digits are fine in the caption), then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
+        f"Caption: yesterday's close and today's cue in 2-3 short lines with the key numbers (digits are fine in the caption), then the stocks in focus, then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
         "sources: the source site names."
     )
     script = _ask(cfg, MARKET_SYSTEM, prompt, _market_schema())
