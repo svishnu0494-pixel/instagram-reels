@@ -51,7 +51,7 @@ def animate_part(cfg: dict, d: Path, prompts: list[str]) -> int:
         if not img.exists():
             continue
         try:
-            scene = prompts[i].split(". ", 1)[-1]  # drop the style preamble
+            scene = prompts[i].split(". 3D animated", 1)[0]  # the action + setting part
             animate_image(img, scene, out, cfg)
             print(f"Animated scene {i + 1}")
             done += 1
