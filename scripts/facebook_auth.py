@@ -85,7 +85,7 @@ def main() -> None:
     print(f"Using Facebook Page: {page['name']}")
     gh = shutil.which("gh")
     if not gh:
-        sys.exit("GitHub CLI isn't installed: run `winget install GitHub.cli`, then `gh auth login`, then this again.")
+        sys.exit("GitHub CLI isn't installed: install it from https://cli.github.com, run `gh auth login`, then run this again.")
     for name, value in {"FB_PAGE_ID": page["id"], "FB_PAGE_TOKEN": page["access_token"]}.items():
         subprocess.run([gh, "secret", "set", name, "--repo", REPO], input=value.encode(), check=True)
         print(f"Saved GitHub secret {name}")
