@@ -205,18 +205,23 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         used: set[str] = set()
         credits, photographers = [], []
         real: list[Path] = []  # clips that are actual photos
-        scenes, failed = None, set()
+        scenes, failed, cached = None, set(), None
         if script.get("series") and cfg.get("story_illustrations"):
-            try:
-                from reels.illustrate import scene_prompts
-                scenes = scene_prompts(cfg, script, (state.series() or {}).get("plan"))
-            except Exception as e:
-                print(f"WARNING: no scene descriptions ({e}); using photos.")
+            from reels.illustrate import cached_images, scene_prompts
+            cached = cached_images(state.series() or {"next_part": 0}, len(script["lines"]))
+            if cached:
+                print("Using the pre-drawn scenes")
+                scenes = [""] * len(script["lines"])
+            else:
+                try:
+                    scenes = scene_prompts(cfg, script, (state.series() or {}).get("plan"))
+                except Exception as e:
+                    print(f"WARNING: no scene descriptions ({e}); using photos.")
         for i, l in enumerate(script["lines"]):
             if scenes and len(failed) < len(cfg.get("story_image_providers", ["gemini", "pollinations"])):
                 from reels.illustrate import illustrate
                 try:
-                    clip = illustrate(scenes[i], work / f"clip{i:02d}.mp4", cfg, failed)
+                    clip = illustrate(scenes[i], work / f"clip{i:02d}.mp4", cfg, failed, cached[i] if cached else None)
                     clips.append(clip); real.append(clip); drawn += 1
                     continue
                 except Exception as e:
@@ -361,7 +366,7 @@ def main() -> None:
     m.add_argument("--market", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
-    sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story")
+    sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -385,6 +390,10 @@ def main() -> None:
         voice_samples(cfg)
     elif args.cmd == "story":
         story_text(cfg)
+    elif args.cmd == "story-images":  # draw the next part's scenes ahead of time
+        from reels.illustrate import draw_part
+        script = add_cta(series_script(cfg), cfg)
+        print(f"Scenes saved in {draw_part(cfg, script, state.series())}")
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "check":
