@@ -91,7 +91,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Share dry-run preview on the "preview" branch
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
         run: |
           mkdir -p /tmp/preview
           cp output/voices/*.mp3 /tmp/preview/ 2>/dev/null || true
