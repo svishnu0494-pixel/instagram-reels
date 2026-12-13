@@ -13,14 +13,37 @@ STYLE = ("Pixar-style 3D animated movie still, cute cartoon characters with big 
          "rounded features, 16th-century South India, traditional clothes only, cinematic warm lighting, rich "
          "colours, detailed background, vertical portrait frame, no text")
 
+# Fixed character sheet: the same words go into every picture so each character keeps one look.
+LOOKS = {
+    "Tenali Rama": "Tenali Rama, a slim cheerful young Telugu man with a clean-shaven head and a small tuft of hair at the back, "
+                   "big expressive eyes, white namam with a red dot on his forehead, small gold earrings, rudraksha beads, "
+                   "saffron shawl over one shoulder, white dhoti",
+    "Sharada": "Sharada, Tenali Rama's young wife, long black braid with jasmine flowers, red bindi, green saree with gold border, gold bangles",
+    "King Krishnadevaraya": "King Krishnadevaraya, a broad-shouldered middle-aged king with a thick black curled moustache, tall "
+                            "jewelled golden crown, rich red-and-gold silk robes, pearl necklaces",
+    "courtier": "a plump courtier with a big moustache, coloured turban and white angavastram",
+    "thieves": "two skinny comic thieves with stubble, black head-scarves, brown vests and dark dhotis, sneaky grins",
+    "guards": "royal guards with silver helmets, red sashes and spears",
+    "Paramanandayya": "Paramanandayya, an old kind guru with a long white beard and white topknot, saffron robes, rudraksha beads, wooden staff",
+    "disciples": "Paramanandayya's disciples, cute chubby bald boys with a small tuft, red-and-white namam, white dhotis with gold border, rudraksha beads",
+}
+
 SCENES_SCHEMA = {
     "type": "object",
     "properties": {
-        "characters": {"type": "string", "description": "Fixed visual description of each recurring character (age, build, face, clothes, colours), in English"},
-        "scenes": {"type": "array", "items": {"type": "string"},
-                   "description": "One English illustration description per spoken line, same order and count, each under 50 words, naming every visible character together with their fixed look"},
+        "scenes": {"type": "array", "description": "One entry per spoken line, same order and count", "items": {
+            "type": "object",
+            "properties": {
+                "characters": {"type": "array", "items": {"type": "string", "enum": list(LOOKS)},
+                               "description": "Who is visible (1-3), from the fixed cast"},
+                "action": {"type": "string", "description": "What they are doing and feeling in this story moment, in English, under 25 words"},
+                "setting": {"type": "string", "description": "The place and time of day with rich detail, in English, under 20 words"},
+                "shot": {"type": "string", "enum": ["wide shot", "medium shot", "close-up"]},
+            },
+            "required": ["characters", "action", "setting", "shot"],
+        }},
     },
-    "required": ["characters", "scenes"],
+    "required": ["scenes"],
 }
 
 
@@ -28,27 +51,25 @@ def scene_prompts(cfg: dict, script: dict, plan: dict | None) -> list[str]:
     from .gemini import ask_json
     lines = [l["text"] for l in script["lines"]]
     numbered = "\n".join(f"{i + 1}. {t}" for i, t in enumerate(lines))
-    who = (plan or {}).get("characters", "")
-    prompt = (f"Story: {(plan or {}).get('title_en') or script.get('title', '')}\nCharacters: {who}\n\n"
+    prompt = (f"Story: {(plan or {}).get('title_en') or script.get('title', '')}\n"
+              f"Characters in the plan: {(plan or {}).get('characters', '')}\n\n"
               f"These are the {len(lines)} spoken lines of a Telugu story Reel:\n{numbered}\n\n"
-              f"Give exactly {len(lines)} scene descriptions, one per line, for a cartoon illustrator: who is in the "
-              "frame, what they are doing, their expression, the place and time of day (moonlit night with stars, glowing "
-              "diyas, golden palace court with chandeliers, carved pillars and red banners, lush village with mango "
-              "and palm trees, temple courtyard, golden sunset). Each description must stand alone, under 50 words, "
-              "and repeat the full look of every character in it. Nobody wears modern clothes. Keep each character's look "
-              "identical in every scene (e.g. Tenali Rama: young cheerful man with shaved head and a small tuft, big "
-              "expressive eyes, white namam with red tilak, gold earring, rudraksha beads, saffron shawl, white dhoti; "
-              "King Krishnadevaraya: moustached, golden crown, rich red-and-gold robes, ornate golden throne; courtiers "
-              "in coloured turbans; Paramanandayya: old guru "
-              "with long white beard and topknot, orange robes, rudraksha beads, wooden staff; his disciples: cute bald "
-              "chubby boys with a small tuft, red-and-white namam, white dhotis with gold border, rudraksha beads). For a line that is a question to viewers or a call to follow, "
-              "draw the story's hero smiling at the viewer. No text in images.")
+              f"For each line give the picture that shows that exact story moment: who is in it (from the fixed cast), "
+              "what they are doing (an action, not a portrait), and a rich setting (golden palace court with chandeliers, "
+              "carved pillars and red banners; moonlit backyard garden with a stone well and banana plants; village street; "
+              "temple courtyard with diyas). Mostly wide or medium shots with 2-3 characters interacting. For a line that "
+              "is a question to viewers or a call to follow, show Tenali Rama (or the story's hero) smiling at the viewer.")
     out = ask_json(cfg.get("gemini_model", "gemini-3.8-flash"),
-                   "You are an art director for a children's illustrated storybook of Indian folk tales.",
-                   prompt, SCENES_SCHEMA)
-    scenes = (out.get("scenes") or [])[:len(lines)]
-    scenes += [scenes[-1] if scenes else "the hero smiling at the viewer"] * (len(lines) - len(scenes))
-    return [f"{STYLE}. {s}"[:1200] for s in scenes]
+                   "You are the storyboard artist for a 3D animated series of Indian folk tales.", prompt, SCENES_SCHEMA)
+    items = (out.get("scenes") or [])[:len(lines)]
+    items += [items[-1] if items else {"characters": ["Tenali Rama"], "action": "smiling at the viewer",
+                                       "setting": "golden palace court", "shot": "medium shot"}] * (len(lines) - len(items))
+    prompts = []
+    for it in items:
+        cast = "; ".join(LOOKS[c] for c in it.get("characters", []) if c in LOOKS)
+        prompts.append(f"{STYLE}. {it.get('shot', 'medium shot')}: {it.get('action', '')}. Setting: {it.get('setting', '')}. "
+                       f"Characters: {cast}."[:1500])
+    return prompts
 
 
 def _gemini(prompt: str, cfg: dict) -> bytes:
@@ -63,7 +84,7 @@ def _pollinations(prompt: str, cfg: dict) -> bytes:
     """Free anonymous tier: one image at a time, at least 45 s apart, max 768x768 area; small logo in a corner."""
     import time
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:1500]) +
-           f"?width=576&height=1024&seed={random.randint(1, 10**6)}")
+           f"?width=576&height=1024&seed={cfg.get('_seed', 42)}")
     last = None
     for attempt in range(5):
         wait = 46 - (time.time() - _last_pollinations[0])
@@ -100,7 +121,8 @@ def _cloudflare(prompt: str, cfg: dict) -> bytes:
     model = cfg.get("cloudflare_image_model", "@cf/black-forest-labs/flux-1-schnell")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}", timeout=180,
                       headers={"Authorization": f"Bearer {token}"},
-                      json={"prompt": prompt[:2000] + ". Main characters centred in the frame.", "steps": 8})
+                      json={"prompt": prompt[:2000] + ". Main characters centred in the frame.", "steps": 8,
+                            "seed": cfg.get("_seed", 42)})
     if r.status_code == 429:
         raise RuntimeError("Cloudflare 429 quota")
     r.raise_for_status()
