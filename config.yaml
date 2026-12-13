@@ -31,7 +31,14 @@ series_target_seconds: 55
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
-cta_series_line: "పార్ట్ {next} కోసం ఫాలో అవ్వండి. ఈ కథ నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి!"
+# Story series: every part says which part it is, and points to the next one (tomorrow, 8 PM).
+cta_series_line: "పార్ట్ {next} రేపు రాత్రి ఎనిమిది గంటలకు! మిస్ అవ్వకుండా ఫాలో అవ్వండి, కథ నచ్చితే షేర్ చేయండి!"
+cta_series_final_line: "ఇదే ఈ కథ చివరి భాగం! కథ నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి, కొత్త కథ కోసం ఫాలో అవ్వండి!"
+cta_series_screen: "పార్ట్ {next} రేపు • ఫాలో అవ్వండి"
+cta_series_final_screen: "చివరి భాగం • షేర్ చేయండి"
+cta_series_caption: "👉 పార్ట్ {next} రేపు రాత్రి 8 గంటలకు! మిస్ అవ్వకుండా @vishnus_talks ని Follow అవ్వండి. కథ నచ్చితే Share చేయండి, Comment చేయండి!"
+cta_series_final_caption: "🎬 ఇదే చివరి భాగం! కథ నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, కొత్త కథ కోసం @vishnus_talks ని Follow అవ్వండి!"
+series_badge: "పార్ట్ {part}/{total}"
 cta_screen: "షేర్ • కామెంట్ • ఫాలో"
 cta_caption: "👉 నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, మరిన్ని వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"
 cta_footage_query: "smartphone social media"
@@ -89,6 +96,8 @@ presenter_y: 0.6
 # ---- Posting ----
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
+# Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
+unpause_slots: ["2026-12-13 20:00"]
 graph_api_version: "v27.0"
 share_to_feed: true
 hashtag_count: 6             # a few relevant tags beat 30 generic ones
