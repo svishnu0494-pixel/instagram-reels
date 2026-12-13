@@ -80,6 +80,20 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
                 cfg: dict, work: Path, out: Path, cta_last: bool = False,
                 highlights: list[str] | None = None, cards: list[Path | None] | None = None) -> Path:
     w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
+    # Instagram's API refuses Reels longer than about 45 s, so speed the voice up a little if needed.
+    limit = cfg.get("max_seconds", 44)
+    total = sum(duration(v) + GAP for v in voice_files) + (0.6 if cta_last else 0)
+    if total > limit:
+        tempo = (total - GAP * len(voice_files)) / (limit - 0.6 - GAP * len(voice_files) - 0.3)
+        if tempo > cfg.get("max_speedup", 1.25):
+            raise RuntimeError(f"Script is {total:.0f} s; too long to fit Instagram's limit. The next try writes a new one.")
+        print(f"Speeding voice up x{tempo:.2f} to fit {limit} s")
+        sped = []
+        for v in voice_files:
+            o = work / f"fast_{Path(v).stem}.wav"
+            run(["ffmpeg", "-y", "-i", str(v), "-af", f"atempo={tempo:.3f}", str(o)])
+            sped.append(o)
+        voice_files = sped
     durations = [duration(v) + GAP for v in voice_files]
     if cta_last:
         durations[-1] += 0.6  # hold the closing banner a moment after the voice ends
@@ -143,7 +157,7 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
              f"[1:v]format=rgba[m];[0:v][m]overlay=x=24:y={py}:eof_action=repeat",
              "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video_p.mp4"], cwd=work)
         (work / "video_p.mp4").replace(work / "video.mp4")
-    # Instagram's upload service rejected 22-48 MB reels ("ProcessingFailedError") but took 13 MB ones,
+    # Keep files small for fast, reliable uploads (Instagram also refuses Reels over ~45 s; see max_seconds),
     # so cap the bitrate to keep every reel around 12 MB.
     total = sum(durations)
     kbps = int(max(1200, min(3500, cfg.get("max_upload_mb", 12) * 8000 / total - 192)))

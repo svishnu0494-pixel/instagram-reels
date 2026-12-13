@@ -18,11 +18,13 @@ language_style: >-
   YouTuber talks: simple everyday words, English words that Telugu speakers really use
   (phone, AI, app, stock market, Sensex) may stay in English. Say numbers in words.
 target_seconds: 30          # 20-40s performs best for this format
+max_seconds: 44             # Instagram's API refused every Reel over ~45 s (tested 13 Dec)
+max_speedup: 1.25
 
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
 series_max_parts: 10
-series_target_seconds: 40
+series_target_seconds: 35
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
