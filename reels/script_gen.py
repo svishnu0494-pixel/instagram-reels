@@ -182,7 +182,7 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         + f"- About {words} spoken words, {n_lines - 2}-{n_lines + 2} lines of about 5 seconds each, with dialogue between "
           f"the characters (under {cfg.get('series_max_seconds', 95) - 10} seconds spoken). {_lang(cfg)}\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters; for "
-        "Tenali/Paramanandayya tales prefer 'hampi ruins', 'ancient indian palace', 'indian village', 'temple', 'royal court'.\n"
+        "Tenali/Paramanandayya tales prefer 'hampi ruins', 'ancient indian palace', 'indian village', 'temple', 'royal court'. These tales are set centuries ago: only old-world scenes (stone, temples, villages, oil lamps), never modern objects or cities.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
         "- sources: write [\"Original story\"]."
     )
