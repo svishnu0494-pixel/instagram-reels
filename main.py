@@ -287,10 +287,11 @@ def main() -> None:
         print(json.dumps(ig.quota()))
         cap = args.caption.read_text(encoding="utf-8")
         tests = []
-        for secs in (45, 58, 62, 66):
+        for secs, kbps in ((66, 700), (40, 2200), (52, 1500)):
             cut = ROOT / f"cut{secs}.mp4"
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(args.video), "-t", str(secs), "-c", "copy", str(cut)], check=True)
-            tests.append((f"first {secs} s ({cut.stat().st_size / 1e6:.1f} MB)", cut, "test"))
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(args.video), "-t", str(secs), "-c:v", "libx264",
+                            "-b:v", f"{kbps}k", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(cut)], check=True)
+            tests.append((f"{secs} s at {kbps} kbps ({cut.stat().st_size / 1e6:.1f} MB)", cut, "test"))
         for name, v, c in tests:
             try:
                 print(f"{name}: {ig.try_upload(v.resolve(), c)}")
