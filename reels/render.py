@@ -164,6 +164,13 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
              f"[1:v]format=rgba[m];[0:v][m]overlay=x=24:y={py}:eof_action=repeat",
              "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video_p.mp4"], cwd=work)
         (work / "video_p.mp4").replace(work / "video.mp4")
+    if cfg.get("particles"):  # floating lights, twinkling sparkles, warm glow (story Reels)
+        from .particles import build_loop
+        loop = build_loop(work / "particles.mov", w, h, fps)
+        run(["ffmpeg", "-y", "-i", "video.mp4", "-stream_loop", "-1", "-i", loop.name, "-filter_complex",
+             f"[1:v]scale={w}:{h},format=rgba[p];[0:v][p]overlay=0:0:shortest=1",
+             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video_p.mp4"], cwd=work)
+        (work / "video_p.mp4").replace(work / "video.mp4")
     # Instagram's API refuses Reels over ~45 s at 1080p (720p works up to 90 s+, tested 13 Dec),
     # so longer Reels are exported at 720x1280. Bitrate is capped to keep uploads quick.
     total = sum(durations)

@@ -48,7 +48,14 @@ def slugify(text: str) -> str:
 
 
 def build_caption(script: dict, cfg: dict) -> str:
-    tags = " ".join("#" + re.sub(r"[^\w]", "", t) for t in script["hashtags"][:cfg["hashtag_count"]])
+    hashtags = list(script["hashtags"][:cfg["hashtag_count"]])
+    se = script.get("series")
+    if se:  # "Title | Part N", the hook, "Watch till the end!" (like popular story pages)
+        body = re.sub(r"^.*?\(Part \d+/\d+\)[.:]?\s*", "", script["caption"], count=1)
+        script = dict(script, caption=f"{se['title']} | Part {se['part']}\n\n{body}\n\nపూర్తిగా చూడండి! Watch till the end! 👀")
+        extra = cfg.get("story_hashtags_tenali", []) if "తెనాలి" in se["title"] or "Tenali" in se["title"] else cfg.get("story_hashtags", [])
+        hashtags += [t for t in extra if t not in hashtags]
+    tags = " ".join("#" + re.sub(r"[^\w]", "", t) for t in hashtags)
     cta_text = script.get("cta_caption", cfg.get("cta_caption"))
     cta = f"\n\n{cta_text}" if cta_text else ""
     credit = f"\n\n{script['photo_credit']}" if script.get("photo_credit") else ""
@@ -250,6 +257,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     if script.get("series") and cfg.get("story_illustrations") and drawn:
         rcfg["presenter"] = False  # the drawn scene is the star; captions go under it
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
+        rcfg["particles"] = cfg.get("story_particles", True)
     if script.get("series") and cfg.get("story_music"):
         from reels.music_gen import make_track
         rcfg["music_track"] = str(make_track(work / "story_music.wav", seconds=120))
