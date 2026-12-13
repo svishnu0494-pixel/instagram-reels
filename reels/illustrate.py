@@ -9,9 +9,8 @@ from pathlib import Path
 
 import requests
 
-STYLE = ("Pixar-style 3D animated movie still, cute cartoon characters with big expressive eyes and soft "
-         "rounded features, 16th-century South India, traditional clothes only, cinematic warm lighting, rich "
-         "colours, detailed background, vertical portrait frame, no text")
+STYLE = ("3D animated movie still in Pixar style, 16th-century South India, traditional clothes, cinematic "
+         "lighting, detailed background, no text")
 
 # Fixed character sheet: the same words go into every picture so each character keeps one look.
 LOOKS = {
@@ -67,8 +66,9 @@ def scene_prompts(cfg: dict, script: dict, plan: dict | None) -> list[str]:
     prompts = []
     for it in items:
         cast = "; ".join(LOOKS[c] for c in it.get("characters", []) if c in LOOKS)
-        prompts.append(f"{STYLE}. {it.get('shot', 'medium shot')}: {it.get('action', '')}. Setting: {it.get('setting', '')}. "
-                       f"Characters: {cast}."[:1500])
+        # Action and place first: the free image models weight the start of the prompt most.
+        prompts.append(f"{it.get('shot', 'medium shot')} of {it.get('action', '')}, {it.get('setting', '')}. "
+                       f"{STYLE}. Characters: {cast}."[:1500])
     return prompts
 
 
@@ -84,7 +84,7 @@ def _pollinations(prompt: str, cfg: dict) -> bytes:
     """Free anonymous tier: one image at a time, at least 45 s apart, max 768x768 area; small logo in a corner."""
     import time
     url = ("https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt[:1500]) +
-           f"?width=576&height=1024&seed={cfg.get('_seed', 42)}")
+           f"?width=576&height=1024&seed={random.randint(1, 10**6)}")
     last = None
     for attempt in range(5):
         wait = 46 - (time.time() - _last_pollinations[0])
