@@ -118,8 +118,10 @@ presenter_y: 0.6
 # ---- Posting ----
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
+# Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
+enabled_slots: [8, 20]
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
-unpause_slots: ["2026-12-13 20:00"]
+unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"
 share_to_feed: true
 hashtag_count: 6             # a few relevant tags beat 30 generic ones

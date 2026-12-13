@@ -315,6 +315,10 @@ def scheduled(cfg: dict) -> None:
         print(f"{now:%H:%M} IST is not in a posting slot; nothing to do.")
         return
     key, kind = slot
+    enabled = cfg.get("enabled_slots")  # e.g. [8, 20]: only the market and story Reels
+    if enabled is not None and int(key[11:13]) not in enabled:
+        print(f"Slot {key} IST is switched off (enabled_slots: {enabled}); nothing to do.")
+        return
     paused = cfg.get("paused_until")  # IST, e.g. "2026-12-14 07:30"
     if (paused and now < datetime.fromisoformat(str(paused)).replace(tzinfo=ZoneInfo("Asia/Kolkata"))
             and key not in (cfg.get("unpause_slots") or [])):
