@@ -1,0 +1,24 @@
+name: Sample assets (one-off, style comparison)
+on:
+  push:
+    branches: [claude/project-thread-w4ljgt]
+    paths: [sample/assets.py]
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pyyaml
+      - env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          UNSPLASH_APP_NAME: ${{ secrets.UNSPLASH_APP_NAME }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python sample/assets.py
+      - run: |
+          git config user.name reel-bot && git config user.email reel-bot@users.noreply.github.com
+          git add sample/assets && git commit -m "Sample assets" && git push
