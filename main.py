@@ -121,10 +121,16 @@ def story_text(cfg: dict) -> Path:
     cur = current_series(cfg)
     plan, total = cur["plan"], len(cur["plan"]["parts"])
     scripts = dict(cur.get("scripts") or {})
+    target = cfg.get("series_target_seconds", 35)
     for part in range(cur["next_part"], total + 1):
-        if str(part) not in scripts:
+        old = scripts.get(str(part))
+        if old and old.get("target_seconds") != target:
+            print(f"Part {part} was written for another length; rewriting it for about {target} s")
+            old = None
+        if not old:
             print(f"Writing part {part}/{total}...")
             scripts[str(part)] = generate_series_part(cfg, plan, part)
+            scripts[str(part)]["target_seconds"] = target
             state.save_series_scripts(scripts)
     out = Path("output/story"); out.mkdir(parents=True, exist_ok=True)
     md = [f"# {plan['title']}" + (f" ({plan['title_en']})" if plan.get("title_en") else ""), "",
@@ -147,6 +153,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     from reels.render import render_reel
     from reels.voice import synthesize_all
 
+    if series:  # story parts may run longer than the other Reels
+        cfg = {**cfg, "max_seconds": cfg.get("series_max_seconds", cfg.get("max_seconds", 85))}
     if demo:
         script, cfg = DEMO_SCRIPT, {**cfg, "voice_provider": "espeak"}
     elif sample:

@@ -168,6 +168,7 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
     total = len(plan["parts"])
     outline = "\n".join(f"Part {i + 1}: {p['summary']}" for i, p in enumerate(plan["parts"]))
     words = int(cfg.get("series_target_seconds", 35) * _wps(cfg))
+    n_lines = max(10, round(cfg.get("series_target_seconds", 35) / 5))
     last = part == total
     prompt = (
         f"Series: {plan['title']}\nMoral: {plan['moral']}\nCharacters: {plan['characters']}\n"
@@ -177,7 +178,8 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
         + ("- End by stating the moral in one memorable line.\n" if last else
            "- End on the cliffhanger (the 'follow for the next part' line is added automatically).\n")
-        + f"- About {words} spoken words, 8-13 lines (under {cfg.get('max_seconds', 85) - 15} seconds spoken). {_lang(cfg)}\n"
+        + f"- About {words} spoken words, {n_lines - 2}-{n_lines + 2} lines of about 5 seconds each, with dialogue between "
+          f"the characters (under {cfg.get('series_max_seconds', 95) - 10} seconds spoken). {_lang(cfg)}\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters; for "
         "Tenali/Paramanandayya tales prefer 'hampi ruins', 'ancient indian palace', 'indian village', 'temple', 'royal court'.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
