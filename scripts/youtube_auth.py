@@ -93,7 +93,7 @@ def main() -> None:
             for name, value in values.items():
                 f.write(f"\n{name}={value}")
         print(f"`gh` isn't installed, so the values were added to {env}.")
-        print("Install GitHub CLI (winget install GitHub.cli), run `gh auth login`, then run this script again.")
+        print("Install GitHub CLI from https://cli.github.com, run `gh auth login`, then run this script again.")
 
 
 if __name__ == "__main__":
