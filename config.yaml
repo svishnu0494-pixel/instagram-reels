@@ -72,6 +72,8 @@ presenter_width: 0.34
 presenter_y: 0.6
 
 # ---- Posting ----
+# Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
+paused_until: "2026-12-14 07:30"
 graph_api_version: "v27.0"
 share_to_feed: true
 hashtag_count: 6             # a few relevant tags beat 30 generic ones
