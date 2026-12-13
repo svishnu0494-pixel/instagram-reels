@@ -24,7 +24,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series, voices]
+        options: [mixed, market, series, voices, post-ready]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -73,7 +73,12 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          if [ "${{ inputs.kind }}" = "voices" ]; then
+          if [ "${{ inputs.kind }}" = "post-ready" ]; then
+            # posts reel.mp4 + caption.txt from the "to-post" branch (a reel already built and approved)
+            git fetch --depth=1 origin to-post && mkdir -p ready
+            git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
+            if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
+          elif [ "${{ inputs.kind }}" = "voices" ]; then
             python main.py voices
           elif [ "${{ github.event_name }}" = "schedule" ]; then
             python main.py scheduled

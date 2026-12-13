@@ -261,6 +261,8 @@ def main() -> None:
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
     sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices")
+    pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
+    pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
     cfg = load_config()
 
@@ -272,6 +274,12 @@ def main() -> None:
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
         post(cfg, make(cfg, series=args.series, market=args.market))
+    elif args.cmd == "post-file":  # post an already-built reel (e.g. an approved preview)
+        from reels.instagram import InstagramPublisher
+        caption = args.caption.read_text(encoding="utf-8")
+        media_id = InstagramPublisher(cfg).publish_reel(args.video.resolve(), caption)
+        state.record(args.title, str(args.video), media_id)
+        print(f"Published Reel, media id {media_id}")
     elif args.cmd == "voices":
         voice_samples(cfg)
     elif args.cmd == "scheduled":
