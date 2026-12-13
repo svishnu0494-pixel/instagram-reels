@@ -138,8 +138,10 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             try:
                 clip, credit, name = fetch_clip(l["footage_query"], used, cfg, work / f"clip{i:02d}.mp4")
             except Exception as e:  # e.g. Unsplash hourly limit: reuse an earlier shot instead of failing
-                if not clips:
-                    raise
+                if not clips:  # nothing to reuse yet: plain animated background keeps the post going
+                    print(f"WARNING: no visual for line {i + 1} ({e}); using a plain background.")
+                    clips.append(demo_clip(i, work / f"clip{i:02d}.mp4"))
+                    continue
                 print(f"WARNING: no new visual for line {i + 1} ({e}); reusing an earlier one.")
                 clips.append(clips[(i - 2) % len(clips)] if len(clips) > 1 else clips[0])
                 continue
