@@ -51,15 +51,14 @@ def clean(text: str) -> str:
 
 
 def read_token() -> str:
-    input("Copy the extended token (Ctrl+C on the Facebook page), then press Enter here... ")
-    token = clean(clipboard())
-    if not token.startswith("EAA"):
-        print("Couldn't read a token from the clipboard.")
-        token = clean(getpass.getpass("Paste it here instead (hidden: Ctrl+V or right-click once), then Enter: "))
+    # getpass hides anything pasted here, so the token never shows on screen
+    typed = clean(getpass.getpass("Copy the extended token (copy button on the Facebook page), then press Enter here "
+                                  "(if you paste it here instead, it stays hidden): "))
+    token = typed if typed.startswith("EAA") else clean(clipboard())
     if not token.startswith("EAA") or len(token) < 100:
-        sys.exit(f"That doesn't look like a Facebook token (got {len(token)} characters, should start with EAA "
+        sys.exit(f"That doesn't look like a Facebook token ({len(token)} characters; it should start with EAA "
                  "and be ~200 long). Copy it again with the copy button next to the token and retry.")
-    print(f"Read a token of {len(token)} characters starting with {token[:5]}...")
+    print(f"Read a token of {len(token)} characters.")
     return token
 
 
