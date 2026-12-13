@@ -47,7 +47,8 @@ python main.py post output/<folder> # posts the reel you reviewed
 1. Push this folder to a **private** GitHub repo.
 2. Repo **Settings → Secrets and variables → Actions**: add the secrets above (Pexels is optional).
 3. **Actions → Post a Reel → Run workflow** with *dry run* ticked, download the artifact and watch it.
-4. Then it posts on its own at the cron times in `.github/workflows/post-reel.yml` (UTC; adjust to your audience).
+4. Then it posts on its own at 8 AM (markets), 11 AM, 2 PM, 5 PM, 8 PM (story part) and 10 PM IST. GitHub sometimes starts scheduled runs late or skips them, so each slot is tried three times (about 8 min before, 22 min after and 52 min after); `python main.py scheduled` posts once per slot and skips the rest.
+5. Language: Telugu (scripts, ElevenLabs `eleven_v3` voice, on-screen captions, post caption). Every reel ends with a share / comment / follow line, banner and caption text (`cta_*` in `config.yaml`). If ElevenLabs fails, e.g. credits run out, the reel is voiced with the free Microsoft Telugu voice so the post still goes out.
 
 ## Rules this follows
 - Uses only the official Content Publishing API (limit: 100 API posts per 24 h; we post 2).

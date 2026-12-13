@@ -28,7 +28,7 @@ def _clean(text: str) -> str:
     return re.sub(r"[{}\\]", "", text)
 
 
-def build_captions(lines: list[str], durations: list[float], cfg: dict, out: Path) -> Path:
+def build_captions(lines: list[str], durations: list[float], cfg: dict, out: Path, cta_last: bool = False) -> Path:
     w, h = cfg["width"], cfg["height"]
     per = cfg.get("caption_words_per_chunk", 3)
     hi = cfg.get("caption_highlight_color", "&H0000FFFF")
@@ -41,6 +41,7 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.085)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{int(w * 0.008)},3,5,80,80,0,1
+Style: Cta,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.075)},&H00FFFFFF,&H00FFFFFF,&H003030E0,&H80000000,-1,0,0,0,100,100,0,0,3,{int(w * 0.03)},0,5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -58,15 +59,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             pop = "\\fscx118\\fscy118\\t(0,90,\\fscx100\\fscy100)"
             events.append(f"Dialogue: 0,{_ts(ct)},{_ts(ct + cd)},Cap,,0,0,0,,{{\\pos({w // 2},{int(h * 0.62)}){pop}{color}}}{c}")
             ct += cd
+        if cta_last and idx == len(lines) - 1 and cfg.get("cta_screen"):
+            # big "share / comment / follow" banner for the whole closing line
+            pulse = "\\t(0,250,\\fscx112\\fscy112)\\t(250,500,\\fscx100\\fscy100)"
+            events.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d)},Cta,,0,0,0,,{{\\pos({w // 2},{int(h * 0.3)}){pulse}}}{_clean(cfg['cta_screen'])}")
         t += d
     out.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return out
 
 
 def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
-                cfg: dict, work: Path, out: Path) -> Path:
+                cfg: dict, work: Path, out: Path, cta_last: bool = False) -> Path:
     w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
     durations = [duration(v) + GAP for v in voice_files]
+    if cta_last:
+        durations[-1] += 0.6  # hold the closing banner a moment after the voice ends
 
     vlist, alist = [], []
     for i, (v, c, d) in enumerate(zip(voice_files, clips, durations)):
@@ -103,7 +110,7 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
              "-map", "[a]", "-ar", "48000", "mixed.wav"], cwd=work)
         audio = work / "mixed.wav"
 
-    build_captions(lines, durations, cfg, work / "captions.ass")
+    build_captions(lines, durations, cfg, work / "captions.ass", cta_last)
     run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", "ass=captions.ass",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-pix_fmt", "yuv420p",
          "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",

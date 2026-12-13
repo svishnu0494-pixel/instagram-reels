@@ -10,19 +10,19 @@ SCHEMA = {
         "hook": {"type": "string", "description": "First line spoken, under 12 words, creates curiosity in the first 2 seconds"},
         "lines": {
             "type": "array",
-            "description": "Every spoken line in order, starting with the hook and ending with a call to action",
+            "description": "Every spoken line in order, starting with the hook and ending with the payoff. Do NOT add a share/comment/follow line: it is appended automatically.",
             "items": {
                 "type": "object",
                 "properties": {
                     "text": {"type": "string", "description": "One spoken sentence, under 18 words"},
-                    "footage_query": {"type": "string", "description": "2-4 word stock-video search query that visually matches this line, e.g. 'galaxy stars night'"},
+                    "footage_query": {"type": "string", "description": "2-4 word stock-photo search query IN ENGLISH that visually matches this line, e.g. 'galaxy stars night'"},
                 },
                 "required": ["text", "footage_query"],
                 "additionalProperties": False,
             },
         },
-        "caption": {"type": "string", "description": "Instagram caption: 1-2 punchy sentences plus a question that invites comments. No hashtags."},
-        "hashtags": {"type": "array", "items": {"type": "string"}, "description": "Relevant hashtags without the # sign"},
+        "caption": {"type": "string", "description": "Instagram caption in the reel's language: 1-2 punchy sentences plus a question that invites comments. No hashtags."},
+        "hashtags": {"type": "array", "items": {"type": "string"}, "description": "Relevant hashtags without the # sign, written in English letters (e.g. telugu, telugufacts)"},
         "sources": {"type": "array", "items": {"type": "string"}, "description": "Where the fact can be verified (publication or institution)"},
     },
     "required": ["title", "hook", "lines", "caption", "hashtags", "sources"],
@@ -33,14 +33,24 @@ SYSTEM = """You write faceless short-form video scripts for Instagram Reels.
 What makes these reels perform:
 - The first line is a pattern-interrupt hook that makes the viewer need the payoff ("You've been breathing wrong your whole life.").
 - Every line earns the next one; no filler, no greetings, no "in this video".
-- Plain spoken English, short sentences, one idea per line.
-- A satisfying payoff near the end, then a short call to action (follow for more, or a question to comment on).
+- Plain spoken language, short sentences, one idea per line.
+- End on a satisfying payoff. The share/comment/follow call to action is added after your last line automatically, so do not write one.
 - Loopable endings that flow back into the hook are a bonus.
 Rules you must follow:
 - Only state facts that are true and well documented. If a popular "fact" is a myth, do not use it. Give real sources.
 - No medical, financial or legal advice framed as instructions; no fear-mongering or misleading clickbait.
 - Nothing that infringes on anyone's copyright or trademark; do not quote song lyrics or long passages.
 - Respect Instagram's Community Guidelines."""
+
+
+def _lang(cfg: dict) -> str:
+    """Language instructions added to every script request."""
+    lang = cfg.get("language", "English")
+    if lang.lower() == "english":
+        return "Language: English."
+    return (f"Language: write every spoken line, the hook, and the caption in {lang}. "
+            f"{cfg.get('language_style', '')} "
+            "Keep footage_query and hashtags in English letters. Title can be English.")
 
 
 def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
@@ -67,7 +77,7 @@ def generate_script(cfg: dict, pillar: str, avoid_titles: list[str]) -> dict:
     prompt = (
         f"Channel niche: {cfg['niche']}\n"
         f"Audience: {cfg['audience']}\n"
-        f"Language: {cfg['language']}\n"
+        f"{_lang(cfg)}\n"
         f"Today's content pillar: {pillar}\n"
         f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 7-11 lines.\n"
         f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
@@ -109,7 +119,7 @@ Respect Instagram's Community Guidelines."""
 def generate_series_plan(cfg: dict, min_parts: int, max_parts: int, avoid_titles: list[str]) -> dict:
     avoid = "\n".join(f"- {t}" for t in avoid_titles) or "(none yet)"
     prompt = (
-        f"Audience: {cfg['audience']}\nLanguage: {cfg['language']}\n"
+        f"Audience: {cfg['audience']}\n{_lang(cfg)}\n"
         f"Plan a new original moral/motivational story told in {min_parts} to {max_parts} daily parts. "
         "Every part except the last ends on a cliffhanger; the last part lands the moral.\n"
         f"Do not reuse these earlier series:\n{avoid}"
@@ -130,11 +140,11 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         f"Series: {plan['title']}\nMoral: {plan['moral']}\nCharacters: {plan['characters']}\n"
         f"Full outline:\n{outline}\n\n"
         f"Write the Reel script for PART {part} of {total} only.\n"
-        f"- The first spoken line starts with \"Part {part}.\" and is a strong hook"
+        f"- The first spoken line starts with \"Part {part}.\" (in the reel's language) and is a strong hook"
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
-        + ("- End by stating the moral in one memorable line, then invite comments.\n" if last else
-           f"- End on the cliffhanger, then \"Follow for part {part + 1}.\"\n")
-        + f"- About {words} spoken words, 8-13 lines. Language: {cfg['language']}.\n"
+        + ("- End by stating the moral in one memorable line.\n" if last else
+           "- End on the cliffhanger (the 'follow for the next part' line is added automatically).\n")
+        + f"- About {words} spoken words, 8-13 lines. {_lang(cfg)}\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
         "- sources: write [\"Original story\"]."
@@ -150,9 +160,9 @@ MARKET_SYSTEM = """You write a daily morning market update as a faceless Instagr
 Strict rules:
 - Report only the numbers given to you; never invent or estimate a figure.
 - This is information, not advice: no buy/sell/hold calls, no price targets, no stock tips,
-  no predictions presented as certain. Neutral, calm, plain English.
+  no predictions presented as certain. Neutral, calm, plain language.
 - Say clearly when data is from the previous close (e.g. markets closed on weekends/holidays).
-- The last spoken line says: "This is not financial advice. Follow for your daily market update."
+- The last spoken line says that this is information only, not financial advice.
 Respect Instagram's Community Guidelines."""
 
 
@@ -182,9 +192,10 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's morning market update Reel: hook first (the most interesting move), then Nifty and Sensex, "
         "then gold and silver prices, then one notable mover, then the closing line. About 35 seconds, 8-11 lines. "
-        "Speak numbers the way people say them in India (e.g. 'twenty-five thousand nine hundred', 'one lakh twenty-eight thousand rupees'). "
+        f"{_lang(cfg)} "
+        "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "
         "footage_query: generic visuals like 'stock market chart', 'gold bars', 'silver coins', 'mumbai skyline'. "
-        f"Caption: a 1-2 line summary with the key numbers, then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
+        f"Caption: a 1-2 line summary with the key numbers (digits are fine in the caption), then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
         "sources: the source site names."
     )
     script = _ask(cfg, MARKET_SYSTEM, prompt, SCHEMA)

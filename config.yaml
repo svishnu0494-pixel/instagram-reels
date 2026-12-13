@@ -11,13 +11,25 @@ pillars:
   - "a short motivational lesson from a real person's story"
   - "how something in tech or the internet actually works, explained simply"
   - "a psychology fact or life hack about the brain, habits, sleep or focus"
-language: "English"
+language: "Telugu"          # scripts, voiceover, on-screen captions and post captions
+# How the spoken lines should sound (sent to Claude with every script request).
+language_style: >-
+  Natural, conversational spoken Telugu written in Telugu script, the way a popular Telugu
+  YouTuber talks: simple everyday words, English words that Telugu speakers really use
+  (phone, AI, app, stock market, Sensex) may stay in English. Say numbers in words.
 target_seconds: 30          # 20-40s performs best for this format
 
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
 series_max_parts: 10
 series_target_seconds: 40
+
+# ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
+cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
+cta_series_line: "పార్ట్ {next} కోసం ఫాలో అవ్వండి. ఈ కథ నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి!"
+cta_screen: "షేర్ • కామెంట్ • ఫాలో"
+cta_caption: "👉 నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, మరిన్ని వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"
+cta_footage_query: "smartphone social media"
 
 # ---- Script model ----
 claude_model: "claude-opus-5-5"
@@ -32,7 +44,12 @@ footage_provider: "unsplash"
 # elevenlabs = commercial licence on paid plans (recommended for posting)
 # edge       = free Microsoft voices, for local testing only (licence unclear for commercial use)
 voice_provider: "elevenlabs"
-edge_voice: "en-US-AndrewNeural"
+elevenlabs_model: "eleven_v3"     # v3 speaks Telugu; multilingual_v2 does not
+elevenlabs_language: "te"
+# If ElevenLabs fails (e.g. monthly credits used up) the reel is voiced with this free
+# Microsoft voice instead, so the post still goes out. Set to "" to fail instead.
+fallback_voice_provider: "edge"
+edge_voice: "te-IN-MohanNeural"
 
 # ---- Background music (optional) ----
 # Put ONLY tracks you have a licence for in this folder (your own, or royalty-free
@@ -44,11 +61,11 @@ music_volume: 0.12
 width: 1080
 height: 1920
 fps: 30
-caption_font: "Arial Black"
-caption_words_per_chunk: 3
+caption_font: "Noto Sans Telugu"
+caption_words_per_chunk: 2
 caption_highlight_color: "&H0000FFFF"   # ASS BGR hex: yellow
 
 # ---- Posting ----
 graph_api_version: "v27.0"
 share_to_feed: true
-hashtag_count: 5             # a few relevant tags beat 30 generic ones
+hashtag_count: 6             # a few relevant tags beat 30 generic ones

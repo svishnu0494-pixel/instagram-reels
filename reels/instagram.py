@@ -45,7 +45,20 @@ class InstagramPublisher:
                          timeout=30)
         return self._check(r)
 
-    def publish_reel(self, video: Path, caption: str, timeout_s: int = 900) -> str:
+    def publish_reel(self, video: Path, caption: str, timeout_s: int = 900, attempts: int = 3) -> str:
+        """Uploads and publishes; on an upload/processing failure starts over with a fresh container
+        (Instagram's upload service sometimes fails a request that works a minute later)."""
+        for attempt in range(1, attempts + 1):
+            try:
+                return self._publish_once(video, caption, timeout_s)
+            except (RuntimeError, requests.RequestException) as e:
+                if attempt == attempts or "media_publish" in str(e):
+                    raise
+                print(f"Upload attempt {attempt} failed ({e}); retrying in {30 * attempt}s with a new upload...")
+                time.sleep(30 * attempt)
+        raise AssertionError("unreachable")
+
+    def _publish_once(self, video: Path, caption: str, timeout_s: int) -> str:
         # 1) create a resumable Reel container
         r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
             "media_type": "REELS",
@@ -64,7 +77,9 @@ class InstagramPublisher:
             "Authorization": f"OAuth {self.token}",
             "offset": "0",
             "file_size": str(len(data)),
+            "Content-Type": "application/octet-stream",
         })
+        print(f"Upload response {r.status_code}: {r.text[:300]}")
         self._check(r)
 
         # 3) wait for Instagram to process the video
@@ -85,4 +100,7 @@ class InstagramPublisher:
         # 4) publish
         r = requests.post(self._url(f"{self.user_id}/media_publish"), timeout=60,
                           data={"creation_id": container_id, "access_token": self.token})
-        return self._check(r)["id"]
+        try:
+            return self._check(r)["id"]
+        except RuntimeError as e:  # never retry a publish call: it might have gone through
+            raise RuntimeError(f"media_publish failed: {e}") from e
