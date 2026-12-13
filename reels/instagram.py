@@ -19,6 +19,7 @@ class InstagramPublisher:
         self.user_id = env("IG_USER_ID")
         self.token = env("IG_ACCESS_TOKEN")
         self.share_to_feed = cfg.get("share_to_feed", True)
+        self.thumb_offset = cfg.get("cover_thumb_offset_ms")  # cover frame (where the title card is shown)
 
     def _url(self, path: str) -> str:
         return f"{self.host}/{self.version}/{path}"
@@ -66,6 +67,7 @@ class InstagramPublisher:
             "caption": caption,
             "share_to_feed": "true" if self.share_to_feed else "false",
             "access_token": self.token,
+            **({"thumb_offset": str(self.thumb_offset)} if self.thumb_offset is not None else {}),
         })
         container = self._check(r)
         container_id = container["id"]
