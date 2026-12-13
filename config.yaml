@@ -27,7 +27,8 @@ max_speedup: 1.25
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
 series_max_parts: 10
-series_target_seconds: 55
+series_target_seconds: 80
+series_max_seconds: 95      # story parts run longer, like popular story pages (720p upload tested to 90 s)
 # Story look: drawn cartoon scenes (free Gemini image model, then Pollinations; photos if both fail),
 # original flute + tanpura music (reels/music_gen.py), and a storyteller voice style.
 story_illustrations: true
@@ -38,7 +39,7 @@ story_caption_y: 0.72
 story_hashtags: ["telugustories", "3danimation", "foryoupage", "trendingreels"]
 story_hashtags_tenali: ["tenali", "tenalirama", "3danimation", "foryoupage"]
 story_music: true
-story_music_volume: 0.18
+story_music_volume: 0.25
 story_tts_style: "Read this in Telugu like a warm, expressive grandparent telling a children's folk tale at bedtime: lively character voices, playful wonder, dramatic pauses at the suspense, never rushed."
 # Story collections to retell, rotated one series at a time (Vishnu, 13 Dec). Empty = original stories.
 series_sources:
