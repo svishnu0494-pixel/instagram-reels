@@ -21,6 +21,21 @@ CLIP_SECONDS = 10
 
 FALLBACK_QUERY = "abstract background"
 
+# Folk tales are set centuries ago: story photos come from these old-world scenes,
+# never modern streets, phones or cars.
+PERIOD_POOL = ["hampi ruins", "ancient indian temple", "old stone palace india", "indian village hut",
+               "temple pillars carving", "old fort india", "oil lamp diya", "ancient stone well",
+               "banyan tree village", "temple courtyard", "stone chariot hampi", "old wooden door india",
+               "bullock cart village", "ancient ruins night", "temple corridor", "brass vessels"]
+MODERN = ("phone", "smartphone", "city", "street", "car", "office", "laptop", "computer", "social",
+          "money", "police", "modern", "building", "traffic", "neon")
+
+
+def _period_queries(query: str) -> list[str]:
+    q = " ".join(w for w in query.lower().split() if not any(m in w for m in MODERN))
+    out = [f"{q} ancient india", f"{q} ancient"] if q else []
+    return out + random.sample(PERIOD_POOL, 4)
+
 
 def _queries(query: str) -> list[str]:
     words = query.split()
@@ -110,7 +125,8 @@ def _unsplash_track_download(download_location: str) -> None:
 
 
 def _photo_to_clip(image: Path, out: Path, cfg: dict) -> Path:
-    """Vertical clip from a still photo with a slow, randomly directed pan/zoom (Ken Burns)."""
+    """Vertical clip from a still photo with a slow, randomly directed pan/zoom (Ken Burns).
+    Story photos (cfg _period) get a warm, aged colour grade so they feel centuries old."""
     w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
     frames = CLIP_SECONDS * fps
     # Work at 2x so zoompan's integer rounding doesn't make the motion jitter.
@@ -122,6 +138,8 @@ def _photo_to_clip(image: Path, out: Path, cfg: dict) -> Path:
     y = {"up": f"(ih-ih/zoom)*(1-on/{frames})", "down": f"(ih-ih/zoom)*on/{frames}"}.get(pan, "(ih-ih/zoom)/2")
     vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
           f"zoompan=z='{z}':x='{x}':y='{y}':d={frames}:s={w}x{h}:fps={fps},setsar=1")
+    if cfg.get("_period") and cfg.get("story_vintage_grade", True):
+        vf += ",eq=saturation=0.72:contrast=1.04,colorbalance=rs=.10:gs=.03:bs=-.12:rm=.06:bm=-.08,vignette=PI/5"
     subprocess.run(["ffmpeg", "-y", "-loop", "1", "-i", str(image), "-vf", vf, "-frames:v", str(frames),
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(out)],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
@@ -142,7 +160,7 @@ def fetch_clip(query: str, used: set[str], cfg: dict, out: Path) -> tuple[Path, 
     Returns (clip path, credit line for footage_credits.txt, short caption credit or None)."""
     provider = _provider(cfg)
     if provider == "unsplash":
-        for q in _queries(query):
+        for q in (_period_queries(query) if cfg.get("_period") else _queries(query)):
             candidates = [c for c in _unsplash_search(q) if c["id"] not in used]
             if candidates:
                 photo = random.choice(([c for c in candidates if c["portrait"]] or candidates)[:8])
@@ -157,7 +175,7 @@ def fetch_clip(query: str, used: set[str], cfg: dict, out: Path) -> tuple[Path, 
         raise RuntimeError(f"No usable Unsplash photo found for '{query}'")
 
     search = {"pixabay": _pixabay_search, "pexels": _pexels_search}[provider]
-    for q in _queries(query):
+    for q in (_period_queries(query) if cfg.get("_period") else _queries(query)):
         candidates = [c for c in search(q) if c[0] not in used]
         if candidates:
             portrait = [c for c in candidates if c[3]]

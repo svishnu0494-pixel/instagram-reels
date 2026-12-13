@@ -77,7 +77,9 @@ def add_cta(script: dict, cfg: dict) -> dict:
     else:
         line = cfg.get("cta_line")
     if line and not script.get("cta_added"):
-        script["lines"].append({"text": line, "footage_query": cfg.get("cta_footage_query", "smartphone social media")})
+        query = (cfg.get("cta_series_footage_query", "ancient temple oil lamp") if s
+                 else cfg.get("cta_footage_query", "smartphone social media"))
+        script["lines"].append({"text": line, "footage_query": query})
         script["cta_added"] = True
     return script
 
@@ -154,7 +156,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     from reels.voice import synthesize_all
 
     if series:  # story parts may run longer than the other Reels
-        cfg = {**cfg, "max_seconds": cfg.get("series_max_seconds", cfg.get("max_seconds", 85))}
+        cfg = {**cfg, "max_seconds": cfg.get("series_max_seconds", cfg.get("max_seconds", 85)),
+               "_period": bool(cfg.get("story_period_photos", True))}
     if demo:
         script, cfg = DEMO_SCRIPT, {**cfg, "voice_provider": "espeak"}
     elif sample:

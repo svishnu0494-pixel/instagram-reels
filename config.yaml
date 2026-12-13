@@ -37,6 +37,9 @@ story_illustrations: true
 story_visuals: "photos"
 story_image_providers: ["cloudflare", "gemini", "pollinations"]
 story_image_model: "gemini-2.5-flash-image"
+story_period_photos: true   # story photos: only old palaces, temples, villages (no modern scenes)
+story_vintage_grade: true   # warm, aged colour on story photos
+cta_series_footage_query: "ancient temple oil lamp"
 story_particles: true        # floating lights, twinkling sparkles, warm glow
 story_caption_y: 0.72
 story_hashtags: ["telugustories", "telugukathalu", "foryoupage", "trendingreels"]
