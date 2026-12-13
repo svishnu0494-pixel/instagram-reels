@@ -9,19 +9,16 @@ from pathlib import Path
 
 import requests
 
-STYLE = ("Cute 3D animated-movie style render, big expressive eyes, emotive faces, soft rounded shapes, "
-         "cinematic moody lighting with warm glow, glowing diyas and floating light particles where it fits, rich "
-         "saturated colours, highly detailed background (lavish golden Vijayanagara palace court with chandeliers, "
-         "carved pillars and red banners; or a lush South Indian village with mango and palm trees, river, tiled-roof "
-         "houses, temple courtyard; moonlit night with full moon and stars; golden sunset), full-frame vertical 9:16 "
-         "portrait composition, characters in the upper two thirds, no text, no letters, no watermark, no captions.")
+STYLE = ("Pixar-style 3D animated movie still, cute cartoon characters with big expressive eyes and soft "
+         "rounded features, 16th-century South India, traditional clothes only, cinematic warm lighting, rich "
+         "colours, detailed background, vertical portrait frame, no text")
 
 SCENES_SCHEMA = {
     "type": "object",
     "properties": {
         "characters": {"type": "string", "description": "Fixed visual description of each recurring character (age, build, face, clothes, colours), in English"},
         "scenes": {"type": "array", "items": {"type": "string"},
-                   "description": "One English illustration description per spoken line, same order and count"},
+                   "description": "One English illustration description per spoken line, same order and count, each under 50 words, naming every visible character together with their fixed look"},
     },
     "required": ["characters", "scenes"],
 }
@@ -35,7 +32,10 @@ def scene_prompts(cfg: dict, script: dict, plan: dict | None) -> list[str]:
     prompt = (f"Story: {(plan or {}).get('title_en') or script.get('title', '')}\nCharacters: {who}\n\n"
               f"These are the {len(lines)} spoken lines of a Telugu story Reel:\n{numbered}\n\n"
               f"Give exactly {len(lines)} scene descriptions, one per line, for a cartoon illustrator: who is in the "
-              "frame, what they are doing, their expression, the place and time of day. Keep each character's look "
+              "frame, what they are doing, their expression, the place and time of day (moonlit night with stars, glowing "
+              "diyas, golden palace court with chandeliers, carved pillars and red banners, lush village with mango "
+              "and palm trees, temple courtyard, golden sunset). Each description must stand alone, under 50 words, "
+              "and repeat the full look of every character in it. Nobody wears modern clothes. Keep each character's look "
               "identical in every scene (e.g. Tenali Rama: young cheerful man with shaved head and a small tuft, big "
               "expressive eyes, white namam with red tilak, gold earring, rudraksha beads, saffron shawl, white dhoti; "
               "King Krishnadevaraya: moustached, golden crown, rich red-and-gold robes, ornate golden throne; courtiers "
@@ -48,8 +48,7 @@ def scene_prompts(cfg: dict, script: dict, plan: dict | None) -> list[str]:
                    prompt, SCENES_SCHEMA)
     scenes = (out.get("scenes") or [])[:len(lines)]
     scenes += [scenes[-1] if scenes else "the hero smiling at the viewer"] * (len(lines) - len(scenes))
-    chars = out.get("characters", "")
-    return [f"{s}. Characters: {chars}. {STYLE}" for s in scenes]
+    return [f"{STYLE}. {s}"[:1200] for s in scenes]
 
 
 def _gemini(prompt: str, cfg: dict) -> bytes:
@@ -94,8 +93,8 @@ def _pollinations(prompt: str, cfg: dict) -> bytes:
 PROVIDERS = {"gemini": _gemini, "pollinations": _pollinations}
 
 
-def illustrate(prompt: str, out: Path, cfg: dict, failed: set[str]) -> Path:
-    """Draws one scene and animates it into a clip. `failed` remembers providers that refused this run."""
+def draw(prompt: str, img_out: Path, cfg: dict, failed: set[str]) -> str:
+    """Draws one scene into img_out; returns the provider name."""
     errors = []
     for name in cfg.get("story_image_providers", ["gemini", "pollinations"]):
         if name in failed:
@@ -104,9 +103,8 @@ def illustrate(prompt: str, out: Path, cfg: dict, failed: set[str]) -> Path:
             data = PROVIDERS[name](prompt, cfg)
             if len(data) < 10_000:
                 raise RuntimeError("image too small")
-            img = out.with_suffix(".png")
-            img.write_bytes(data)
-            return push_in_clip(img, out, cfg, crop_logo=name == "pollinations")
+            img_out.write_bytes(data)
+            return name
         except Exception as e:
             errors.append(f"{name}: {str(e)[:150]}")
             fails = cfg.setdefault("_image_fails", {})
@@ -114,6 +112,51 @@ def illustrate(prompt: str, out: Path, cfg: dict, failed: set[str]) -> Path:
             if (name == "gemini" and ("429" in str(e) or "quota" in str(e).lower())) or fails[name] >= 3:
                 failed.add(name)  # out of free quota (or down): stop asking it this run
     raise RuntimeError("; ".join(errors) or "no image provider left")
+
+
+def illustrate(prompt: str, out: Path, cfg: dict, failed: set[str], cached: Path | None = None) -> Path:
+    """Animates a pre-drawn scene (cached) or draws a new one."""
+    if cached and cached.exists():
+        return push_in_clip(cached, out, cfg, crop_logo=cached.suffix == ".jpg")
+    img = out.with_suffix(".jpg")
+    name = draw(prompt, img, cfg, failed)
+    return push_in_clip(img, out, cfg, crop_logo=name == "pollinations")
+
+
+def cache_dir(series: dict) -> Path:
+    import re
+    slug = re.sub(r"[^a-z0-9]+", "-", (series.get("plan", {}).get("title_en") or "story").lower()).strip("-")[:40]
+    return Path("story_cache") / slug / f"part{series['next_part']}"
+
+
+def cached_images(series: dict, n: int) -> list[Path] | None:
+    d = cache_dir(series)
+    imgs = [d / f"{i:02d}.jpg" for i in range(n)]
+    return imgs if all(p.exists() for p in imgs) else None
+
+
+def draw_part(cfg: dict, script: dict, series: dict) -> Path:
+    """Draws every scene of the next part ahead of time (main.py story-images), so the 8 PM build is quick
+    and posts exactly the previewed pictures."""
+    import time
+    d = cache_dir(series)
+    d.mkdir(parents=True, exist_ok=True)
+    prompts = scene_prompts(cfg, script, series.get("plan"))
+    (d / "prompts.txt").write_text("\n\n".join(prompts), encoding="utf-8")
+    failed: set[str] = set()
+    for i, p in enumerate(prompts):
+        img = d / f"{i:02d}.jpg"
+        if img.exists():
+            continue
+        for attempt in range(3):
+            try:
+                print(f"Drawing scene {i + 1}/{len(prompts)} ({draw(p, img, cfg, failed)})")
+                break
+            except Exception as e:
+                print(f"WARNING: scene {i + 1} attempt {attempt + 1} failed: {e}")
+                failed.clear()
+                time.sleep(30)
+    return d
 
 
 def scene_clip(img: Path, out: Path, cfg: dict) -> Path:

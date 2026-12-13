@@ -24,7 +24,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series, story-text, voices, post-ready]
+        options: [mixed, market, series, story-text, story-images, voices, post-ready]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -80,6 +80,8 @@ jobs:
             if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
           elif [ "${{ inputs.kind }}" = "story-text" ]; then
             python main.py story
+          elif [ "${{ inputs.kind }}" = "story-images" ]; then
+            python main.py story-images
           elif [ "${{ inputs.kind }}" = "voices" ]; then
             python main.py voices
           elif [ "${{ github.event_name }}" = "schedule" ]; then
@@ -98,10 +100,11 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Share dry-run preview on the "preview" branch
-        if: always() && github.event_name == 'workflow_dispatch' && (inputs.dry_run == true || inputs.kind == 'story-text')
+        if: always() && github.event_name == 'workflow_dispatch' && (inputs.dry_run == true || inputs.kind == 'story-text' || inputs.kind == 'story-images')
         run: |
           mkdir -p /tmp/preview
           cp output/story/* /tmp/preview/ 2>/dev/null || true
+          d=$(ls -td story_cache/*/part* 2>/dev/null | head -1); [ -n "$d" ] && cp "$d"/* /tmp/preview/ || true
           cp output/voices/*.mp3 /tmp/preview/ 2>/dev/null || true
           f=$(ls -t output/*/reel.mp4 2>/dev/null | head -1)
           if [ -n "$f" ]; then cp "$f" /tmp/preview/reel.mp4; cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true; fi
@@ -111,11 +114,12 @@ jobs:
           git add . && git commit -qm "Preview ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" preview
       - name: Save posting history and story progress
-        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text')
+        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text' || inputs.kind == 'story-images')
         run: |
           git config user.name "reel-bot"
           git config user.email "reel-bot@users.noreply.github.com"
           git add state/
+          if [ -d story_cache ]; then git add story_cache/; fi
           git diff --cached --quiet && exit 0
           git commit -m "Update reel state"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
