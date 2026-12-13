@@ -1,0 +1,21 @@
+name: Sample voice (one-off)
+on:
+  push:
+    branches: [claude/project-thread-oshu24]
+    paths: [sample/voice.py]
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt edge-tts pyyaml
+      - env: {GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}"}
+        run: python sample/voice.py
+      - run: |
+          git config user.name reel-bot && git config user.email reel-bot@users.noreply.github.com
+          git add sample/*.mp3 && git commit -m "Sample voice" && git push
