@@ -9,6 +9,7 @@
   python main.py run --market    # build + post the morning stocks / gold / silver update
   python main.py scheduled      # what the GitHub schedule runs: works out the IST slot, skips if already posted
   python main.py check           # verify Instagram credentials and posting quota
+  python main.py cross-check     # verify YouTube + Facebook cross-posting setup (posts nothing)
   python main.py make --demo     # offline smoke test, no API keys needed
   python main.py make --sample   # built-in sample script (skips Claude), real footage + voice
   python main.py make --script output/<folder>/script.json   # re-render an existing script
@@ -349,7 +350,19 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     if script.get("series"):
         state.advance_series()
     print(f"Published Reel, media id {media_id}")
+    share_elsewhere(cfg, folder / "reel.mp4", caption)
     return media_id
+
+
+def share_elsewhere(cfg: dict, video: Path, caption: str) -> None:
+    """Same Reel to YouTube Shorts + Facebook Page. Runs after Instagram; never raises."""
+    try:
+        from reels.crosspost import crosspost
+        extra = crosspost(cfg, video, caption)
+        if extra:
+            state.update_last(extra)
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: cross-posting failed: {e}")
 
 
 VOICE_SAMPLE = ("నమస్తే! ఈరోజు మనం ఒక అద్భుతమైన విషయం తెలుసుకుందాం. మీ ఫోన్‌లో ఉన్న ఈ చిన్న ట్రిక్ "
@@ -396,7 +409,7 @@ def main() -> None:
     m.add_argument("--market", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
-    sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
+    sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -416,6 +429,7 @@ def main() -> None:
         media_id = InstagramPublisher(cfg).publish_reel(args.video.resolve(), caption)
         state.record(args.title, str(args.video), media_id)
         print(f"Published Reel, media id {media_id}")
+        share_elsewhere(cfg, args.video.resolve(), caption)
     elif args.cmd == "voices":
         voice_samples(cfg)
     elif args.cmd == "story":
@@ -426,6 +440,9 @@ def main() -> None:
         print(f"Scenes saved in {draw_part(cfg, script, state.series())}")
     elif args.cmd == "scheduled":
         scheduled(cfg)
+    elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)
+        from reels.crosspost import check
+        check(cfg)
     elif args.cmd == "check":
         from reels.instagram import InstagramPublisher
         ig = InstagramPublisher(cfg)

@@ -78,3 +78,17 @@ Open PowerShell and run `. D:\Claude\Instagram\tools\env.ps1` first; it puts the
 - **yt-dlp**: `yt-dlp <url>` (only for videos you own or have rights to)
 - **Remotion** project in `remotion\` (Reels caption template): `cd remotion; npm run dev`
 - **HyperFrames** (HeyGen HTML-to-video) skills in `.claude\skills` for Claude Code; CLI via `npx hyperframes`
+
+## Cross-posting to YouTube Shorts and Facebook
+
+Every Reel that goes to Instagram is then uploaded to YouTube (as a Short) and the Facebook Page.
+These steps run after Instagram and never stop an Instagram post if they fail.
+
+- **Facebook**: uses the Page linked to the Instagram account, found with `IG_ACCESS_TOKEN`.
+  The token needs `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`.
+  Reels over 90 s go to the Page as a normal video.
+- **YouTube**: run `scripts/youtube_auth.py <client_secret.json>` once on the PC; it saves
+  `YT_CLIENT_ID`, `YT_CLIENT_SECRET` and `YT_REFRESH_TOKEN` as repo secrets with `gh`.
+  YouTube keeps API uploads private until the Google Cloud project passes the free
+  YouTube API audit (https://support.google.com/youtube/contact/yt_api_form).
+- Check the setup without posting: Actions → Post a Reel → kind `cross-check`.

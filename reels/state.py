@@ -76,3 +76,11 @@ def record(title: str, video: str, media_id: str | None, slot: str | None = None
         entry["slot"] = slot
     data["posts"].append(entry)
     _save(data)
+
+
+def update_last(fields: dict) -> None:
+    """Adds e.g. youtube_id / facebook_id to the most recent post."""
+    data = load()
+    if data["posts"]:
+        data["posts"][-1].update(fields)
+        _save(data)
