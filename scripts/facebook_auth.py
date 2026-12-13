@@ -13,6 +13,7 @@ How to get the user token (2 minutes):
 """
 import getpass
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -32,9 +33,39 @@ def get(path: str, **params) -> dict:
     return data
 
 
+def clipboard() -> str:
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+                             capture_output=True, text=True, timeout=20)
+        return out.stdout or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def clean(text: str) -> str:
+    """Keeps only token characters (drops spaces, line breaks, quotes, 'access_token=')."""
+    text = text.strip().strip('"').strip("'")
+    if "access_token=" in text:
+        text = text.split("access_token=", 1)[1]
+    return re.sub(r"[^A-Za-z0-9_-]", "", text)
+
+
+def read_token() -> str:
+    input("Copy the extended token (Ctrl+C on the Facebook page), then press Enter here... ")
+    token = clean(clipboard())
+    if not token.startswith("EAA"):
+        print("Couldn't read a token from the clipboard.")
+        token = clean(getpass.getpass("Paste it here instead (hidden: Ctrl+V or right-click once), then Enter: "))
+    if not token.startswith("EAA") or len(token) < 100:
+        sys.exit(f"That doesn't look like a Facebook token (got {len(token)} characters, should start with EAA "
+                 "and be ~200 long). Copy it again with the copy button next to the token and retry.")
+    print(f"Read a token of {len(token)} characters starting with {token[:5]}...")
+    return token
+
+
 def main() -> None:
     load_dotenv()
-    token = getpass.getpass("Paste the extended Facebook user token (hidden), then Enter: ").strip()
+    token = read_token()
     info = get("oauth/access_token_info", access_token=token)
     if 0 < int(info.get("expires_in") or 0) < 2 * 86400:
         sys.exit("This token is short-lived (expires within 2 days). Extend it first (step 3 in the help) "
