@@ -130,19 +130,29 @@ PLAN_SCHEMA = {
     "additionalProperties": False,
 }
 
-STORY_SYSTEM = """You write serialized moral and motivational stories told as faceless Instagram Reels,
-one short part per day. The stories are original (not retellings of copyrighted works), warm, and
-inspiring: perseverance, kindness, honesty, discipline, gratitude, courage. Settings can be Indian or
-universal. Each part must work for someone who only sees that part, while rewarding daily followers.
-Respect Instagram's Community Guidelines."""
+STORY_SYSTEM = """You tell serialized stories as faceless Instagram Reels, one short part per day, for a Telugu audience.
+When a traditional folk-tale source is given (e.g. Tenali Ramakrishna, Paramanandayya Sishyula Kathalu), retell
+the well-known traditional tales faithfully in your own words, keeping their wit, humour and moral; do not invent
+facts about real historical people beyond the traditional tales, and do not copy any modern book, film or TV
+adaptation. Otherwise write original, warm, inspiring stories. Each part must work for someone who only sees that
+part, while rewarding daily followers. Respect Instagram's Community Guidelines."""
 
 
 def generate_series_plan(cfg: dict, min_parts: int, max_parts: int, avoid_titles: list[str]) -> dict:
     avoid = "\n".join(f"- {t}" for t in avoid_titles) or "(none yet)"
+    sources = cfg.get("series_sources") or []
+    if sources:  # rotate through the chosen folk-tale collections
+        source = sources[len(avoid_titles) % len(sources)]
+        what = (f"Plan a new series retelling traditional tales from: {source}. Pick one well-known tale (or a few "
+                f"connected well-known tales) and tell it in {min_parts} to {max_parts} daily parts. Each part has a "
+                "clear scene and a funny or clever moment; every part except the last ends with a hook that makes "
+                "viewers want the next part; the last part lands the moral. The series title should name the hero "
+                "(e.g. 'Tenali Ramakrishna: ...'). ")
+    else:
+        what = (f"Plan a new original moral/motivational story told in {min_parts} to {max_parts} daily parts. "
+                "Every part except the last ends on a cliffhanger; the last part lands the moral. ")
     prompt = (
-        f"Audience: {cfg['audience']}\n{_lang(cfg)}\n"
-        f"Plan a new original moral/motivational story told in {min_parts} to {max_parts} daily parts. "
-        "Every part except the last ends on a cliffhanger; the last part lands the moral.\n"
+        f"Audience: {cfg['audience']}\n{_lang(cfg)}\n{what}\n"
         f"Do not reuse these earlier series:\n{avoid}"
     )
     plan = _ask(cfg, STORY_SYSTEM, prompt, PLAN_SCHEMA)
@@ -166,7 +176,8 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         + ("- End by stating the moral in one memorable line.\n" if last else
            "- End on the cliffhanger (the 'follow for the next part' line is added automatically).\n")
         + f"- About {words} spoken words, 8-13 lines (under {cfg.get('max_seconds', 85) - 15} seconds spoken). {_lang(cfg)}\n"
-        "- footage_query should describe a visual mood or scene (stock photos), not named characters.\n"
+        "- footage_query should describe a visual mood or scene (stock photos), not named characters; for "
+        "Tenali/Paramanandayya tales prefer 'hampi ruins', 'ancient indian palace', 'indian village', 'temple', 'royal court'.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
         "- sources: write [\"Original story\"]."
     )
