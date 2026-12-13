@@ -33,6 +33,10 @@ series_target_seconds: 55
 story_illustrations: true
 story_image_providers: ["gemini", "pollinations"]
 story_image_model: "gemini-2.5-flash-image"
+story_particles: true        # floating lights, twinkling sparkles, warm glow
+story_caption_y: 0.72
+story_hashtags: ["telugustories", "3danimation", "foryoupage", "trendingreels"]
+story_hashtags_tenali: ["tenali", "tenalirama", "3danimation", "foryoupage"]
 story_music: true
 story_music_volume: 0.18
 story_tts_style: "Read this in Telugu like a warm, expressive grandparent telling a children's folk tale at bedtime: lively character voices, playful wonder, dramatic pauses at the suspense, never rushed."
