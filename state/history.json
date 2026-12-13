@@ -18,5 +18,485 @@
       "media_id": "17882621655562800",
       "at": "2026-12-13T06:18:34+00:00"
     }
-  ]
+  ],
+  "series": {
+    "plan": {
+      "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+      "title_en": "Tenali Ramakrishna: The Midnight Heist",
+      "moral": "బలం కంటే సమయస్ఫూర్తి, యుక్తి గొప్పవి. భయపడకుండా తెలివిగా ఆలోచిస్తే శత్రువుల చేతే మన పని సులువుగా చేయించుకోవచ్చు.",
+      "characters": "తెనాలి రామకృష్ణుడు (చమత్కారి మరియు వికటకవి), శారద (రాముడి భార్య), శ్రీకృష్ణదేవరాయలు (విజయనగర చక్రవర్తి), కిలాడీ దొంగలు (అత్యాశపరులైన చోరులు).",
+      "parts": [
+        {
+          "summary": "విజయనగరంలో ప్రమాదకరమైన దొంగల ముఠా తిరుగుతోందని సభలో రాయలవారు హెచ్చరిస్తారు. అదే రోజు రాత్రి తెనాలి రామకృష్ణుడి ఇంటి పెరట్లో ఇద్దరు దొంగలు నక్కి చూడటం రాముడు గమనిస్తాడు. మరి వారిని చూసి రాముడు భయపడి కేకలు వేశాడా లేక తన మైండ్ గేమ్‌ మొదలుపెట్టాడా?",
+          "summary_en": "King Krishnadevaraya warns of notorious thieves in the city, and that night Rama spots them lurking around his house. Instead of raising an alarm, he silently plots a clever trick."
+        },
+        {
+          "summary": "రామకృష్ణుడు కావాలనే దొంగలకి వినిపించేలా భార్యతో గట్టిగా మాట్లాడతాడు; మన బంగారం, వెండి వస్తువులను ఇనుప పెట్టెలో పెట్టి పెరట్లోని లోతైన బావిలో దాచేద్దాం అని ప్లాన్ చెప్తాడు. వెంటనే ఇద్దరూ కలిసి బరువైన ఒక ఇనుప పెట్టెను దభీమని బావిలోకి తోసేస్తారు. దాక్కున్న దొంగల కళ్లు ఆశతో వెలిగిపోతాయి, తర్వాత వాళ్లు ఏం చేయబోతున్నారు?",
+          "summary_en": "Rama loudly instructs his wife to throw their heavy treasure chest into the backyard well to protect it from thieves. Hearing the loud splash, the eavesdropping thieves prepare for an easy midnight score."
+        },
+        {
+          "summary": "అర్ధరాత్రి వేళ అందరూ నిద్రపోయాక దొంగలు బావి దగ్గరకు చేరి లోపల మునిగి ఉన్న బరువైన పెట్టెను గమనిస్తారు. బావి నిండా నీళ్లు ఉండటంతో పెట్టెను బయటకు లాగడం కష్టమని గ్రహించి, త్వరగా నీళ్లన్నీ చేది బయట పోయడం మొదలుపెడతారు. కానీ వాళ్లకి తెలియని అసలైన ట్విస్ట్ ఏంటంటే?",
+          "summary_en": "At midnight, the thieves reach the well but find it too deep and full of water to retrieve the chest. They begin frantically bailing out buckets of water, completely unaware of Rama's real move."
+        },
+        {
+          "summary": "దొంగలు చెమటోడ్చి బకెట్లతో నీళ్లు తోడుతుంటే, రామకృష్ణుడు దుప్పటి కప్పుకుని గుట్టుచప్పుడు కాకుండా వచ్చి ఆ నీరంతా తన ఎండిపోయిన తోటలోని మొక్కలకి వెళ్లేలా కాలువలు మారుస్తాడు. రాత్రంతా దొంగలు తోటమాలిలా నీళ్లు పోస్తూనే అలసిపోతారు, తెల్లవారుజామున వాళ్లు ఆ పెట్టెను పైకి లాగాక ఏం జరిగిందో ఊహించగలరా?",
+          "summary_en": "While the thieves sweat drawing bucket after bucket, Rama stealthily diverts the water channels to irrigate his parched vegetable garden. By dawn, the thoroughly exhausted thieves finally yank up the heavy trunk."
+        },
+        {
+          "summary": "ఒళ్లంతా నొప్పులతో అలసిపోయిన దొంగలు ఎట్టకేలకు ఆ బరువైన పెట్టెను పైకి తీసి, 'మనం ఇక ధనవంతులం' అనుకుంటూ సంబరంగా తాళం పగలగొడతారు. కానీ లోపల ఉన్నది చూసి వాళ్ల ఫ్యూజులు ఎగిరిపోతాయి. ఆ పెట్టెలో అసలు ఏముందో చూసి వాళ్లు ఎందుకు వణికిపోయారు?",
+          "summary_en": "Drained of all strength, the thieves pry open the chest dreaming of endless gold and gems. What they actually see inside turns their excitement into sheer horror."
+        },
+        {
+          "summary": "ఆ పెట్టెలో నిండుగా పెద్ద పెద్ద బండరాళ్లు మాత్రమే ఉంటాయి; అప్పుడే రామకృష్ణుడు ఎదురుగా వచ్చి తోటంతా ఉచితంగా తడిపినందుకు చేతులెత్తి దణ్ణం పెట్టి ప్రసాదం ఇస్తాడు. వెంటనే రాయలవారి భటులు వచ్చి దొంగలను బంధిస్తారు, రామకృష్ణుడి సమయస్ఫూర్తి చూసి ఊరంతా జైకొడుతుంది!",
+          "summary_en": "Finding only heavy stones inside, the thieves are greeted by Rama thanking them for free irrigation just before royal guards arrest them. Rama's quick wit once again turns danger into victory."
+        }
+      ]
+    },
+    "next_part": 1,
+    "scripts": {
+      "1": {
+        "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 1",
+        "hook": "పార్ట్ ఒకటి. అర్ధరాత్రి వేళ మీ పెరట్లో దొంగలు దాక్కుంటే మీరేం చేస్తారు?",
+        "lines": [
+          {
+            "text": "పార్ట్ ఒకటి. అర్ధరాత్రి వేళ మీ పెరట్లో దొంగలు దాక్కుంటే మీరేం చేస్తారు?",
+            "highlight": "దొంగలు",
+            "footage_query": "dark night shadows"
+          },
+          {
+            "text": "ఆ రోజు విజయనగర రాజసభలో కృష్ణదేవరాయలు అందరికీ ఒక పెద్ద హెచ్చరిక జారీ చేశారు.",
+            "highlight": "హెచ్చరిక",
+            "footage_query": "ancient indian palace"
+          },
+          {
+            "text": "నగరంలోకి ఒక ప్రమాదకరమైన దొంగల ముఠా వచ్చింది, అందరూ అప్రమత్తంగా ఉండాలని చెప్పారు.",
+            "highlight": "ప్రమాదకరమైన",
+            "footage_query": "royal court guard"
+          },
+          {
+            "text": "సభ ముగిశాక తెనాలి రామకృష్ణుడు నవ్వుతూ ప్రశాంతంగా ఇంటికి చేరుకున్నాడు.",
+            "highlight": "రామకృష్ణుడు",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "కానీ అర్ధరాత్రి వేళ, ఆయన ఇంటి పెరట్లో కొన్ని వింత చప్పుళ్ళు వినిపించాయి.",
+            "highlight": "చప్పుళ్ళు",
+            "footage_query": "dark vintage garden"
+          },
+          {
+            "text": "కిటికీ సందులోంచి చూడగా చెట్ల వెనుక ఇద్దరు కిలాడీ దొంగలు నక్కి ఉన్నారు!",
+            "highlight": "కిలాడీ",
+            "footage_query": "intruder hiding shadow"
+          },
+          {
+            "text": "రామకృష్ణుడి ఇంట్లో ఉన్న ధనమంతా దోచుకోవాలని వాళ్ళు కాపు కాశారు.",
+            "highlight": "దోచుకోవాలని",
+            "footage_query": "thief night prowler"
+          },
+          {
+            "text": "ఎవరైనా అయితే భయంతో వణికిపోయి కేకలు వేస్తారు.",
+            "highlight": "భయంతో",
+            "footage_query": "scared man silhouette"
+          },
+          {
+            "text": "కానీ అక్కడ ఉన్నది సాక్షాత్తూ తెలివైన వికటకవి తెనాలి రామకృష్ణుడు!",
+            "highlight": "వికటకవి",
+            "footage_query": "wise smiling man"
+          },
+          {
+            "text": "ఆయన ఏమాత్రం భయపడకుండా, భార్య శారదను పిలిచి ఒక మైండ్ గేమ్ ప్లాన్ చేశాడు!",
+            "highlight": "మైండ్ గేమ్",
+            "footage_query": "thoughtful man planning"
+          },
+          {
+            "text": "ఇంతకీ దొంగలకి గాలం వేయడానికి రాముడు వేసిన ఆ ఎత్తుగడ ఏంటి?",
+            "highlight": "ఎత్తుగడ",
+            "footage_query": "hampi ruins night"
+          }
+        ],
+        "caption": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు (Part 1/6). విజయనగరంలోకి దొంగలు పడ్డారు, సరిగ్గా రామకృష్ణుడి పెరట్లోనే మాటు వేశారు! మీ ఇంట్లోకి దొంగలు వస్తే మీరు మొదట ఏం చేస్తారు?",
+        "hashtags": [
+          "tenaliramakrishna",
+          "telugustories",
+          "telugumoralstories",
+          "tenaliraman",
+          "teluguviral",
+          "storytimetelugu"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+          "part": 1,
+          "total": 6
+        }
+      },
+      "2": {
+        "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 2",
+        "hook": "పార్ట్ 2. దొంగలు ఇంట్లోకి రాకముందే రాముడు వేసిన మాస్టర్ ప్లాన్ ఏంటి?",
+        "lines": [
+          {
+            "text": "పార్ట్ 2. దొంగలు ఇంట్లోకి రాకముందే రాముడు వేసిన మాస్టర్ ప్లాన్ ఏంటి?",
+            "highlight": "మాస్టర్ ప్లాన్",
+            "footage_query": "indian village night courtyard"
+          },
+          {
+            "text": "రాత్రి పెరట్లో నక్కి చూస్తున్న దొంగలను చూసిన రాముడు ఏమాత్రం భయపడలేదు.",
+            "highlight": "భయపడలేదు",
+            "footage_query": "shadows moonlight village wall"
+          },
+          {
+            "text": "భయపడి అరవడం కంటే, తన మైండ్ గేమ్ మొదలుపెట్టాలని డిసైడ్ అయ్యాడు.",
+            "highlight": "మైండ్ గేమ్",
+            "footage_query": "hampi ancient stone house"
+          },
+          {
+            "text": "వెంటనే భార్య శారదను పిలిచి, దొంగలకు స్పష్టంగా వినిపించేలా గట్టిగా మాట్లాడాడు.",
+            "highlight": "వినిపించేలా",
+            "footage_query": "traditional indian home night"
+          },
+          {
+            "text": "\"నగరంలో దొంగలు పడ్డారట, మన బంగారం వెండి వస్తువులు జాగ్రత్త చేయాలి!\" అన్నాడు.",
+            "highlight": "బంగారం",
+            "footage_query": "ancient gold jewelry box"
+          },
+          {
+            "text": "\"ఆ నగలను ఇనుప పెట్టెలో పెట్టి, పెరట్లోని బావిలో పడేద్దాం\" అని చెప్పాడు.",
+            "highlight": "బావిలో",
+            "footage_query": "ancient stone water well"
+          },
+          {
+            "text": "పొదల మాటున దాక్కున్న దొంగలకి ఈ మాటలు విని కళ్లు ఆశతో వెలిగిపోయాయి.",
+            "highlight": "ఆశతో",
+            "footage_query": "dark garden trees night"
+          },
+          {
+            "text": "రాముడు, శారద ఇద్దరూ కలిసి బరువైన ఒక ఇనుప పెట్టెను మోసుకొచ్చారు.",
+            "highlight": "ఇనుప పెట్టెను",
+            "footage_query": "heavy vintage treasure chest"
+          },
+          {
+            "text": "దభీమని పెద్ద శబ్దంతో ఆ పెట్టెను లోతైన బావి నీళ్లలోకి తోసేశారు!",
+            "highlight": "తోసేశారు",
+            "footage_query": "water splash well dark"
+          },
+          {
+            "text": "\"హమ్మయ్య, మన సంపద అంతా ఇక సేఫ్\" అంటూ తలుపులేసి లోపలికి వెళ్లిపోయారు.",
+            "highlight": "సేఫ్",
+            "footage_query": "wooden door closing shadow"
+          },
+          {
+            "text": "ఆ పెట్టెను దక్కించుకోవడానికి ఆ కిలాడీ దొంగలు బావి దగ్గర ఏం ప్లాన్ వేశారో తెలుసా?",
+            "highlight": "దొంగలు",
+            "footage_query": "old water well moonlight"
+          }
+        ],
+        "caption": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు (Part 2/6). దొంగలకు వినపడేలా తన బంగారాన్ని బావిలో దాచేశానని చెప్పిన తెనాలి రామకృష్ణుడు! ఆ పెట్టెను దొంగలు ఎలా బయటకు తీయబోతున్నారు? మీ ఊహను కామెంట్ చేయండి!",
+        "hashtags": [
+          "tenaliramakrishna",
+          "telugustories",
+          "moralstories",
+          "telugujokes",
+          "witandhumour",
+          "telugureels"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+          "part": 2,
+          "total": 6
+        }
+      },
+      "3": {
+        "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 3",
+        "hook": "పార్ట్ 3: బావిలో మునిగిన బంగారు పెట్టె కోసం ఆ దొంగలు ఏం చేశారో తెలుసా?",
+        "lines": [
+          {
+            "text": "పార్ట్ 3: బావిలో మునిగిన బంగారు పెట్టె కోసం ఆ దొంగలు ఏం చేశారో తెలుసా?",
+            "highlight": "బంగారు పెట్టె",
+            "footage_query": "ancient well night"
+          },
+          {
+            "text": "రాముడు బంగారు పెట్టెను బావిలో పడేయడం చూసి దొంగలు సంబరపడిపోయారు.",
+            "highlight": "సంబరపడిపోయారు",
+            "footage_query": "indian village midnight"
+          },
+          {
+            "text": "అర్ధరాత్రి కాగానే, ఇల్లంతా నిశ్శబ్దంగా మారిన వేళ దొంగలు బావి దగ్గరకు చేరారు.",
+            "highlight": "అర్ధరాత్రి",
+            "footage_query": "dark night village"
+          },
+          {
+            "text": "బావి లోపలికి తొంగి చూస్తే, అడుగున నల్లటి బరువైన ఇనుప పెట్టె కనిపిస్తోంది!",
+            "highlight": "ఇనుప పెట్టె",
+            "footage_query": "deep water well"
+          },
+          {
+            "text": "కానీ బావి నిండా నీళ్లు ఉండటంతో, దాన్ని బయటకు లాగడం అస్సలు సాధ్యం కాలేదు.",
+            "highlight": "సాధ్యం కాలేదు",
+            "footage_query": "water ripples night"
+          },
+          {
+            "text": "\"ముందు నీళ్లన్నీ తోడేద్దాం, అప్పుడు పెట్టెని ఈజీగా ఎత్తుకుపోవచ్చు\" అని ప్లాన్ వేశారు.",
+            "highlight": "తోడేద్దాం",
+            "footage_query": "shadows moonlight village"
+          },
+          {
+            "text": "వెంటనే పక్కనే ఉన్న బకెట్లు, తాళ్లు పట్టుకుని వేగంగా నీటిని తోడటం మొదలుపెట్టారు.",
+            "highlight": "నీటిని తోడటం",
+            "footage_query": "bucket drawing water"
+          },
+          {
+            "text": "చలి గాల్లో కూడా చెమటలు కక్కుతూ, కష్టపడి బకెట్లతో నీళ్లను కుమ్మరిస్తున్నారు.",
+            "highlight": "చెమటలు",
+            "footage_query": "splashing water night"
+          },
+          {
+            "text": "నిధి దొరుకుతుందన్న అత్యాశతో వాళ్లు తెగ కష్టపడుతున్నారు.",
+            "highlight": "అత్యాశతో",
+            "footage_query": "ancient hampi ruins"
+          },
+          {
+            "text": "కానీ చీకట్లో నక్కి చూస్తున్న రామకృష్ణుడు వాళ్ల శ్రమతో ఏం ప్లాన్ చేశాడో తెలుసా?",
+            "highlight": "రామకృష్ణుడు",
+            "footage_query": "mysterious man shadow"
+          }
+        ],
+        "caption": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు (Part 3/6). దొంగలు అత్యాశతో బావిలోని నీటిని తోడటం మొదలుపెట్టారు! రామకృష్ణుడు ఈ నీటితో ఎలాంటి మాస్టర్‌ప్లాన్ వేసి ఉంటాడో గెస్ చేయగలరా?",
+        "hashtags": [
+          "tenaliramakrishna",
+          "telugustories",
+          "witandhumour",
+          "telugureels",
+          "folktales",
+          "vijayanagaram"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+          "part": 3,
+          "total": 6
+        }
+      },
+      "4": {
+        "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 4",
+        "hook": "పార్ట్ 4. దొంగలు కష్టపడుతుంటే, రామకృష్ణుడు తన తోటకి ఉచితంగా నీళ్లు పారించుకున్నాడు!",
+        "lines": [
+          {
+            "text": "పార్ట్ 4. దొంగలు కష్టపడుతుంటే, రామకృష్ణుడు తన తోటకి ఉచితంగా నీళ్లు పారించుకున్నాడు!",
+            "highlight": "ఉచితంగా",
+            "footage_query": "indian village night dark"
+          },
+          {
+            "text": "బావిలో ఉన్న బంగారు పెట్టె కోసం దొంగలు నీళ్లు తోడటం మొదలుపెట్టారు కదా.",
+            "highlight": "బంగారు",
+            "footage_query": "ancient stone well night"
+          },
+          {
+            "text": "దొంగలు చెమటోడ్చి ఒక్కో బకెట్ నీళ్లు బయట పారబోస్తుంటే,",
+            "highlight": "చెమటోడ్చి",
+            "footage_query": "drawing water well bucket"
+          },
+          {
+            "text": "రామకృష్ణుడు దుప్పటి కప్పుకుని గుట్టుచప్పుడు కాకుండా పెరట్లోకి వచ్చాడు.",
+            "highlight": "గుట్టుచప్పుడు",
+            "footage_query": "shadowy figure ancient garden"
+          },
+          {
+            "text": "ఆ నీళ్లన్నీ వృథాగా పోకుండా, ఎండిపోయిన తన తోటలోని మొక్కల వైపు మళ్లించాడు.",
+            "highlight": "మొక్కల",
+            "footage_query": "water canal agriculture garden"
+          },
+          {
+            "text": "కాసేపటికి ఆ పక్క మొక్కకి కూడా నీళ్లు పోయండి అంటూ చీకట్లో నుంచే నెమ్మదిగా సైగ చేశాడు.",
+            "highlight": "సైగ",
+            "footage_query": "gardening plants night moonlight"
+          },
+          {
+            "text": "తోటి దొంగే అనుకుని వాళ్లు మరింత వేగంగా నీళ్లు తోడి పోయడం మొదలుపెట్టారు.",
+            "highlight": "వేగంగా",
+            "footage_query": "exhausted man sweating hard"
+          },
+          {
+            "text": "పాపం, రాత్రంతా తోటమాలిలా దొంగలే కష్టపడి మొత్తం తోటని తడిపేశారు!",
+            "highlight": "తోటమాలిలా",
+            "footage_query": "lush green traditional garden"
+          },
+          {
+            "text": "తెల్లవారుజాము అయ్యేసరికి బావిలో నీళ్లు తగ్గి ఆ బరువైన పెట్టె కనిపించింది.",
+            "highlight": "తెల్లవారుజాము",
+            "footage_query": "sunrise ancient indian village"
+          },
+          {
+            "text": "ఒళ్లంతా నొప్పులతో దొంగలు ఆ పెట్టెని అతికష్టం మీద పైకి లాగారు!",
+            "highlight": "పైకి",
+            "footage_query": "heavy iron chest rope"
+          },
+          {
+            "text": "కానీ ఆ పెట్టె తెరిచాక వాళ్లకు కనిపించిన దృశ్యం చూస్తే మైండ్ బ్లాక్ అయిపోతుంది!",
+            "highlight": "బ్లాక్",
+            "footage_query": "shocked expression open chest"
+          }
+        ],
+        "caption": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు (Part 4/6). దొంగల చేతే రాత్రంతా తోటకి నీళ్లు పోయించిన తెనాలి రామకృష్ణుడి మాస్టర్ ప్లాన్ అద్భుతం కదూ! అసలు ఆ పెట్టెలో ఏముందో మీరు ఊహించగలరా?",
+        "hashtags": [
+          "tenaliramakrishna",
+          "telugustories",
+          "telugumoralstories",
+          "tenaliraman",
+          "witandwisdom",
+          "teluguviral"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+          "part": 4,
+          "total": 6
+        }
+      },
+      "5": {
+        "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 5",
+        "hook": "పార్ట్ 5. రాత్రంతా కష్టపడి తీసిన బంగారు పెట్టె తెరిస్తే ఏం జరిగిందో తెలుసా?",
+        "lines": [
+          {
+            "text": "పార్ట్ 5. రాత్రంతా కష్టపడి తీసిన బంగారు పెట్టె తెరిస్తే ఏం జరిగిందో తెలుసా?",
+            "highlight": "బంగారు",
+            "footage_query": "ancient well dark night"
+          },
+          {
+            "text": "రాముడి తోటకి రాత్రంతా నీళ్లు పోసి, దొంగలు ఎట్టకేలకు ఆ బరువైన పెట్టెను పైకి లాగారు.",
+            "highlight": "దొంగలు",
+            "footage_query": "indian village night garden"
+          },
+          {
+            "text": "ఒళ్లంతా నొప్పులతో అల్లాడుతున్నా, ఇక మనం కోటీశ్వరులం అని వాళ్లు సంబరపడిపోయారు.",
+            "highlight": "కోటీశ్వరులం",
+            "footage_query": "exhausted men resting night"
+          },
+          {
+            "text": "చేతులు వణుకుతుండగా, ఒక పెద్ద రాతితో ఆ ఇనుప పెట్టె తాళాన్ని పగలగొట్టారు.",
+            "highlight": "తాళాన్ని",
+            "footage_query": "iron vintage treasure chest"
+          },
+          {
+            "text": "ఆశగా మూత తెరచి లోపలికి చూసిన ఆ దొంగల ఫ్యూజులు ఒక్కసారిగా ఎగిరిపోయాయి.",
+            "highlight": "ఫ్యూజులు",
+            "footage_query": "shocked man face expression"
+          },
+          {
+            "text": "వాళ్ల కళ్ల ముందు కనిపించిన దృశ్యానికి గుండెల్లో పెద్ద పిడుగు పడ్డట్లయింది!",
+            "highlight": "పిడుగు",
+            "footage_query": "dark dramatic clouds mystery"
+          },
+          {
+            "text": "అక్కడ కనీసం ఒక్క బంగారు నాణెం గానీ, వెండి వస్తువు గానీ లేదు!",
+            "highlight": "లేదు",
+            "footage_query": "empty treasure box mystery"
+          },
+          {
+            "text": "మరి రాత్రంతా ప్రాణాలు పణంగా పెట్టి లాగిన ఆ పెట్టెలో అసలు ఏముంది?",
+            "highlight": "ఏముంది",
+            "footage_query": "hampi ruins night shadow"
+          },
+          {
+            "text": "అప్పుడే చీకట్లోంచి వారి వెనుక నిలబడి వింతగా నవ్వుతున్న ఆ ఆకారం ఎవరిది?",
+            "highlight": "నవ్వుతున్న",
+            "footage_query": "ancient indian palace lantern"
+          }
+        ],
+        "caption": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు (Part 5/6)\nరాత్రంతా శ్రమించి బావిలోంచి నిధి పెట్టెను పైకి తీసిన దొంగలకి దిమ్మతిరిగే షాక్ తగిలింది! ఆ పెట్టెలో అసలు ఏముందో మీరు ఊహించగలరా?",
+        "hashtags": [
+          "tenaliramakrishna",
+          "telugustories",
+          "telugufolktales",
+          "tenaliraman",
+          "vijayanagaram",
+          "telugureels"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+          "part": 5,
+          "total": 6
+        }
+      },
+      "6": {
+        "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 6",
+        "hook": "పార్ట్ ఆరు. రాత్రంతా కష్టపడి తెరిచిన ఆ పెట్టెలో దొంగలకి ఏం కనిపించిందో తెలుసా?",
+        "lines": [
+          {
+            "text": "పార్ట్ ఆరు. రాత్రంతా కష్టపడి తెరిచిన ఆ పెట్టెలో దొంగలకి ఏం కనిపించిందో తెలుసా?",
+            "highlight": "పార్ట్ ఆరు",
+            "footage_query": "ancient stone box"
+          },
+          {
+            "text": "బావిలోని నీళ్లన్నీ తోడి, ఒళ్లు హూనం చేసుకుని ఆ ఇనుప పెట్టెను దొంగలు పైకి లాగారు.",
+            "highlight": "ఇనుప పెట్టెను",
+            "footage_query": "indian village well"
+          },
+          {
+            "text": "ఆశగా పెట్టె మూత తీయగానే, అందులో బంగారం కాదు... కేవలం బండరాళ్లు కనిపించాయి!",
+            "highlight": "బండరాళ్లు",
+            "footage_query": "pile of heavy stones"
+          },
+          {
+            "text": "ఒక్కసారిగా షాకై బిత్తరపోయిన ఆ దొంగల ఎదురుగా తెనాలి రామకృష్ణుడు నవ్వుతూ ప్రత్యక్షమయ్యాడు.",
+            "highlight": "ప్రత్యక్షమయ్యాడు",
+            "footage_query": "smiling indian man traditional"
+          },
+          {
+            "text": "\"అయ్యా దొంగల్లారా, రాత్రంతా కష్టపడి నా తోటకి ఉచితంగా నీళ్లు పారించినందుకు చాలా థాంక్స్\" అన్నాడు.",
+            "highlight": "థాంక్స్",
+            "footage_query": "lush green indian garden"
+          },
+          {
+            "text": "వారికి ప్రేమగా ప్రసాదం ఇచ్చి, సరదాగా చేతులెత్తి దణ్ణం పెట్టాడు మన వికటకవి.",
+            "highlight": "ప్రసాదం",
+            "footage_query": "temple prasad offering hands"
+          },
+          {
+            "text": "అప్పుడే పొదల మాటు నుంచి రాయలవారి సైనికులు వచ్చి ఆ దొంగలకి బేడీలు వేశారు.",
+            "highlight": "బేడీలు",
+            "footage_query": "ancient indian guards palace"
+          },
+          {
+            "text": "రామకృష్ణుడి అద్భుతమైన ఐడియా చూసి శ్రీకృష్ణదేవరాయలు సైతం ఆశ్చర్యపోయి తెగ మెచ్చుకున్నారు.",
+            "highlight": "ఆశ్చర్యపోయి",
+            "footage_query": "ancient royal court hampi"
+          },
+          {
+            "text": "గుర్తుంచుకోండి, బలం కంటే సమయస్ఫూర్తి గొప్పది... తెలివి ఉంటే శత్రువుల చేత కూడా సులువుగా పని చేయించుకోవచ్చు!",
+            "highlight": "సమయస్ఫూర్తి",
+            "footage_query": "ancient temple architecture wisdom"
+          }
+        ],
+        "caption": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు (Part 6/6). రాత్రంతా బావిలో నీళ్లు తోడిన దొంగలకి చివరకు రాముడు అదిరిపోయే షాక్ ఇచ్చాడు! రామకృష్ణుడి ఈ చమత్కారం మరియు సమయస్ఫూర్తి మీకు ఎలా అనిపించింది?",
+        "hashtags": [
+          "tenaliramakrishna",
+          "telugustories",
+          "telugumoralstories",
+          "hampi",
+          "vijayanagaram",
+          "telugufolktales"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు",
+          "part": 6,
+          "total": 6
+        }
+      }
+    }
+  }
 }
