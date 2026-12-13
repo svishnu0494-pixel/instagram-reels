@@ -286,12 +286,11 @@ def main() -> None:
         ig = InstagramPublisher(cfg)
         print(json.dumps(ig.quota()))
         cap = args.caption.read_text(encoding="utf-8")
-        short = ROOT / "short.mp4"
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(args.video), "-t", "20", "-c", "copy", str(short)], check=True)
-        tests = [("full video, full caption", args.video, cap),
-                 ("full video, caption without photo credits", args.video, "\n".join(l for l in cap.splitlines() if not l.startswith("Photos:"))),
-                 ("full video, caption 'test'", args.video, "test"),
-                 ("first 20 s, caption 'test'", short, "test")]
+        tests = []
+        for secs in (45, 58, 62, 66):
+            cut = ROOT / f"cut{secs}.mp4"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(args.video), "-t", str(secs), "-c", "copy", str(cut)], check=True)
+            tests.append((f"first {secs} s ({cut.stat().st_size / 1e6:.1f} MB)", cut, "test"))
         for name, v, c in tests:
             try:
                 print(f"{name}: {ig.try_upload(v.resolve(), c)}")
