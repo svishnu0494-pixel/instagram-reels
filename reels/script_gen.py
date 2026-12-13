@@ -44,6 +44,11 @@ Rules you must follow:
 - Respect Instagram's Community Guidelines."""
 
 
+def _wps(cfg: dict) -> float:
+    """Spoken words per second (Telugu words are long, so fewer per second than English)."""
+    return 2.6 if cfg.get("language", "English").lower() == "english" else 1.7
+
+
 def _lang(cfg: dict) -> str:
     """Language instructions added to every script request."""
     lang = cfg.get("language", "English")
@@ -88,14 +93,14 @@ def _ask_claude(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
 
 
 def generate_script(cfg: dict, pillar: str, avoid_titles: list[str]) -> dict:
-    words = int(cfg["target_seconds"] * 2.6)  # ~2.6 spoken words per second
+    words = int(cfg["target_seconds"] * _wps(cfg))
     avoid = "\n".join(f"- {t}" for t in avoid_titles) or "(none yet)"
     prompt = (
         f"Channel niche: {cfg['niche']}\n"
         f"Audience: {cfg['audience']}\n"
         f"{_lang(cfg)}\n"
         f"Today's content pillar: {pillar}\n"
-        f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 7-11 lines.\n"
+        f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 6-8 short lines. Hard limit: under 40 seconds spoken.\n"
         f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
         f"Do not repeat any of these recent topics:\n{avoid}\n\n"
         "Write one Reel script."
@@ -150,7 +155,7 @@ def generate_series_plan(cfg: dict, min_parts: int, max_parts: int, avoid_titles
 def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
     total = len(plan["parts"])
     outline = "\n".join(f"Part {i + 1}: {p['summary']}" for i, p in enumerate(plan["parts"]))
-    words = int(cfg.get("series_target_seconds", 40) * 2.6)
+    words = int(cfg.get("series_target_seconds", 35) * _wps(cfg))
     last = part == total
     prompt = (
         f"Series: {plan['title']}\nMoral: {plan['moral']}\nCharacters: {plan['characters']}\n"
@@ -160,7 +165,7 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
         + ("- End by stating the moral in one memorable line.\n" if last else
            "- End on the cliffhanger (the 'follow for the next part' line is added automatically).\n")
-        + f"- About {words} spoken words, 8-13 lines. {_lang(cfg)}\n"
+        + f"- About {words} spoken words, 6-9 short lines (under 40 seconds spoken). {_lang(cfg)}\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
         "- sources: write [\"Original story\"]."
@@ -249,7 +254,7 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's morning market update Reel: hook first (the most interesting move), then Nifty and Sensex, "
         "then gold price in India (24K and 22K per 10 grams), then silver price in India (per kg), then one notable mover, "
-        "then the closing line. About 35 seconds, 8-11 lines. "
+        "then the closing line. Keep it tight: about 30 seconds, 6-8 short lines, hard limit 40 seconds. "
         "Set card on each line: summary on the hook, indices on the Nifty/Sensex lines, gold on gold lines, silver on silver lines, none elsewhere. "
         f"{_lang(cfg)} "
         "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "
@@ -263,3 +268,27 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     script["market_data"] = data
     script["market"] = _parse_json(data)
     return script
+
+
+def shorten_script(cfg: dict, script: dict, ratio: float) -> dict:
+    """Same Reel, fewer words: keeps hook, key facts, card/highlight fields; drops the auto-added CTA line
+    (it's re-added after)."""
+    import copy
+    cta = script["lines"][-1] if script.get("cta_added") else None
+    body = copy.deepcopy(script)
+    if cta:
+        body["lines"] = body["lines"][:-1]
+    words = sum(len(l["text"].split()) for l in body["lines"])
+    target = max(25, int(words * ratio))
+    schema = _market_schema() if script.get("market") else SCHEMA
+    prompt = (f"This Reel script is too long. Rewrite it to about {target} spoken words in total "
+              f"(it has {words} now), 5-7 short lines, keeping the hook, the key numbers and facts, and every other field. "
+              f"Same language and style. {_lang(cfg)}\nScript JSON:\n{json.dumps(body, ensure_ascii=False)}")
+    short = _ask(cfg, MARKET_SYSTEM if script.get("market") else SYSTEM, prompt, schema)
+    for k in ("title", "market", "market_data", "series", "photo_credit"):
+        if k in script:
+            short[k] = script[k]
+    if cta:
+        short["lines"].append(cta)
+        short["cta_added"] = True
+    return short

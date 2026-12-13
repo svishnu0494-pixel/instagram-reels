@@ -125,6 +125,21 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     lines = [l["text"] for l in script["lines"]]
     print("Recording voiceover...")
     voices = synthesize_all(lines, work, cfg)
+    # Instagram's API refuses Reels over ~45 s: if the voiceover runs long, ask for a tighter script.
+    from reels.render import duration
+    limit = cfg.get("max_seconds", 44) * cfg.get("max_speedup", 1.25) * 0.95
+    for attempt in range(3):
+        total = sum(duration(v) + 0.18 for v in voices) + 0.6
+        if total <= limit:
+            break
+        if attempt == 2:
+            break  # render will speed up or refuse
+        from reels.script_gen import shorten_script
+        print(f"Voiceover is {total:.0f} s; shortening the script...")
+        script = shorten_script(cfg, script, max(0.4, limit * 0.85 / total))
+        lines = [l["text"] for l in script["lines"]]
+        (folder / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+        voices = synthesize_all(lines, work, cfg)
 
     print("Fetching footage...")
     clips = []
