@@ -3,3 +3,4 @@ requests>=2.31
 PyYAML>=6.0
 python-dotenv>=1.0
 edge-tts>=6.1   # optional free voice for testing only
+numpy>=1.26

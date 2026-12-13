@@ -141,11 +141,13 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     audio = work / "voice.wav"
     music_dir = Path(cfg.get("music_dir") or "")
     tracks = [p for p in music_dir.glob("*") if p.suffix.lower() in {".mp3", ".wav", ".m4a"}] if music_dir.is_dir() else []
+    if cfg.get("music_track"):  # e.g. the generated flute + tanpura track for stories
+        tracks = [Path(cfg["music_track"])]
     if tracks:
         track = random.choice(tracks)
         run(["ffmpeg", "-y", "-i", "voice.wav", "-stream_loop", "-1", "-i", str(track.resolve()),
              "-filter_complex",
-             f"[1:a]volume={cfg.get('music_volume', 0.12)},afade=t=in:d=0.5[m];"
+             f"[1:a]volume={cfg.get('music_volume', 0.12)},afade=t=in:d=0.5,aresample=48000[m];"
              f"[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]",
              "-map", "[a]", "-ar", "48000", "mixed.wav"], cwd=work)
         audio = work / "mixed.wav"

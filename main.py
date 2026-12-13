@@ -184,7 +184,10 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script = shorten_script(cfg, script, max(0.4, limit * 0.85 / total))
         lines = [l["text"] for l in script["lines"]]
         (folder / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
-        voices = synthesize_all(lines, work, cfg)
+        vcfg = dict(cfg)
+        if script.get("series") and cfg.get("story_tts_style"):
+            vcfg["gemini_tts_style"] = cfg["story_tts_style"]
+        voices = synthesize_all(lines, work, vcfg)
 
     print("Fetching footage...")
     clips = []
@@ -195,7 +198,23 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         used: set[str] = set()
         credits, photographers = [], []
         real: list[Path] = []  # clips that are actual photos
+        scenes, failed = None, set()
+        if script.get("series") and cfg.get("story_illustrations"):
+            try:
+                from reels.illustrate import scene_prompts
+                scenes = scene_prompts(cfg, script, (state.series() or {}).get("plan"))
+            except Exception as e:
+                print(f"WARNING: no scene descriptions ({e}); using photos.")
+        drawn = 0
         for i, l in enumerate(script["lines"]):
+            if scenes and len(failed) < len(cfg.get("story_image_providers", ["gemini", "pollinations"])):
+                from reels.illustrate import illustrate
+                try:
+                    clip = illustrate(scenes[i], work / f"clip{i:02d}.mp4", cfg, failed)
+                    clips.append(clip); real.append(clip); drawn += 1
+                    continue
+                except Exception as e:
+                    print(f"WARNING: no illustration for line {i + 1} ({e}); using a photo.")
             try:
                 clip, credit, name = fetch_clip(l["footage_query"], used, cfg, work / f"clip{i:02d}.mp4")
             except Exception as e:  # e.g. Unsplash hourly limit: this line reuses another photo
@@ -211,6 +230,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             raise RuntimeError(f"Only {len(real)} photos for {len(script['lines'])} lines; not posting a reel "
                                "with this few visuals (the next scheduled try will).")
         clips = [c or real[i % len(real)] for i, c in enumerate(clips)]
+        if scenes:
+            print(f"Illustrated {drawn} of {len(clips)} lines")
         (folder / "footage_credits.txt").write_text("\n".join(credits) + "\n", encoding="utf-8")
         if photographers:  # Unsplash attribution in the post itself
             script["photo_credit"] = "Photos: " + ", ".join(photographers) + " on Unsplash"
@@ -227,6 +248,10 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["cta_screen"] = script["cta_screen"]
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
+    if script.get("series") and cfg.get("story_music"):
+        from reels.music_gen import make_track
+        rcfg["music_track"] = str(make_track(work / "story_music.wav", seconds=120))
+        rcfg["music_volume"] = cfg.get("story_music_volume", 0.18)
     video = render_reel(lines, voices, clips, rcfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")),
                         highlights=[l.get("highlight", "") for l in script["lines"]], cards=cards)
     (folder / "caption.txt").write_text(build_caption(script, cfg), encoding="utf-8")

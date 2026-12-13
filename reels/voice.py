@@ -79,8 +79,9 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
     lines at the pauses. Falls back to splitting by text length if the pauses can't be found."""
     import re
     from .gemini import tts
-    style = ("Read this in clear, energetic, natural Telugu, like a popular Telugu YouTuber telling a story. "
-             "Leave a clear one-second pause after every line.")
+    style = cfg.get("gemini_tts_style") or ("Read this in clear, energetic, natural Telugu, like a popular "
+                                           "Telugu YouTuber telling a story.")
+    style += " Leave a clear one-second pause after every line."
     pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Puck"), "\n\n".join(lines), style)
     raw = work / "gemini_all.pcm"
     raw.write_bytes(pcm)

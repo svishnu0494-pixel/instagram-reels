@@ -58,3 +58,14 @@ def tts(model: str, voice: str, text: str, style: str = "") -> bytes:
         return base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
     except (KeyError, IndexError):
         raise RuntimeError(f"Gemini TTS returned no audio: {json.dumps(data)[:400]}")
+
+
+def image(model: str, prompt: str, aspect: str = "9:16") -> bytes:
+    """Generates one image; returns its bytes (PNG/JPEG)."""
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": aspect}}}
+    data = _post(model, body)
+    for part in data.get("candidates", [{}])[0].get("content", {}).get("parts", []):
+        if "inlineData" in part:
+            return base64.b64decode(part["inlineData"]["data"])
+    raise RuntimeError(f"Gemini returned no image: {json.dumps(data)[:300]}")
