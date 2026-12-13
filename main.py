@@ -190,7 +190,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         voices = synthesize_all(lines, work, vcfg)
 
     print("Fetching footage...")
-    clips = []
+    clips, drawn = [], 0
     if demo:
         clips = [demo_clip(i, work / f"clip{i:02d}.mp4") for i in range(len(lines))]
     else:
@@ -205,7 +205,6 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
                 scenes = scene_prompts(cfg, script, (state.series() or {}).get("plan"))
             except Exception as e:
                 print(f"WARNING: no scene descriptions ({e}); using photos.")
-        drawn = 0
         for i, l in enumerate(script["lines"]):
             if scenes and len(failed) < len(cfg.get("story_image_providers", ["gemini", "pollinations"])):
                 from reels.illustrate import illustrate
@@ -248,6 +247,9 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["cta_screen"] = script["cta_screen"]
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
+    if script.get("series") and cfg.get("story_illustrations") and drawn:
+        rcfg["presenter"] = False  # the drawn scene is the star; captions go under it
+        rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
     if script.get("series") and cfg.get("story_music"):
         from reels.music_gen import make_track
         rcfg["music_track"] = str(make_track(work / "story_music.wav", seconds=120))
