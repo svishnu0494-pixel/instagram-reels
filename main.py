@@ -134,21 +134,23 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         from reels.footage import fetch_clip
         used: set[str] = set()
         credits, photographers = [], []
+        real: list[Path] = []  # clips that are actual photos
         for i, l in enumerate(script["lines"]):
             try:
                 clip, credit, name = fetch_clip(l["footage_query"], used, cfg, work / f"clip{i:02d}.mp4")
-            except Exception as e:  # e.g. Unsplash hourly limit: reuse an earlier shot instead of failing
-                if not clips:  # nothing to reuse yet: plain animated background keeps the post going
-                    print(f"WARNING: no visual for line {i + 1} ({e}); using a plain background.")
-                    clips.append(demo_clip(i, work / f"clip{i:02d}.mp4"))
-                    continue
-                print(f"WARNING: no new visual for line {i + 1} ({e}); reusing an earlier one.")
-                clips.append(clips[(i - 2) % len(clips)] if len(clips) > 1 else clips[0])
+            except Exception as e:  # e.g. Unsplash hourly limit: this line reuses another photo
+                print(f"WARNING: no new visual for line {i + 1} ({e}); will reuse another photo.")
+                clips.append(None)
                 continue
             clips.append(clip)
+            real.append(clip)
             credits.append(credit)
             if name and name not in photographers:
                 photographers.append(name)
+        if len(real) < max(3, len(script["lines"]) // 2):
+            raise RuntimeError(f"Only {len(real)} photos for {len(script['lines'])} lines; not posting a reel "
+                               "with this few visuals (the next scheduled try will).")
+        clips = [c or real[i % len(real)] for i, c in enumerate(clips)]
         (folder / "footage_credits.txt").write_text("\n".join(credits) + "\n", encoding="utf-8")
         if photographers:  # Unsplash attribution in the post itself
             script["photo_credit"] = "Photos: " + ", ".join(photographers) + " on Unsplash"
