@@ -24,7 +24,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series]
+        options: [mixed, market, series, voices]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -67,12 +67,15 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           UNSPLASH_APP_NAME: ${{ secrets.UNSPLASH_APP_NAME }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ inputs.kind }}" = "voices" ]; then
+            python main.py voices
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
             python main.py scheduled
           elif [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
             python main.py make ${{ steps.pick.outputs.flag }}
@@ -90,8 +93,11 @@ jobs:
       - name: Share dry-run preview on the "preview" branch
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
         run: |
-          f=$(ls -t output/*/reel.mp4 | head -1) || exit 0
-          mkdir -p /tmp/preview && cp "$f" /tmp/preview/reel.mp4 && cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true
+          mkdir -p /tmp/preview
+          cp output/voices/*.mp3 /tmp/preview/ 2>/dev/null || true
+          f=$(ls -t output/*/reel.mp4 2>/dev/null | head -1)
+          if [ -n "$f" ]; then cp "$f" /tmp/preview/reel.mp4; cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true; fi
+          [ -n "$(ls -A /tmp/preview)" ] || exit 0
           cd /tmp/preview && git init -q && git checkout -q -b preview
           git config user.name "reel-bot" && git config user.email "reel-bot@users.noreply.github.com"
           git add . && git commit -qm "Preview ${{ github.run_id }}"

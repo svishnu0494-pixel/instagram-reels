@@ -216,6 +216,37 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     return media_id
 
 
+VOICE_SAMPLE = ("నమస్తే! ఈరోజు మనం ఒక అద్భుతమైన విషయం తెలుసుకుందాం. మీ ఫోన్‌లో ఉన్న ఈ చిన్న ట్రిక్ "
+                "మీకు రోజుకు ఒక గంట సమయం ఆదా చేస్తుంది. బంగారం ధర పది గ్రాములకు లక్షా ఇరవై తొమ్మిది వేల రూపాయలు. "
+                "ఈ వీడియో నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి, ఫాలో అవ్వండి!")
+
+
+def voice_samples(cfg: dict) -> None:
+    """Records the same Telugu text with each free voice option (cleaned up) into output/voices/."""
+    from reels.voice import cleanup, synthesize
+    out = ROOT / "output" / "voices"
+    out.mkdir(parents=True, exist_ok=True)
+    options = [
+        ("1-mohan-male", {"voice_provider": "edge", "edge_voice": "te-IN-MohanNeural", "edge_rate": "+8%", "edge_pitch": "+0Hz"}),
+        ("2-mohan-male-slower", {"voice_provider": "edge", "edge_voice": "te-IN-MohanNeural", "edge_rate": "+0%", "edge_pitch": "+2Hz"}),
+        ("3-shruti-female", {"voice_provider": "edge", "edge_voice": "te-IN-ShrutiNeural", "edge_rate": "+8%", "edge_pitch": "+0Hz"}),
+        ("4-shruti-female-slower", {"voice_provider": "edge", "edge_voice": "te-IN-ShrutiNeural", "edge_rate": "+0%", "edge_pitch": "+0Hz"}),
+        ("5-gemini-kore-female", {"voice_provider": "gemini", "gemini_tts_voice": "Kore"}),
+        ("6-gemini-puck-male", {"voice_provider": "gemini", "gemini_tts_voice": "Puck"}),
+    ]
+    for name, opts in options:
+        try:
+            raw = synthesize(VOICE_SAMPLE, out / f"{name}-raw.mp3", {**cfg, **opts})
+            clean = cleanup(raw, out / f"{name}.wav")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clean), "-b:a", "160k", str(out / f"{name}.mp3")], check=True)
+            for f in out.glob(f"{name}-raw.*"):
+                f.unlink()
+            clean.unlink()
+            print(f"Recorded {name}")
+        except Exception as e:
+            print(f"WARNING: {name} failed: {e}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -225,7 +256,7 @@ def main() -> None:
     m.add_argument("--market", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
-    sub.add_parser("check"); sub.add_parser("scheduled")
+    sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices")
     args = p.parse_args()
     cfg = load_config()
 
@@ -237,6 +268,8 @@ def main() -> None:
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
         post(cfg, make(cfg, series=args.series, market=args.market))
+    elif args.cmd == "voices":
+        voice_samples(cfg)
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "check":

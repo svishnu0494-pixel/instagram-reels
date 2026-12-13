@@ -32,7 +32,11 @@ cta_caption: "👉 నచ్చితే Share చేయండి, మీ అభ
 cta_footage_query: "smartphone social media"
 
 # ---- Script model ----
-claude_model: "claude-opus-5-5"
+# gemini = Google Gemini free tier (needs the GEMINI_API_KEY secret). Claude is only a backup.
+script_provider: "gemini"
+gemini_model: "gemini-3.8-flash"              # writes the scripts (free tier)
+gemini_search_model: "gemini-2.5-flash-lite"  # looks up market prices with Google Search (free: 500/day)
+claude_model: "claude-haiku-5-5"              # backup only: cheapest Claude model
 effort: "medium"
 
 # ---- Footage ----
@@ -49,7 +53,13 @@ elevenlabs_language: "te"
 # If ElevenLabs fails (e.g. monthly credits used up) the reel is voiced with this free
 # Microsoft voice instead, so the post still goes out. Set to "" to fail instead.
 fallback_voice_provider: "edge"
-edge_voice: "te-IN-MohanNeural"
+edge_voice: "te-IN-MohanNeural"   # or te-IN-ShrutiNeural (female)
+edge_rate: "+8%"
+edge_pitch: "+0Hz"
+# Studio-style cleanup on the voice: rumble cut, less mud, more presence, compression, -14 LUFS loudness.
+voice_cleanup: true
+gemini_tts_model: "gemini-3.8-flash-tts"
+gemini_tts_voice: "Kore"
 
 # ---- Background music (optional) ----
 # Put ONLY tracks you have a licence for in this folder (your own, or royalty-free

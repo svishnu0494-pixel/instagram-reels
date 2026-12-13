@@ -55,6 +55,21 @@ def _lang(cfg: dict) -> str:
 
 
 def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
+    """Free Gemini first; Claude (cheapest model) only if Gemini fails and Anthropic credits remain."""
+    if cfg.get("script_provider", "gemini") == "gemini":
+        from .config import env
+        from .gemini import ask_json
+        if env("GEMINI_API_KEY", required=False):
+            try:
+                return ask_json(cfg.get("gemini_model", "gemini-3.8-flash"), system, prompt, schema)
+            except Exception as e:
+                print(f"WARNING: Gemini failed ({e}); trying Claude.")
+        else:
+            print("WARNING: GEMINI_API_KEY not set; using Claude.")
+    return _ask_claude(cfg, system, prompt, schema)
+
+
+def _ask_claude(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
     client = anthropic.Anthropic()
     response = client.beta.messages.create(
         model=cfg["claude_model"],
@@ -62,8 +77,8 @@ def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
         betas=["server-side-fallback-2026-07-01"],
         fallbacks="default",
         system=system,
-        output_config={"effort": cfg.get("effort", "medium"),
-                       "format": {"type": "json_schema", "schema": schema}},
+        output_config=({"format": {"type": "json_schema", "schema": schema}} if "haiku" in cfg["claude_model"] else
+                       {"effort": cfg.get("effort", "medium"), "format": {"type": "json_schema", "schema": schema}}),
         messages=[{"role": "user", "content": prompt}],
     )
     if response.stop_reason == "refusal":
@@ -193,12 +208,8 @@ def _parse_json(text: str) -> dict:
 
 
 def fetch_market_data(cfg: dict, today: str) -> str:
-    """Looks up the latest Indian market numbers with Claude's web search tool. Returns JSON text."""
-    client = anthropic.Anthropic()
-    r = client.messages.create(
-        model=cfg["claude_model"], max_tokens=6000,
-        tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}],
-        messages=[{"role": "user", "content": (
+    """Looks up the latest Indian market numbers with a web-search-grounded model. Returns JSON text."""
+    question = (
             f"Today is {today} (India time). Using web search on reliable financial news sites, find:\n"
             "1. The latest close and daily % change of Nifty 50 and Sensex (say which date the close is from).\n"
             "2. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in rupees vs yesterday.\n"
@@ -207,12 +218,29 @@ def fetch_market_data(cfg: dict, today: str) -> str:
             "numbers, null if not found): {\"nifty\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, "
             "\"sensex\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, \"gold_24k_10g_inr\": n, "
             "\"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, \"silver_change_inr\": n, "
-            "\"movers\": [\"...\"], \"notes\": \"...\", \"sources\": [\"url\"]}")}],
+            "\"movers\": [\"...\"], \"notes\": \"...\", \"sources\": [\"url\"]}")
+    if cfg.get("script_provider", "gemini") == "gemini":
+        from .config import env
+        from .gemini import search
+        if env("GEMINI_API_KEY", required=False):
+            try:
+                return _strip_fence(search(cfg.get("gemini_search_model", "gemini-2.5-flash-lite"), question))
+            except Exception as e:
+                print(f"WARNING: Gemini market lookup failed ({e}); trying Claude.")
+    client = anthropic.Anthropic()
+    r = client.messages.create(
+        model=cfg["claude_model"], max_tokens=6000,
+        tools=[{"type": "web_search_20250305", "name": "web_search", "max_uses": 8}],
+        messages=[{"role": "user", "content": question}],
     )
     text = [b.text for b in r.content if b.type == "text"]
     if not text:
         raise RuntimeError("Market lookup returned no text.")
-    return text[-1].strip().removeprefix("```json").removesuffix("```").strip()
+    return _strip_fence(text[-1])
+
+
+def _strip_fence(text: str) -> str:
+    return text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 
 
 def generate_market_script(cfg: dict, today: str) -> dict:

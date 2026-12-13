@@ -31,8 +31,31 @@ def _elevenlabs(text: str, out: Path, cfg: dict) -> Path:
 
 
 def _edge(text: str, out: Path, cfg: dict) -> Path:
-    subprocess.run([sys.executable, "-m", "edge_tts", "--voice", cfg["edge_voice"], "--rate", "+8%",
+    subprocess.run([sys.executable, "-m", "edge_tts", "--voice", cfg["edge_voice"],
+                    f"--rate={cfg.get('edge_rate', '+8%')}", f"--pitch={cfg.get('edge_pitch', '+0Hz')}",
                     "--text", text, "--write-media", str(out)], check=True)
+    return out
+
+
+def _gemini(text: str, out: Path, cfg: dict) -> Path:
+    from .gemini import tts
+    pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Kore"), text,
+              "Say this in clear, energetic, natural Telugu, like a popular Telugu YouTuber:")
+    raw = out.with_suffix(".pcm")
+    raw.write_bytes(pcm)
+    wav = out.with_suffix(".wav")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw), str(wav)], check=True)
+    return wav
+
+
+# Rumble cut, less boxiness, more presence/clarity, gentle compression, broadcast loudness.
+CLEANUP = ("highpass=f=80,equalizer=f=250:t=q:w=1.2:g=-2.5,equalizer=f=3200:t=q:w=1.0:g=3,"
+           "equalizer=f=9000:t=q:w=1.5:g=1.5,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,"
+           "loudnorm=I=-14:TP=-1.5:LRA=7")
+
+
+def cleanup(src: Path, out: Path) -> Path:
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af", CLEANUP, "-ar", "48000", str(out)], check=True)
     return out
 
 
@@ -42,6 +65,8 @@ def synthesize(text: str, out: Path, cfg: dict) -> Path:
         return _elevenlabs(text, out, cfg)
     if provider == "edge":
         return _edge(text, out, cfg)
+    if provider == "gemini":
+        return _gemini(text, out, cfg)
     if provider == "espeak":  # offline smoke tests only
         wav = out.with_suffix(".wav")
         subprocess.run(["espeak-ng", "-s", "170", "-w", str(wav), text], check=True)
