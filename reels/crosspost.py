@@ -58,6 +58,9 @@ def check(cfg: dict) -> None:
     try:
         fb = facebook.FacebookPublisher(cfg)
         print(f"Facebook: Page '{getattr(fb, 'name', '') or fb.page_id}' found")
+        if facebook.env("FB_PAGE_TOKEN", required=False):
+            print("Facebook: using the saved Page token (FB_PAGE_TOKEN)")
+            return
         try:
             perms = fb.permissions()
             need = ["pages_show_list", "pages_read_engagement", "pages_manage_posts"]
