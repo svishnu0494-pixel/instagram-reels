@@ -93,25 +93,50 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
     starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", det)]
     ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
     gaps = [(e - st, (st + e) / 2) for st, e in zip(starts, ends) if 0.2 < st and e < total - 0.2]
-    need = len(lines) - 1
-    if len(gaps) >= need:
-        cuts = sorted(mid for _, mid in sorted(gaps, reverse=True)[:need])
-    else:  # proportional to text length
-        print(f"WARNING: found {len(gaps)} pauses for {len(lines)} lines; splitting by text length")
-        weights = [len(l) for l in lines]
-        acc, cuts = 0, []
-        for w in weights[:-1]:
-            acc += w
-            cuts.append(total * acc / sum(weights))
-    bounds = [0.0] + cuts + [total]
-    out = []
-    for i in range(len(lines)):
-        o = work / f"voice{i:02d}.wav"
-        trim = (f"atrim={bounds[i]:.3f}:{bounds[i + 1]:.3f},asetpts=PTS-STARTPTS,"
-                "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-                "silenceremove=start_periods=1:start_threshold=-45dB,areverse")
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(full), "-af", trim, str(o)], check=True)
-        out.append(o)
+    weights = [max(1, len(l)) for l in lines]
+    acc, expected = 0, []
+    for w in weights[:-1]:  # where each line should end if speech speed were even
+        acc += w
+        expected.append(total * acc / sum(weights))
+    # Snap each expected boundary to the nearest real pause (in order, each pause used once). This ignores
+    # dramatic pauses inside a line, which the old "longest pauses" rule mistook for line breaks.
+    mids = sorted(mid for _, mid in gaps)
+    cuts, j = [], 0
+    for k, e in enumerate(expected):
+        left = len(expected) - k - 1  # boundaries still to place after this one
+        cand = [m for m in mids[j:len(mids) - left] if not cuts or m > cuts[-1] + 0.4] if len(mids) - j > left else []
+        if cand:
+            best = min(cand, key=lambda m: abs(m - e))
+            if abs(best - e) < 0.35 * total / len(lines) + 1.0:
+                cuts.append(best)
+                j = mids.index(best) + 1
+                continue
+        cuts.append(max(e, (cuts[-1] + 0.4) if cuts else e))
+    if len(gaps) < len(lines) - 1:
+        print(f"WARNING: found {len(gaps)} pauses for {len(lines)} lines; some cuts are by text length")
+
+    def split(bounds: list[float]) -> list[Path]:
+        out = []
+        for i in range(len(lines)):
+            o = work / f"voice{i:02d}.wav"
+            trim = (f"atrim={bounds[i]:.3f}:{bounds[i + 1]:.3f},asetpts=PTS-STARTPTS,"
+                    "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                    "silenceremove=start_periods=1:start_threshold=-45dB,areverse")
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(full), "-af", trim, str(o)], check=True)
+            d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(o)],
+                               capture_output=True, text=True).stdout.strip()
+            try:
+                ok = float(d) >= 0.3
+            except ValueError:
+                ok = False
+            if not ok:
+                return []
+            out.append(o)
+        return out
+
+    out = split([0.0] + cuts + [total]) or split([0.0] + expected + [total])
+    if not out:
+        raise RuntimeError("could not split the Gemini voice into lines")
     return out
 
 
