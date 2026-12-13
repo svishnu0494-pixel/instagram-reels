@@ -63,7 +63,7 @@ footage_provider: "unsplash"
 # ---- Voice ----
 # elevenlabs = commercial licence on paid plans (recommended for posting)
 # edge       = free Microsoft voices, for local testing only (licence unclear for commercial use)
-voice_provider: "edge"          # Vishnu chose the free Microsoft Telugu voice (13 Dec); "elevenlabs" for the paid one
+voice_provider: "gemini"        # Vishnu picked Gemini "Puck" (free tier, 13 Dec); "edge" = Microsoft Mohan; "elevenlabs" = paid
 elevenlabs_model: "eleven_v3"     # v3 speaks Telugu; multilingual_v2 does not
 elevenlabs_language: "te"
 # If ElevenLabs fails (e.g. monthly credits used up) the reel is voiced with this free
@@ -75,7 +75,7 @@ edge_pitch: "+0Hz"
 # Studio-style cleanup on the voice: rumble cut, less mud, more presence, compression, -14 LUFS loudness.
 voice_cleanup: true
 gemini_tts_model: "gemini-3.8-flash-tts"
-gemini_tts_voice: "Kore"
+gemini_tts_voice: "Puck"
 
 # ---- Background music (optional) ----
 # Put ONLY tracks you have a licence for in this folder (your own, or royalty-free

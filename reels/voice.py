@@ -74,14 +74,56 @@ def synthesize(text: str, out: Path, cfg: dict) -> Path:
     raise SystemExit(f"Unknown voice_provider: {provider}")
 
 
+def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
+    """Gemini TTS for the whole reel in ONE request (free-tier limits are per request), then split into
+    lines at the pauses. Falls back to splitting by text length if the pauses can't be found."""
+    import re
+    from .gemini import tts
+    style = ("Read this in clear, energetic, natural Telugu, like a popular Telugu YouTuber telling a story. "
+             "Leave a clear one-second pause after every line.")
+    pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Puck"), "\n\n".join(lines), style)
+    raw = work / "gemini_all.pcm"
+    raw.write_bytes(pcm)
+    full = work / "gemini_all.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw), str(full)], check=True)
+    total = len(pcm) / 2 / 24000
+    det = subprocess.run(["ffmpeg", "-i", str(full), "-af", "silencedetect=noise=-38dB:d=0.3", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", det)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
+    gaps = [(e - st, (st + e) / 2) for st, e in zip(starts, ends) if 0.2 < st and e < total - 0.2]
+    need = len(lines) - 1
+    if len(gaps) >= need:
+        cuts = sorted(mid for _, mid in sorted(gaps, reverse=True)[:need])
+    else:  # proportional to text length
+        print(f"WARNING: found {len(gaps)} pauses for {len(lines)} lines; splitting by text length")
+        weights = [len(l) for l in lines]
+        acc, cuts = 0, []
+        for w in weights[:-1]:
+            acc += w
+            cuts.append(total * acc / sum(weights))
+    bounds = [0.0] + cuts + [total]
+    out = []
+    for i in range(len(lines)):
+        o = work / f"voice{i:02d}.wav"
+        trim = (f"atrim={bounds[i]:.3f}:{bounds[i + 1]:.3f},asetpts=PTS-STARTPTS,"
+                "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                "silenceremove=start_periods=1:start_threshold=-45dB,areverse")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(full), "-af", trim, str(o)], check=True)
+        out.append(o)
+    return out
+
+
 def synthesize_all(lines: list[str], work: Path, cfg: dict) -> list[Path]:
-    """Voices every line with one voice. If ElevenLabs fails (e.g. credits used up), the whole
-    reel is re-voiced with the fallback provider so the scheduled post still goes out."""
+    """Voices every line with one voice. If the main voice fails (e.g. free-tier limit or credits used up),
+    the whole reel is re-voiced with the fallback provider so the scheduled post still goes out."""
     try:
+        if cfg.get("voice_provider") == "gemini":
+            return _gemini_reel(lines, work, cfg)
         return [synthesize(t, work / f"voice{i:02d}.mp3", cfg) for i, t in enumerate(lines)]
     except Exception as e:
         fallback = cfg.get("fallback_voice_provider")
-        if cfg.get("voice_provider") != "elevenlabs" or not fallback:
+        if cfg.get("voice_provider") == "edge" or not fallback or fallback == cfg.get("voice_provider"):
             raise
         print(f"WARNING: {e}\nVoicing this reel with the fallback voice ({fallback}) instead.")
         cfg = {**cfg, "voice_provider": fallback}
