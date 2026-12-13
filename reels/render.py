@@ -42,6 +42,7 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.085)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,{int(w * 0.008)},3,5,80,80,0,1
+Style: Badge,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.06)},&H00FFFFFF,&H00FFFFFF,&H00B0306E,&H80000000,-1,0,0,0,100,100,0,0,3,{int(w * 0.02)},0,7,40,40,0,1
 Style: Cta,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.075)},&H00FFFFFF,&H00FFFFFF,&H003030E0,&H80000000,-1,0,0,0,100,100,0,0,3,{int(w * 0.03)},0,5,60,60,0,1
 
 [Events]
@@ -72,6 +73,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             pulse = "\\t(0,250,\\fscx112\\fscy112)\\t(250,500,\\fscx100\\fscy100)"
             events.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d)},Cta,,0,0,0,,{{\\pos({w // 2},{int(h * 0.3)}){pulse}}}{_clean(cfg['cta_screen'])}")
         t += d
+    if cfg.get("badge"):  # e.g. "Part 2/7", top-left for the whole reel
+        events.append(f"Dialogue: 2,{_ts(0)},{_ts(t)},Badge,,0,0,0,,{{\\pos({int(w * 0.05)},{int(h * 0.1)})}}{_clean(cfg['badge'])}")
     out.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
     return out
 

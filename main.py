@@ -49,7 +49,8 @@ def slugify(text: str) -> str:
 
 def build_caption(script: dict, cfg: dict) -> str:
     tags = " ".join("#" + re.sub(r"[^\w]", "", t) for t in script["hashtags"][:cfg["hashtag_count"]])
-    cta = f"\n\n{cfg['cta_caption']}" if cfg.get("cta_caption") else ""
+    cta_text = script.get("cta_caption", cfg.get("cta_caption"))
+    cta = f"\n\n{cta_text}" if cta_text else ""
     credit = f"\n\n{script['photo_credit']}" if script.get("photo_credit") else ""
     return f"{script['caption']}{cta}{credit}\n\n{tags}"
 
@@ -58,7 +59,14 @@ def add_cta(script: dict, cfg: dict) -> dict:
     """Every reel ends with the same share / comment / follow line (voice + screen)."""
     s = script.get("series")
     if s and s["part"] < s["total"] and cfg.get("cta_series_line"):
-        line = cfg["cta_series_line"].format(next=s["part"] + 1)
+        nxt = s["part"] + 1
+        line = cfg["cta_series_line"].format(next=nxt)
+        script["cta_screen"] = cfg.get("cta_series_screen", "").format(next=nxt) or cfg.get("cta_screen")
+        script["cta_caption"] = cfg.get("cta_series_caption", "").format(next=nxt) or cfg.get("cta_caption")
+    elif s and cfg.get("cta_series_final_line"):  # finale
+        line = cfg["cta_series_final_line"]
+        script["cta_screen"] = cfg.get("cta_series_final_screen") or cfg.get("cta_screen")
+        script["cta_caption"] = cfg.get("cta_series_final_caption") or cfg.get("cta_caption")
     else:
         line = cfg.get("cta_line")
     if line and not script.get("cta_added"):
@@ -177,7 +185,12 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         cards = [render_card(l.get("card", "none"), script["market"], work / f"card{i:02d}.png", int(cfg["width"] * 0.86))
                  for i, l in enumerate(script["lines"])]
     print("Rendering...")
-    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")),
+    rcfg = dict(cfg)
+    if script.get("cta_screen"):
+        rcfg["cta_screen"] = script["cta_screen"]
+    if script.get("series") and cfg.get("series_badge"):
+        rcfg["badge"] = cfg["series_badge"].format(**script["series"])
+    video = render_reel(lines, voices, clips, rcfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")),
                         highlights=[l.get("highlight", "") for l in script["lines"]], cards=cards)
     (folder / "caption.txt").write_text(build_caption(script, cfg), encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
@@ -202,15 +215,16 @@ def current_slot(now: datetime) -> tuple[str, str] | None:
 
 def scheduled(cfg: dict) -> None:
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
-    paused = cfg.get("paused_until")  # IST, e.g. "2026-12-14 07:30"
-    if paused and now < datetime.fromisoformat(str(paused)).replace(tzinfo=ZoneInfo("Asia/Kolkata")):
-        print(f"Posting is paused until {paused} IST; skipping.")
-        return
     slot = current_slot(now)
     if not slot:
         print(f"{now:%H:%M} IST is not in a posting slot; nothing to do.")
         return
     key, kind = slot
+    paused = cfg.get("paused_until")  # IST, e.g. "2026-12-14 07:30"
+    if (paused and now < datetime.fromisoformat(str(paused)).replace(tzinfo=ZoneInfo("Asia/Kolkata"))
+            and key not in (cfg.get("unpause_slots") or [])):
+        print(f"Posting is paused until {paused} IST; skipping slot {key}.")
+        return
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
