@@ -268,3 +268,27 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     script["market_data"] = data
     script["market"] = _parse_json(data)
     return script
+
+
+def shorten_script(cfg: dict, script: dict, ratio: float) -> dict:
+    """Same Reel, fewer words: keeps hook, key facts, card/highlight fields; drops the auto-added CTA line
+    (it's re-added after)."""
+    import copy
+    cta = script["lines"][-1] if script.get("cta_added") else None
+    body = copy.deepcopy(script)
+    if cta:
+        body["lines"] = body["lines"][:-1]
+    words = sum(len(l["text"].split()) for l in body["lines"])
+    target = max(25, int(words * ratio))
+    schema = _market_schema() if script.get("market") else SCHEMA
+    prompt = (f"This Reel script is too long. Rewrite it to about {target} spoken words in total "
+              f"(it has {words} now), 5-7 short lines, keeping the hook, the key numbers and facts, and every other field. "
+              f"Same language and style. {_lang(cfg)}\nScript JSON:\n{json.dumps(body, ensure_ascii=False)}")
+    short = _ask(cfg, MARKET_SYSTEM if script.get("market") else SYSTEM, prompt, schema)
+    for k in ("title", "market", "market_data", "series", "photo_credit"):
+        if k in script:
+            short[k] = script[k]
+    if cta:
+        short["lines"].append(cta)
+        short["cta_added"] = True
+    return short
