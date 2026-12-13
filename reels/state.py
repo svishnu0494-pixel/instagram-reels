@@ -37,6 +37,13 @@ def start_series(plan: dict) -> None:
     _save(data)
 
 
+def save_series_scripts(scripts: dict) -> None:
+    data = load()
+    if data.get("series"):
+        data["series"]["scripts"] = scripts
+        _save(data)
+
+
 def advance_series() -> None:
     data = load()
     s = data.get("series")

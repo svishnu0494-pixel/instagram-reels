@@ -116,17 +116,19 @@ PLAN_SCHEMA = {
     "type": "object",
     "properties": {
         "title": {"type": "string", "description": "Series title, under 6 words"},
+        "title_en": {"type": "string", "description": "The series title in English"},
         "moral": {"type": "string", "description": "The lesson the whole story builds to"},
         "characters": {"type": "string", "description": "Main characters with names and one-line descriptions"},
         "parts": {
             "type": "array",
             "description": "One entry per daily part, in order",
             "items": {"type": "object",
-                      "properties": {"summary": {"type": "string", "description": "What happens in this part, 2-3 sentences, ending on a hook"}},
-                      "required": ["summary"], "additionalProperties": False},
+                      "properties": {"summary": {"type": "string", "description": "What happens in this part, 2-3 sentences, ending on a hook"},
+                                     "summary_en": {"type": "string", "description": "The same summary in English, 1-2 sentences"}},
+                      "required": ["summary", "summary_en"], "additionalProperties": False},
         },
     },
-    "required": ["title", "moral", "characters", "parts"],
+    "required": ["title", "title_en", "moral", "characters", "parts"],
     "additionalProperties": False,
 }
 
