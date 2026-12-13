@@ -43,7 +43,7 @@ footage_provider: "unsplash"
 # ---- Voice ----
 # elevenlabs = commercial licence on paid plans (recommended for posting)
 # edge       = free Microsoft voices, for local testing only (licence unclear for commercial use)
-voice_provider: "elevenlabs"
+voice_provider: "edge"          # Vishnu chose the free Microsoft Telugu voice (13 Dec); "elevenlabs" for the paid one
 elevenlabs_model: "eleven_v3"     # v3 speaks Telugu; multilingual_v2 does not
 elevenlabs_language: "te"
 # If ElevenLabs fails (e.g. monthly credits used up) the reel is voiced with this free
