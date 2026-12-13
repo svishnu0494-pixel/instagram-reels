@@ -28,6 +28,10 @@ max_speedup: 1.25
 series_min_parts: 6
 series_max_parts: 10
 series_target_seconds: 55
+# Story collections to retell, rotated one series at a time (Vishnu, 13 Dec). Empty = original stories.
+series_sources:
+  - "Tenali Ramakrishna stories (the witty court poet of Sri Krishnadevaraya, Vijayanagara)"
+  - "Paramanandayya Sishyula Kathalu (Paramanandayya and his foolish disciples)"
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
