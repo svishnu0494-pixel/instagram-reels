@@ -15,9 +15,10 @@ SCHEMA = {
                 "type": "object",
                 "properties": {
                     "text": {"type": "string", "description": "One spoken sentence, under 18 words"},
+                    "highlight": {"type": "string", "description": "The single most important word or number in this line, copied exactly as written in text (shown big and yellow on screen). Empty string if none."},
                     "footage_query": {"type": "string", "description": "2-4 word stock-photo search query IN ENGLISH that visually matches this line, e.g. 'galaxy stars night'"},
                 },
-                "required": ["text", "footage_query"],
+                "required": ["text", "highlight", "footage_query"],
                 "additionalProperties": False,
             },
         },
@@ -166,6 +167,31 @@ Strict rules:
 Respect Instagram's Community Guidelines."""
 
 
+CARD_KINDS = ["none", "summary", "indices", "gold", "silver"]
+
+
+def _market_schema() -> dict:
+    import copy
+    schema = copy.deepcopy(SCHEMA)
+    item = schema["properties"]["lines"]["items"]
+    item["properties"]["card"] = {
+        "type": "string", "enum": CARD_KINDS,
+        "description": "On-screen info card for this line: summary = bar chart of today's % moves (use on the hook), "
+                       "indices = Nifty/Sensex card, gold = India gold price card, silver = India silver price card, none = photo only",
+    }
+    item["required"] = item["required"] + ["card"]
+    return schema
+
+
+def _parse_json(text: str) -> dict:
+    import re
+    m = re.search(r"\{.*\}", text, re.S)
+    try:
+        return json.loads(m.group(0)) if m else {}
+    except ValueError:
+        return {}
+
+
 def fetch_market_data(cfg: dict, today: str) -> str:
     """Looks up the latest Indian market numbers with Claude's web search tool. Returns JSON text."""
     client = anthropic.Anthropic()
@@ -175,10 +201,13 @@ def fetch_market_data(cfg: dict, today: str) -> str:
         messages=[{"role": "user", "content": (
             f"Today is {today} (India time). Using web search on reliable financial news sites, find:\n"
             "1. The latest close and daily % change of Nifty 50 and Sensex (say which date the close is from).\n"
-            "2. Today's gold price in India (24K per 10 g, INR) and silver price (per kg, INR), plus the change vs yesterday if reported.\n"
+            "2. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in rupees vs yesterday.\n"
             "3. One or two notable market movers or news items from the last trading day (facts only).\n"
-            "Cross-check numbers across at least two sources. Reply with JSON only, with keys "
-            "nifty, sensex, gold_24k_10g_inr, silver_kg_inr, movers, notes, sources (list of URLs).")}],
+            "Cross-check numbers across at least two sources. Reply with JSON only, exactly these keys (numbers as plain "
+            "numbers, null if not found): {\"nifty\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, "
+            "\"sensex\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, \"gold_24k_10g_inr\": n, "
+            "\"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, \"silver_change_inr\": n, "
+            "\"movers\": [\"...\"], \"notes\": \"...\", \"sources\": [\"url\"]}")}],
     )
     text = [b.text for b in r.content if b.type == "text"]
     if not text:
@@ -191,14 +220,18 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     prompt = (
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's morning market update Reel: hook first (the most interesting move), then Nifty and Sensex, "
-        "then gold and silver prices, then one notable mover, then the closing line. About 35 seconds, 8-11 lines. "
+        "then gold price in India (24K and 22K per 10 grams), then silver price in India (per kg), then one notable mover, "
+        "then the closing line. About 35 seconds, 8-11 lines. "
+        "Set card on each line: summary on the hook, indices on the Nifty/Sensex lines, gold on gold lines, silver on silver lines, none elsewhere. "
         f"{_lang(cfg)} "
         "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "
-        "footage_query: generic visuals like 'stock market chart', 'gold bars', 'silver coins', 'mumbai skyline'. "
+        "footage_query must match the line: gold lines 'gold jewellery' or 'gold bars', silver lines 'silver coins' or 'silver bars', "
+        "index lines 'stock market chart' or 'mumbai stock exchange', others 'mumbai skyline' or similar. "
         f"Caption: a 1-2 line summary with the key numbers (digits are fine in the caption), then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
         "sources: the source site names."
     )
-    script = _ask(cfg, MARKET_SYSTEM, prompt, SCHEMA)
+    script = _ask(cfg, MARKET_SYSTEM, prompt, _market_schema())
     script["title"] = f"Market update {today}"
     script["market_data"] = data
+    script["market"] = _parse_json(data)
     return script

@@ -73,6 +73,7 @@ class InstagramPublisher:
 
         # 2) upload the file bytes
         data = video.read_bytes()
+        print(f"Uploading {len(data) / 1e6:.1f} MB")
         r = requests.post(upload_uri, data=data, timeout=600, headers={
             "Authorization": f"OAuth {self.token}",
             "offset": "0",

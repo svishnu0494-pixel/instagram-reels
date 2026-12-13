@@ -48,7 +48,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ffmpeg and fonts
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core librsvg2-bin
       - name: Install Python packages
         run: pip install -r requirements.txt
       - name: Pick what to make
@@ -87,6 +87,15 @@ jobs:
           path: output/
           retention-days: 7
           if-no-files-found: ignore
+      - name: Share dry-run preview on the "preview" branch
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        run: |
+          f=$(ls -t output/*/reel.mp4 | head -1) || exit 0
+          mkdir -p /tmp/preview && cp "$f" /tmp/preview/reel.mp4 && cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true
+          cd /tmp/preview && git init -q && git checkout -q -b preview
+          git config user.name "reel-bot" && git config user.email "reel-bot@users.noreply.github.com"
+          git add . && git commit -qm "Preview ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" preview
       - name: Save posting history and story progress
         if: always() && github.event_name != 'pull_request' && inputs.dry_run != true
         run: |
