@@ -64,6 +64,12 @@ fps: 30
 caption_font: "Noto Sans Telugu"
 caption_words_per_chunk: 2
 caption_highlight_color: "&H0000FFFF"   # ASS BGR hex: yellow
+caption_y: 0.5               # captions centre, as a fraction of the height
+card_y: 0.1                  # top of the market info cards (gold, silver, indices, chart)
+# Cartoon presenter (original character, reels/mascot.py) talking along with the voice, bottom-left.
+presenter: true
+presenter_width: 0.34
+presenter_y: 0.6
 
 # ---- Posting ----
 graph_api_version: "v27.0"

@@ -156,8 +156,14 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             script["photo_credit"] = "Photos: " + ", ".join(photographers) + " on Unsplash"
 
     (folder / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
+    cards = None
+    if script.get("market"):
+        from reels.cards import render_card
+        cards = [render_card(l.get("card", "none"), script["market"], work / f"card{i:02d}.png", int(cfg["width"] * 0.86))
+                 for i, l in enumerate(script["lines"])]
     print("Rendering...")
-    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")))
+    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")),
+                        highlights=[l.get("highlight", "") for l in script["lines"]], cards=cards)
     (folder / "caption.txt").write_text(build_caption(script, cfg), encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     print(f"Done: {video}")

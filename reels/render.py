@@ -28,7 +28,8 @@ def _clean(text: str) -> str:
     return re.sub(r"[{}\\]", "", text)
 
 
-def build_captions(lines: list[str], durations: list[float], cfg: dict, out: Path, cta_last: bool = False) -> Path:
+def build_captions(lines: list[str], durations: list[float], cfg: dict, out: Path, cta_last: bool = False,
+                   highlights: list[str] | None = None) -> Path:
     w, h = cfg["width"], cfg["height"]
     per = cfg.get("caption_words_per_chunk", 3)
     hi = cfg.get("caption_highlight_color", "&H0000FFFF")
@@ -46,8 +47,11 @@ Style: Cta,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.075)},&H00FFFFFF,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    cap_y = int(h * cfg.get("caption_y", 0.62))
+    highlights = highlights or [""] * len(lines)
     events, t = [], 0.0
     for idx, (line, d) in enumerate(zip(lines, durations)):
+        hl = _clean(highlights[idx] or "").upper().strip()
         words = _clean(line).upper().split()
         chunks = [" ".join(words[i:i + per]) for i in range(0, len(words), per)] or [""]
         speak = d - GAP
@@ -55,9 +59,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ct = t
         for c in chunks:
             cd = speak * len(c) / total_chars
-            color = f"\\c{hi}" if idx == 0 else ""  # hook in highlight colour
-            pop = "\\fscx118\\fscy118\\t(0,90,\\fscx100\\fscy100)"
-            events.append(f"Dialogue: 0,{_ts(ct)},{_ts(ct + cd)},Cap,,0,0,0,,{{\\pos({w // 2},{int(h * 0.62)}){pop}{color}}}{c}")
+            key = bool(hl) and any(word and word in c for word in hl.split())
+            color = f"\\c{hi}" if idx == 0 or key else ""  # hook and key word/number in highlight colour
+            if key:  # key word: bigger, with a punchy pop
+                pop = "\\fscx150\\fscy150\\t(0,120,\\fscx125\\fscy125)"
+            else:
+                pop = "\\fscx118\\fscy118\\t(0,90,\\fscx100\\fscy100)"
+            events.append(f"Dialogue: 0,{_ts(ct)},{_ts(ct + cd)},Cap,,0,0,0,,{{\\pos({w // 2},{cap_y}){pop}{color}}}{c}")
             ct += cd
         if cta_last and idx == len(lines) - 1 and cfg.get("cta_screen"):
             # big "share / comment / follow" banner for the whole closing line
@@ -69,7 +77,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
-                cfg: dict, work: Path, out: Path, cta_last: bool = False) -> Path:
+                cfg: dict, work: Path, out: Path, cta_last: bool = False,
+                highlights: list[str] | None = None, cards: list[Path | None] | None = None) -> Path:
     w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
     durations = [duration(v) + GAP for v in voice_files]
     if cta_last:
@@ -88,9 +97,19 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         # slow push-in on every shot keeps motion going even on static footage
         zoom = f"scale={int(w * 1.08)}:{int(h * 1.08)}:force_original_aspect_ratio=increase,crop={int(w * 1.08)}:{int(h * 1.08)}," \
                f"crop={w}:{h}:'(iw-{w})/2*(1-t/{d:.3f})':'(ih-{h})/2*(1-t/{d:.3f})'"
-        run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-stream_loop", "-1", "-i", str(c), "-t", f"{d:.3f}",
-             "-vf", f"{zoom},fps={fps},setsar=1,eq=contrast=1.05:saturation=1.12",
-             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(seg_v)])
+        base = f"{zoom},fps={fps},setsar=1,eq=contrast=1.05:saturation=1.12"
+        card = cards[i] if cards and i < len(cards) else None
+        if card:  # info card slides in from the top and stays for the line
+            cy = int(h * cfg.get("card_y", 0.1))
+            run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-stream_loop", "-1", "-i", str(c), "-loop", "1", "-i", str(card),
+                 "-t", f"{d:.3f}", "-filter_complex",
+                 f"[0:v]{base}[bg];[1:v]format=rgba[cd];"
+                 f"[bg][cd]overlay=x=(W-w)/2:y='if(lt(t,0.3),-h+(h+{cy})*t/0.3,{cy})':shortest=1",
+                 "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(seg_v)])
+        else:
+            run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-stream_loop", "-1", "-i", str(c), "-t", f"{d:.3f}",
+                 "-vf", base,
+                 "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(seg_v)])
         vlist.append(seg_v)
 
     (work / "v.txt").write_text("".join(f"file '{p.name}'\n" for p in vlist))
@@ -110,7 +129,16 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
              "-map", "[a]", "-ar", "48000", "mixed.wav"], cwd=work)
         audio = work / "mixed.wav"
 
-    build_captions(lines, durations, cfg, work / "captions.ass", cta_last)
+    build_captions(lines, durations, cfg, work / "captions.ass", cta_last, highlights)
+    if cfg.get("presenter", True):  # cartoon presenter talking along with the voice, bottom-left
+        from .mascot import build_track
+        pw = int(w * cfg.get("presenter_width", 0.34))
+        track = build_track(work / "voice.wav", work, pw, fps)
+        py = int(h * cfg.get("presenter_y", 0.6))
+        run(["ffmpeg", "-y", "-i", "video.mp4", "-i", track.name, "-filter_complex",
+             f"[1:v]format=rgba[m];[0:v][m]overlay=x=24:y={py}:eof_action=repeat",
+             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video_p.mp4"], cwd=work)
+        (work / "video_p.mp4").replace(work / "video.mp4")
     run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", "ass=captions.ass",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-profile:v", "high", "-pix_fmt", "yuv420p",
          "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
