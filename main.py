@@ -307,16 +307,10 @@ def main() -> None:
             subprocess.run(["ffmpeg", "-y", "-v", "error"] + args_ + ["-movflags", "+faststart", str(o)], check=True)
             return o
         src = str(args.video)
-        synth = enc("synth66", ["-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=66", "-f", "lavfi", "-i", "sine=f=300:d=66:sample_rate=48000",
-                                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", "1500k", "-c:a", "aac", "-ac", "2", "-shortest"])
-        tests.append(("synthetic 66 s test pattern", synth, "test"))
-        small = enc("small66", ["-i", src, "-t", "66", "-vf", "scale=720:1280", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                                "-b:v", "1200k", "-c:a", "aac", "-ar", "44100", "-ac", "2"])
-        tests.append(("our reel 66 s at 720x1280, 44.1 kHz audio", small, "test"))
-        noaudio = enc("noaudio66", ["-i", src, "-t", "66", "-an", "-c:v", "copy"])
-        tests.append(("our reel 66 s, video only", noaudio, "test"))
-        cut = enc("cut66", ["-i", src, "-t", "66", "-c", "copy"])
-        tests.append(("CHUNKED our reel 66 s", cut, "test"))
+        for secs, size, kbps in ((90, "720:1280", 1500), (90, "720:1280", 2500), (66, "900:1600", 1500), (66, "1080:1920", 1500)):
+            o = enc(f"t{secs}_{size.split(':')[0]}_{kbps}", ["-stream_loop", "1", "-i", src, "-t", str(secs), "-vf", f"scale={size}",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-b:v", f"{kbps}k", "-c:a", "aac", "-ar", "44100", "-ac", "2"])
+            tests.append((f"{secs} s {size} {kbps} kbps ({o.stat().st_size / 1e6:.1f} MB)", o, "test"))
         for name, v, c in tests:
             try:
                 fn = ig.try_upload_chunked if name.startswith("CHUNKED") else ig.try_upload
