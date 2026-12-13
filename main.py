@@ -85,6 +85,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script = json.loads(json.dumps(DEMO_SCRIPT))
     elif series:
         script = series_script(cfg)
+        cfg = {**cfg, **(cfg.get("series_overrides") or {})}
     elif market:
         from reels.script_gen import generate_market_script
         print("Looking up today's market numbers...")
@@ -92,6 +93,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     elif script_file:
         script = json.loads(script_file.read_text(encoding="utf-8"))
         script.pop("photo_credit", None)
+        if script.get("series"):
+            cfg = {**cfg, **(cfg.get("series_overrides") or {})}
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
@@ -128,7 +131,9 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 
     (folder / "script.json").write_text(json.dumps(script, indent=2), encoding="utf-8")
     print("Rendering...")
-    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4")
+    s = script.get("series")
+    badge = f"PART {s['part']}/{s['total']}" if s and cfg.get("part_badge") else None
+    video = render_reel(lines, voices, clips, cfg, work, folder / "reel.mp4", badge=badge)
     (folder / "caption.txt").write_text(build_caption(script, cfg["hashtag_count"]), encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     print(f"Done: {video}")

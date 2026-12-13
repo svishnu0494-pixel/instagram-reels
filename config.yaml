@@ -17,7 +17,23 @@ target_seconds: 30          # 20-40s performs best for this format
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
 series_max_parts: 10
-series_target_seconds: 40
+series_target_seconds: 60   # reference story Reels run 40-130s; ~60s keeps one part per day watchable
+
+# Look and sound of the 20:00 story series only (from the reference story Reels analysis,
+# reference/_analysis). These keys override the ones further down for --series runs.
+series_overrides:
+  caption_style: "story"        # sentence case, lower third, no pop-in (story Reels keep text minimal)
+  caption_words_per_chunk: 5
+  part_badge: true              # small "PART 3/8" tag at the top for the first seconds
+  grade: "warm"                 # warm, saturated golden/night look
+  fade_seconds: 0.5             # fade in from / out to black (hard cuts in between)
+  music_dir: "music/story"      # licensed calm Indian instrumentals (flute, sitar, strings, soft tabla)
+  music_fallback: "drone"       # folder empty -> soft synthesized tanpura-style drone, made at render time
+  music_db_below_voice: 16      # references sit the music bed ~14-18 dB under the voice
+  loudness_lufs: -14            # all references are mastered at -14 LUFS integrated
+  voice_stability: 0.35         # more expressive storyteller delivery
+  voice_style: 0.55
+  edge_rate: "+0%"              # calm storytelling pace (mixed topics use +8%)
 
 # ---- Script model ----
 claude_model: "claude-opus-5-5"

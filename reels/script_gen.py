@@ -124,7 +124,9 @@ def generate_series_plan(cfg: dict, min_parts: int, max_parts: int, avoid_titles
 def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
     total = len(plan["parts"])
     outline = "\n".join(f"Part {i + 1}: {p['summary']}" for i, p in enumerate(plan["parts"]))
-    words = int(cfg.get("series_target_seconds", 40) * 2.6)
+    secs = cfg.get("series_target_seconds", 40)
+    words = int(secs * 2.4)  # calm storyteller pace
+    n_lines = f"{max(8, round(secs / 5))}-{max(12, round(secs / 3.8))}"  # ~4-5 s per shot
     last = part == total
     prompt = (
         f"Series: {plan['title']}\nMoral: {plan['moral']}\nCharacters: {plan['characters']}\n"
@@ -134,7 +136,7 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
         + ("- End by stating the moral in one memorable line, then invite comments.\n" if last else
            f"- End on the cliffhanger, then \"Follow for part {part + 1}.\"\n")
-        + f"- About {words} spoken words, 8-13 lines. Language: {cfg['language']}.\n"
+        + f"- About {words} spoken words, {n_lines} lines, told like a warm storyteller with short character dialogue. Language: {cfg['language']}.\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters.\n"
         f"- Caption starts with \"{plan['title']} (Part {part}/{total})\". Give exactly {cfg['hashtag_count']} hashtags.\n"
         "- sources: write [\"Original story\"]."
