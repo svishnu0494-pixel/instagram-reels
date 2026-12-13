@@ -117,6 +117,10 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "v.txt", "-c", "copy", "video.mp4"], cwd=work)
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "a.txt", "-c", "copy", "voice.wav"], cwd=work)
 
+    if cfg.get("voice_cleanup", True):
+        from .voice import cleanup
+        cleanup(work / "voice.wav", work / "voice_clean.wav")
+        (work / "voice_clean.wav").replace(work / "voice.wav")
     audio = work / "voice.wav"
     music_dir = Path(cfg.get("music_dir") or "")
     tracks = [p for p in music_dir.glob("*") if p.suffix.lower() in {".mp3", ".wav", ".m4a"}] if music_dir.is_dir() else []
