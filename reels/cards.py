@@ -54,7 +54,9 @@ def _price_card(title: str, rows: list[tuple[str, float | None]], change: float 
         body += _text(w - 70, y, inr(value) if value is not None else "-", 76, "#fff", "bold", "end")
         y += 150
     arrow, color = _arrow(change)
-    if change is not None:
+    if change is not None and round(change) == 0:
+        body += _text(w / 2, y - 10, "నిన్నటితో పోలిస్తే మార్పు లేదు", 50, FLAT)
+    elif change is not None:
         body += _text(w / 2, y - 10, f"{arrow}{inr(abs(change))} {unit_note}", 50, color)
     return _panel(w, h, accent, body)
 
