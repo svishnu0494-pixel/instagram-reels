@@ -48,12 +48,12 @@ series_sources:
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
-# Story series: every part says which part it is, and points to the next one (tomorrow, 8 PM).
-cta_series_line: "పార్ట్ {next} రేపు రాత్రి ఎనిమిది గంటలకు! మిస్ అవ్వకుండా ఫాలో అవ్వండి, కథ నచ్చితే షేర్ చేయండి!"
+# Story series: every part says which part it is, and points to the next one (no day or time, per Vishnu).
+cta_series_line: "పార్ట్ {next} కోసం వేచి ఉండండి! మిస్ అవ్వకుండా ఫాలో అవ్వండి, కథ నచ్చితే షేర్ చేయండి!"
 cta_series_final_line: "ఇదే ఈ కథ చివరి భాగం! కథ నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి, కొత్త కథ కోసం ఫాలో అవ్వండి!"
-cta_series_screen: "పార్ట్ {next} రేపు • ఫాలో అవ్వండి"
+cta_series_screen: "పార్ట్ {next} కోసం వేచి ఉండండి • ఫాలో"
 cta_series_final_screen: "చివరి భాగం • షేర్ చేయండి"
-cta_series_caption: "👉 పార్ట్ {next} రేపు రాత్రి 8 గంటలకు! మిస్ అవ్వకుండా @vishnus_talks ని Follow అవ్వండి. కథ నచ్చితే Share చేయండి, Comment చేయండి!"
+cta_series_caption: "👉 పార్ట్ {next} కోసం వేచి ఉండండి! మిస్ అవ్వకుండా @vishnus_talks ని Follow అవ్వండి. కథ నచ్చితే Share చేయండి, Comment చేయండి!"
 cta_series_final_caption: "🎬 ఇదే చివరి భాగం! కథ నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, కొత్త కథ కోసం @vishnus_talks ని Follow అవ్వండి!"
 series_badge: "పార్ట్ {part}/{total}"
 cta_screen: "షేర్ • కామెంట్ • ఫాలో"
