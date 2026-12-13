@@ -24,7 +24,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series, voices, post-ready]
+        options: [mixed, market, series, story-text, voices, post-ready]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -78,6 +78,8 @@ jobs:
             git fetch --depth=1 origin to-post && mkdir -p ready
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
             if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
+          elif [ "${{ inputs.kind }}" = "story-text" ]; then
+            python main.py story
           elif [ "${{ inputs.kind }}" = "voices" ]; then
             python main.py voices
           elif [ "${{ github.event_name }}" = "schedule" ]; then
@@ -96,9 +98,10 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Share dry-run preview on the "preview" branch
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        if: always() && github.event_name == 'workflow_dispatch' && (inputs.dry_run == true || inputs.kind == 'story-text')
         run: |
           mkdir -p /tmp/preview
+          cp output/story/* /tmp/preview/ 2>/dev/null || true
           cp output/voices/*.mp3 /tmp/preview/ 2>/dev/null || true
           f=$(ls -t output/*/reel.mp4 2>/dev/null | head -1)
           if [ -n "$f" ]; then cp "$f" /tmp/preview/reel.mp4; cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true; fi
@@ -108,7 +111,7 @@ jobs:
           git add . && git commit -qm "Preview ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" preview
       - name: Save posting history and story progress
-        if: always() && github.event_name != 'pull_request' && inputs.dry_run != true
+        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text')
         run: |
           git config user.name "reel-bot"
           git config user.email "reel-bot@users.noreply.github.com"

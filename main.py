@@ -84,8 +84,8 @@ def demo_clip(i: int, out: Path) -> Path:
     return out
 
 
-def series_script(cfg: dict) -> dict:
-    from reels.script_gen import generate_series_part, generate_series_plan
+def current_series(cfg: dict) -> dict:
+    from reels.script_gen import generate_series_plan
     cur = state.series()
     if not cur:
         print("Planning a new story series...")
@@ -93,9 +93,46 @@ def series_script(cfg: dict) -> dict:
                                     state.finished_series())
         state.start_series(plan)
         cur = state.series()
+    return cur
+
+
+def series_script(cfg: dict) -> dict:
+    from reels.script_gen import generate_series_part
+    cur = current_series(cfg)
     part = cur["next_part"]
+    saved = (cur.get("scripts") or {}).get(str(part))
+    if saved:  # written in advance (`main.py story`) so the reviewed text is what gets posted
+        print(f"Using the pre-written {cur['plan']['title']} part {part}/{len(cur['plan']['parts'])}")
+        return json.loads(json.dumps(saved))
     print(f"Writing {cur['plan']['title']} part {part}/{len(cur['plan']['parts'])}...")
     return generate_series_part(cfg, cur["plan"], part)
+
+
+def story_text(cfg: dict) -> Path:
+    """Write every remaining part of the current story now, save them for posting, and export story.md."""
+    from reels.script_gen import generate_series_part
+    cur = current_series(cfg)
+    plan, total = cur["plan"], len(cur["plan"]["parts"])
+    scripts = dict(cur.get("scripts") or {})
+    for part in range(cur["next_part"], total + 1):
+        if str(part) not in scripts:
+            print(f"Writing part {part}/{total}...")
+            scripts[str(part)] = generate_series_part(cfg, plan, part)
+            state.save_series_scripts(scripts)
+    out = Path("output/story"); out.mkdir(parents=True, exist_ok=True)
+    md = [f"# {plan['title']}" + (f" ({plan['title_en']})" if plan.get("title_en") else ""), "",
+          f"**Moral:** {plan['moral']}", "", f"**Characters:** {plan['characters']}", "", "## Outline", ""]
+    for i, p in enumerate(plan["parts"], 1):
+        md.append(f"{i}. {p.get('summary_en') or p['summary']}")
+    for part in range(1, total + 1):
+        sc = scripts.get(str(part))
+        if not sc:
+            continue
+        md += ["", f"## Part {part}/{total}", ""] + [l["text"] for l in sc["lines"]]
+    (out / "story.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (out / "story.json").write_text(json.dumps({"plan": plan, "scripts": scripts}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Story written: {out / 'story.md'}")
+    return out
 
 
 def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path | None = None,
@@ -289,7 +326,7 @@ def main() -> None:
     m.add_argument("--market", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
-    sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices")
+    sub.add_parser("check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -311,6 +348,8 @@ def main() -> None:
         print(f"Published Reel, media id {media_id}")
     elif args.cmd == "voices":
         voice_samples(cfg)
+    elif args.cmd == "story":
+        story_text(cfg)
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "check":
