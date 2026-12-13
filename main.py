@@ -214,7 +214,12 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         credits, photographers = [], []
         real: list[Path] = []  # clips that are actual photos
         scenes, failed, cached = None, set(), None
-        if script.get("series") and cfg.get("story_illustrations"):
+        from reels.config import env as _env
+        drawn_ok = cfg.get("story_visuals", "drawn") == "drawn" or (
+            cfg.get("story_visuals") == "auto" and _env("CLOUDFLARE_API_TOKEN", required=False))
+        if script.get("series") and cfg.get("story_illustrations") and not drawn_ok:
+            print("Story visuals: sharp photos + presenter (drawn scenes wait for the Cloudflare key)")
+        if script.get("series") and cfg.get("story_illustrations") and drawn_ok:
             from reels.illustrate import cached_images, scene_prompts
             cached = cached_images(state.series() or {"next_part": 0}, len(script["lines"]))
             if cached:
