@@ -157,13 +157,17 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
              f"[1:v]format=rgba[m];[0:v][m]overlay=x=24:y={py}:eof_action=repeat",
              "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video_p.mp4"], cwd=work)
         (work / "video_p.mp4").replace(work / "video.mp4")
-    # Keep files small for fast, reliable uploads (Instagram also refuses Reels over ~45 s; see max_seconds),
-    # so cap the bitrate to keep every reel around 12 MB.
+    # Instagram's API refuses Reels over ~45 s at 1080p (720p works up to 90 s+, tested 13 Dec),
+    # so longer Reels are exported at 720x1280. Bitrate is capped to keep uploads quick.
     total = sum(durations)
-    kbps = int(max(1200, min(3500, cfg.get("max_upload_mb", 12) * 8000 / total - 192)))
-    run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", "ass=captions.ass",
+    hd = total <= cfg.get("hd_max_seconds", 44)
+    vf = "ass=captions.ass" if hd else "ass=captions.ass,scale=720:1280:flags=lanczos"
+    kbps = 3500 if hd else 2500
+    if not hd:
+        print(f"Reel is {total:.0f} s: exporting at 720x1280 (Instagram's API limit for longer Reels)")
+    run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", vf,
          "-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k",
          "-bufsize", f"{kbps * 2}k", "-profile:v", "high", "-pix_fmt", "yuv420p",
-         "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+         "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
          "-movflags", "+faststart", "-shortest", str(out.resolve())], cwd=work)
     return out
