@@ -277,6 +277,9 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     if script.get("series") and cfg.get("story_illustrations") and drawn:
         rcfg["presenter"] = False  # the drawn scene is the star; captions go under it
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
+        # calm storyteller pace with dramatic pauses: show half a sentence at a time so the words on screen
+        # always match what's being said (2-word chunks drifted against the pauses)
+        rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
         rcfg["particles"] = cfg.get("story_particles", True)
     if script.get("series") and cfg.get("story_music"):
         from reels.music_gen import make_track

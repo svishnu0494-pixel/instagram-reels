@@ -135,6 +135,13 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
         return out
 
     out = split([0.0] + cuts + [total]) or split([0.0] + expected + [total])
+    if out:  # log speaking rate per line, so a mis-split line stands out in the run log
+        rates = []
+        for o, l in zip(out, lines):
+            d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(o)],
+                               capture_output=True, text=True).stdout.strip()
+            rates.append(f"{len(l) / max(float(d), 0.1):.0f}")
+        print("Voice split, characters per second by line: " + " ".join(rates))
     if not out:
         raise RuntimeError("could not split the Gemini voice into lines")
     return out
