@@ -123,3 +123,10 @@ unpause_slots: ["2026-12-13 20:00"]
 graph_api_version: "v27.0"
 share_to_feed: true
 hashtag_count: 6             # a few relevant tags beat 30 generic ones
+
+# ---- Cover (thumbnail) ----
+# The first ~1.4 s show a big title (+ "Part N" for stories); Instagram's cover is taken from that frame.
+cover_thumb_offset_ms: 700
+cover_seconds: 1.4
+cover_part: "పార్ట్ {part}"
+market_cover_title: "నేటి మార్కెట్ • బంగారం • వెండి ధరలు"

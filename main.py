@@ -265,6 +265,13 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     rcfg = dict(cfg)
     if script.get("cta_screen"):
         rcfg["cta_screen"] = script["cta_screen"]
+    if cfg.get("cover_thumb_offset_ms") is not None:  # cover / thumbnail title
+        se = script.get("series")
+        title = (se["title"] if se else None) or script.get("cover_title") or (
+            cfg.get("market_cover_title") if script.get("market") else None) or script.get("hook", "")
+        rcfg["cover_title"] = re.sub(r"\s+", " ", title).strip()
+        if se:
+            rcfg["cover_part"] = cfg.get("cover_part", "పార్ట్ {part}").format(**se)
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
     if script.get("series") and cfg.get("story_illustrations") and drawn:
