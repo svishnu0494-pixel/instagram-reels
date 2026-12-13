@@ -90,7 +90,24 @@ def _pollinations(prompt: str, cfg: dict) -> bytes:
     raise last or RuntimeError("Pollinations failed")
 
 
-PROVIDERS = {"gemini": _gemini, "pollinations": _pollinations}
+def _cloudflare(prompt: str, cfg: dict) -> bytes:
+    """Cloudflare Workers AI (free daily allocation): FLUX.1 schnell, 1024x1024 (cropped to 9:16 later)."""
+    import base64
+    from .config import env
+    acct, token = env("CLOUDFLARE_ACCOUNT_ID", required=False), env("CLOUDFLARE_API_TOKEN", required=False)
+    if not acct or not token:
+        raise RuntimeError("no Cloudflare key (quota: skip)")
+    model = cfg.get("cloudflare_image_model", "@cf/black-forest-labs/flux-1-schnell")
+    r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}", timeout=180,
+                      headers={"Authorization": f"Bearer {token}"},
+                      json={"prompt": prompt[:2000] + ". Main characters centred in the frame.", "steps": 8})
+    if r.status_code == 429:
+        raise RuntimeError("Cloudflare 429 quota")
+    r.raise_for_status()
+    return base64.b64decode(r.json()["result"]["image"])
+
+
+PROVIDERS = {"cloudflare": _cloudflare, "gemini": _gemini, "pollinations": _pollinations}
 
 
 def draw(prompt: str, img_out: Path, cfg: dict, failed: set[str]) -> str:
@@ -109,7 +126,7 @@ def draw(prompt: str, img_out: Path, cfg: dict, failed: set[str]) -> str:
             errors.append(f"{name}: {str(e)[:150]}")
             fails = cfg.setdefault("_image_fails", {})
             fails[name] = fails.get(name, 0) + 1
-            if (name == "gemini" and ("429" in str(e) or "quota" in str(e).lower())) or fails[name] >= 3:
+            if (name != "pollinations" and ("429" in str(e) or "quota" in str(e).lower())) or fails[name] >= 3:
                 failed.add(name)  # out of free quota (or down): stop asking it this run
     raise RuntimeError("; ".join(errors) or "no image provider left")
 
@@ -144,13 +161,20 @@ def draw_part(cfg: dict, script: dict, series: dict) -> Path:
     prompts = scene_prompts(cfg, script, series.get("plan"))
     (d / "prompts.txt").write_text("\n\n".join(prompts), encoding="utf-8")
     failed: set[str] = set()
+    import json
+    from .config import env
+    log = d / "providers.json"
+    made = json.loads(log.read_text()) if log.exists() else {}
+    better = bool(env("CLOUDFLARE_API_TOKEN", required=False))
     for i, p in enumerate(prompts):
         img = d / f"{i:02d}.jpg"
-        if img.exists():
+        if img.exists() and not (better and made.get(str(i), "pollinations") == "pollinations"):
             continue
         for attempt in range(3):
             try:
-                print(f"Drawing scene {i + 1}/{len(prompts)} ({draw(p, img, cfg, failed)})")
+                made[str(i)] = draw(p, img, cfg, failed)
+                log.write_text(json.dumps(made))
+                print(f"Drawing scene {i + 1}/{len(prompts)} ({made[str(i)]})")
                 break
             except Exception as e:
                 print(f"WARNING: scene {i + 1} attempt {attempt + 1} failed: {e}")
