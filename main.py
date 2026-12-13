@@ -181,6 +181,10 @@ def current_slot(now: datetime) -> tuple[str, str] | None:
 
 def scheduled(cfg: dict) -> None:
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
+    paused = cfg.get("paused_until")  # IST, e.g. "2026-12-14 07:30"
+    if paused and now < datetime.fromisoformat(str(paused)).replace(tzinfo=ZoneInfo("Asia/Kolkata")):
+        print(f"Posting is paused until {paused} IST; skipping.")
+        return
     slot = current_slot(now)
     if not slot:
         print(f"{now:%H:%M} IST is not in a posting slot; nothing to do.")

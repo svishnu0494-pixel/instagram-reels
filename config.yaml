@@ -66,6 +66,8 @@ caption_words_per_chunk: 2
 caption_highlight_color: "&H0000FFFF"   # ASS BGR hex: yellow
 
 # ---- Posting ----
+# Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
+paused_until: "2026-12-14 07:30"
 graph_api_version: "v27.0"
 share_to_feed: true
 hashtag_count: 6             # a few relevant tags beat 30 generic ones
