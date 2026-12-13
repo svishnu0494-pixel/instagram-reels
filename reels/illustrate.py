@@ -133,6 +133,10 @@ def draw(prompt: str, img_out: Path, cfg: dict, failed: set[str]) -> str:
 
 def illustrate(prompt: str, out: Path, cfg: dict, failed: set[str], cached: Path | None = None) -> Path:
     """Animates a pre-drawn scene (cached) or draws a new one."""
+    anim = cached.with_name("anim" + cached.stem + ".mp4") if cached else None
+    if anim and anim.exists():  # a real animated shot (Wan image-to-video)
+        from .animate import animated_clip
+        return animated_clip(anim, out, cfg)
     if cached and cached.exists():
         return push_in_clip(cached, out, cfg, crop_logo=cached.suffix == ".jpg")
     img = out.with_suffix(".jpg")
@@ -180,6 +184,12 @@ def draw_part(cfg: dict, script: dict, series: dict) -> Path:
                 print(f"WARNING: scene {i + 1} attempt {attempt + 1} failed: {e}")
                 failed.clear()
                 time.sleep(30)
+    print(f"Cloudflare key: {'yes' if better else 'no'}, Hugging Face token: {'yes' if env('HF_TOKEN', required=False) else 'no'}")
+    try:
+        from .animate import animate_part
+        print(f"Animated {animate_part(cfg, d, prompts)} key scenes")
+    except Exception as e:
+        print(f"WARNING: animation step failed ({e})")
     return d
 
 
