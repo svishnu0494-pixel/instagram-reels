@@ -234,7 +234,11 @@ def voice_samples(cfg: dict) -> None:
         ("5-gemini-kore-female", {"voice_provider": "gemini", "gemini_tts_voice": "Kore"}),
         ("6-gemini-puck-male", {"voice_provider": "gemini", "gemini_tts_voice": "Puck"}),
     ]
+    from reels.config import env
     for name, opts in options:
+        if opts["voice_provider"] == "gemini" and not env("GEMINI_API_KEY", required=False):
+            print(f"Skipping {name}: GEMINI_API_KEY not set yet")
+            continue
         try:
             raw = synthesize(VOICE_SAMPLE, out / f"{name}-raw.mp3", {**cfg, **opts})
             clean = cleanup(raw, out / f"{name}.wav")
