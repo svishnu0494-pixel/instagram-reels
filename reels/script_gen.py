@@ -258,10 +258,16 @@ def fetch_market_data(cfg: dict, today: str) -> str:
         from .config import env
         from .gemini import search
         if env("GEMINI_API_KEY", required=False):
-            try:
-                return _strip_fence(search(cfg.get("gemini_search_model", "gemini-2.5-flash-lite"), question))
-            except Exception as e:
-                print(f"WARNING: Gemini market lookup failed ({e}); trying Claude.")
+            # Google retires models without warning: try the configured one, then newer free ones.
+            models = [cfg.get("gemini_search_model", "gemini-3.5-flash-lite")]
+            models += [m for m in cfg.get("gemini_search_fallbacks", ["gemini-3.5-flash-lite", cfg.get("gemini_model")])
+                       if m and m not in models]
+            for model in models:
+                try:
+                    return _strip_fence(search(model, question))
+                except Exception as e:
+                    print(f"WARNING: Gemini market lookup with {model} failed ({str(e)[:300]})")
+            print("WARNING: every Gemini model failed for the market lookup; trying Claude.")
     client = anthropic.Anthropic()
     r = client.messages.create(
         model=cfg["claude_model"], max_tokens=6000,
