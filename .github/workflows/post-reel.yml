@@ -24,7 +24,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series, story-text, story-images, voices, post-ready, cross-check]
+        options: [mixed, market, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -96,7 +96,8 @@ jobs:
             python main.py story-images
           elif [ "${{ inputs.kind }}" = "voices" ]; then
             python main.py voices
-          elif [ "${{ github.event_name }}" = "schedule" ]; then
+          elif [ "${{ github.event_name }}" = "schedule" ] || { [ "${{ inputs.kind }}" = "scheduled" ] && [ "${{ inputs.dry_run }}" = "false" ]; }; then
+            # "scheduled" = on-time start from an outside timer (GitHub's cron can run hours late)
             python main.py scheduled
           elif [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
             python main.py make ${{ steps.pick.outputs.flag }}
