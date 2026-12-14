@@ -49,3 +49,8 @@ shot1 image cloudflare failed: 400 {"errors":[{"message":"AiError: Bad input: Er
 shot1 image: pollinations
 shot2 image cloudflare failed: 400 {"errors":[{"message":"AiError: Bad input: Error: Additional or unevaluated properties '/seed' at '/' not allowed (e9c4ee7b-d078-4430-a1d6-7b45e20
 shot2 image: pollinations
+account id length 32 token length 53 hf length 37
+verify 200 {"result":{"id":"6413205ea9af665343675d221af9546f","status":"active"},"success":true,"errors":[],"messages":[{"code":10000,"message":"This API Token is valid and active","type":null}]}
+shot0 image: cloudflare
+shot1 image: cloudflare
+shot2 image: cloudflare
