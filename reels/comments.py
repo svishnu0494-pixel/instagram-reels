@@ -240,7 +240,11 @@ def run(dry_run: bool = False) -> None:
     decisions = {}
     for i in range(0, len(todo), 20):
         batch = todo[i:i + 20]
-        decisions.update(decide(cfg, [{k: v for k, v in c.items() if not k.startswith("_")} for c in batch]))
+        try:
+            decisions.update(decide(cfg, [{k: v for k, v in c.items() if not k.startswith("_")} for c in batch]))
+        except RuntimeError as e:  # free-tier quota or overload: these comments wait for the next run
+            print(f"WARNING: {e}")
+            break
 
     sent, used = 0, set()
     for c in todo:

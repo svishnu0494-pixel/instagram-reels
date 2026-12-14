@@ -140,7 +140,7 @@ unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 
 graph_api_version: "v27.0"
 share_to_feed: true
 
-# ---- Comment replies (workflow "Reply to comments", every 30 min 7:45 AM-11:15 PM IST) ----
+# ---- Comment replies (workflow "Reply to comments", 3 runs in the 90 min after each slot) ----
 comment_replies: true             # false = stop replying (the workflow then does nothing)
 comment_media_days: 7             # look at comments on posts from the last 7 days
 comment_max_age_hours: 48         # don't answer comments older than this
