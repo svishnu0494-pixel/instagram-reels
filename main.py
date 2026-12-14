@@ -281,6 +281,13 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["cover_title"] = re.sub(r"\s+", " ", title).strip()
         if se:
             rcfg["cover_part"] = cfg.get("cover_part", "పార్ట్ {part}").format(**se)
+        elif script.get("market"):  # market thumbnail: the posting date instead of a part label
+            now = datetime.now(ZoneInfo("Asia/Kolkata"))
+            months = cfg.get("cover_months") or ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై",
+                                                 "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]
+            rcfg["cover_part"] = f"{now.day} {months[now.month - 1]} {now.year}"
+        else:
+            rcfg.pop("cover_part", None)
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
     if script.get("series") and cfg.get("story_illustrations") and drawn:
