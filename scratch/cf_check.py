@@ -4,3 +4,4 @@ print("account id length", len(a), "token length", len(t), "hf length", len(os.e
 if t:
     r = requests.get("https://api.cloudflare.com/client/v4/user/tokens/verify", headers={"Authorization": f"Bearer {t}"}, timeout=30)
     print("verify", r.status_code, r.text[:300])
+# recheck 1797231988
