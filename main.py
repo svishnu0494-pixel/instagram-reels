@@ -422,7 +422,14 @@ def main() -> None:
     elif args.cmd == "post":
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
-        post(cfg, make(cfg, series=args.series, market=args.market))
+        # A manual run inside a slot's window counts as that slot, so a late scheduled run won't post twice.
+        slot = current_slot(datetime.now(ZoneInfo("Asia/Kolkata")))
+        want = "series" if args.series else "market" if args.market else "mixed"
+        key = slot[0] if slot and slot[1] == want else None
+        if key and state.slot_done(key):
+            print(f"Slot {key} IST already posted; skipping.")
+        else:
+            post(cfg, make(cfg, series=args.series, market=args.market), slot=key)
     elif args.cmd == "post-file":  # post an already-built reel (e.g. an approved preview)
         from reels.instagram import InstagramPublisher
         caption = args.caption.read_text(encoding="utf-8")
