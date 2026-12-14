@@ -233,7 +233,7 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
                      "రోజూ ఉదయం భక్తి వీడియోల కోసం ఫాలో అవ్వండి!"),
         "cta_caption": (f"🙏 కామెంట్‌లో \"{closing_deity['mantra']}\" అని రాయండి. మీ ఆత్మీయులకు Share చేయండి, "
                         "రోజూ ఉదయం భక్తి వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"),
-        "cta_screen": "షేర్ • కామెంట్ • ఫాలో 🙏",
+        "cta_screen": "షేర్ • కామెంట్ • ఫాలో",
         "cta_scene": f"{closing_deity['look']}. {STYLE}",
     })
     return script
