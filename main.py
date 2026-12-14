@@ -283,7 +283,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             credits.append(credit)
             if name and name not in photographers:
                 photographers.append(name)
-        if len(real) < max(3, len(script["lines"]) // 2):
+        # Unsplash allows 50 calls an hour shared by every build; reuse photos rather than miss a slot
+        if len(real) < 3:
             raise RuntimeError(f"Only {len(real)} photos for {len(script['lines'])} lines; not posting a reel "
                                "with this few visuals (the next scheduled try will).")
         clips = [c or real[i % len(real)] for i, c in enumerate(clips)]
@@ -352,16 +353,18 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
+SLOTS = {10: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
 def current_slot(now: datetime) -> tuple[str, str] | None:
+    # windows can overlap (10 and 11 AM): pick the nearest slot hour
+    best = None
     for hour, kind in SLOTS.items():
         at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-        if at - EARLY <= now <= at + LATE:
-            return f"{at:%Y-%m-%d %H:00}", kind
-    return None
+        if at - EARLY <= now <= at + LATE and (best is None or abs(now - at) < abs(now - best[0])):
+            best = (at, kind)
+    return (f"{best[0]:%Y-%m-%d %H:00}", best[1]) if best else None
 
 
 def scheduled(cfg: dict) -> None:

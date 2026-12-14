@@ -40,6 +40,13 @@ def ask_json(model: str, system: str, prompt: str, schema: dict) -> dict:
     return json.loads(_text(_post(model, body)))
 
 
+def ask_text(model: str, prompt: str) -> str:
+    """Plain answer, JSON mode on (used to repair almost-JSON)."""
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    return _text(_post(model, body))
+
+
 def search(model: str, prompt: str) -> str:
     """Answer using Grounding with Google Search."""
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "tools": [{"google_search": {}}]}
