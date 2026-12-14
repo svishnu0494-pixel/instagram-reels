@@ -60,9 +60,66 @@ def plan(cfg: dict) -> dict:
     prompt = ("Plan today's mini rescue Reel in 3 shots: 1) the problem (tiny people in trouble), 2) the giant "
               "hand arrives with the object and starts the rescue, 3) the tiny people are safe and cheering. "
               "Pick a fresh situation and object. Already used (don't repeat): " + json.dumps(done, ensure_ascii=False))
-    out = ask_json(cfg.get("gemini_model", "gemini-3.8-flash"), SYSTEM, prompt, SCHEMA)
-    out["shots"] = out["shots"][:3]
-    return out
+    models = [cfg.get("gemini_model", "gemini-3.8-flash")] + cfg.get("rescue_fallback_models", ["gemini-3.5-flash-lite"])
+    for model in dict.fromkeys(models):
+        try:
+            out = ask_json(model, SYSTEM, prompt, SCHEMA)
+            if len(out.get("shots", [])) >= 3:
+                out["shots"] = out["shots"][:3]
+                return out
+        except Exception as e:  # noqa: BLE001  (free tier: timeouts, 429s, retired models)
+            print(f"WARNING: Gemini {model} could not plan the mini rescue ({str(e)[:200]})")
+    fresh = [b for b in BACKUP if f"Mini rescue: {b['title']}" not in done] or BACKUP
+    print("Using a built-in mini rescue plan")
+    return json.loads(json.dumps(random.choice(fresh)))
+
+
+def _backup(title, sound, problem, hand, safe, texts, caption, tags):
+    return {"title": title, "sound": sound, "caption": caption, "hashtags": tags,
+            "shots": [{"image": problem[0], "motion": problem[1], "text": texts[0]},
+                      {"image": hand[0], "motion": hand[1], "text": texts[1]},
+                      {"image": safe[0], "motion": safe[1], "text": texts[2]}]}
+
+
+# Used only when Gemini can't answer, so a slot is never missed.
+BACKUP = [
+    _backup("Spoon bridge flood rescue", "rain",
+            ("Close-up: a tiny clay toy house half underwater in a big rain puddle on a kitchen table, five tiny "
+             "figurine villagers stranded on its roof, rain drops splashing", "rain falls, water rises, the tiny people wave for help"),
+            ("A giant real human hand lowers a shiny steel spoon like a bridge onto the roof of the tiny flooded house, rain",
+             "the giant hand gently lowers the spoon, tiny people step onto it"),
+            ("A giant real human hand holds a steel spoon carrying five tiny happy figurine villagers above a dry folded towel",
+             "the hand sets the spoon down on the towel, the tiny people jump off and cheer"),
+            ["చిన్న ఊరు నీట మునిగింది!", "చెంచా వంతెన వచ్చింది", "అందరూ సురక్షితం!"],
+            "చెంచాతో చిన్న ఊరిని కాపాడాం 🥄💧 మీరైతే ఏ వస్తువు వాడేవారు?", ["minirescue", "miniatureworld", "asmr"]),
+    _backup("Hairdryer snow rescue", "wind",
+            ("Tiny figurine villagers and a tiny bullock cart stuck in deep snow drifts in a miniature village on a wooden desk",
+             "snow falls, the tiny people shiver and try to push the cart"),
+            ("A giant real human hand points a pink hairdryer at the snowy miniature village, warm air blowing",
+             "the hairdryer blows warm air, the snow melts away, steam rises"),
+            ("Tiny figurine villagers cheering next to their bullock cart on a dry green miniature road, sunshine",
+             "the tiny people jump and wave happily, the cart starts moving"),
+            ["మంచులో చిక్కుకున్నారు!", "హెయిర్ డ్రైయర్ సాయం", "మళ్ళీ ప్రయాణం మొదలు!"],
+            "హెయిర్ డ్రైయర్‌తో మంచు మాయం ❄️🔥 తర్వాతి రెస్క్యూ ఏంటి? కామెంట్ చేయండి!", ["minirescue", "tinyworld", "asmr"]),
+    _backup("Leaf boat river rescue", "rain",
+            ("Three tiny figurine kids stranded on a small rock in a fast miniature river running across a kitchen counter",
+             "water rushes past the rock, the tiny kids hold each other"),
+            ("A giant real human hand gently places a big green leaf like a boat next to the rock in the tiny river",
+             "the hand places the leaf, the tiny kids climb onto the leaf"),
+            ("Three tiny happy figurine kids on a green leaf boat reaching a dry miniature riverbank, their tiny parents waiting",
+             "the leaf drifts to the bank, the kids run to hug their parents"),
+            ["నది మధ్యలో పిల్లలు!", "ఆకు పడవ వచ్చింది", "అమ్మ దగ్గరికి చేరారు!"],
+            "ఒక్క ఆకుతో ముగ్గురు పిల్లలు సేఫ్ 🍃🛶 మీకు నచ్చిందా?", ["minirescue", "miniatureworld", "rescue"]),
+    _backup("Matchbox fire rescue", "fire",
+            ("Tiny figurine villagers running from a small campfire that spread to dry grass in a miniature village on a table",
+             "flames flicker, smoke rises, the tiny people run"),
+            ("A giant real human hand pours water from a steel tumbler onto the small fire in the miniature village",
+             "water pours from the tumbler, the fire hisses out, steam rises"),
+            ("Tiny figurine villagers cheering around a wet, safe miniature village, the giant hand giving a thumbs up",
+             "the tiny people clap and jump, the hand gives a thumbs up"),
+            ["ఊరిలో మంటలు!", "గ్లాసు నీళ్ళు సాయం", "ఊరు కాపాడబడింది!"],
+            "ఒక్క గ్లాసు నీటితో ఊరంతా సేఫ్ 🔥💧 తర్వాత ఏ రెస్క్యూ చూడాలి?", ["minirescue", "tinyworld", "satisfying"]),
+]
 
 
 def draw(prompt: str, out: Path, cfg: dict, failed: set) -> None:
