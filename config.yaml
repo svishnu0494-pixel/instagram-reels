@@ -64,8 +64,8 @@ devotional_target_seconds: 18     # story body; with the panchangam, mantra and 
 devotional_caption_words: 4
 devotional_music_volume: 0.22
 devotional_image_providers: ["cloudflare", "pollinations"]
-devotional_topic: "ayyappa-tiger"    # TEMP sample. e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
-devotional_prep_date: "2026-12-14"  # TEMP sample: empty = tomorrow
+devotional_topic: ""                # e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
+devotional_prep_date: ""            # empty = tomorrow (IST)
 devotional_gemini_clips: 4         # Gemini videos made the evening before; 3+ = fully animated Reel
 devotional_animated_shots: 0       # free Wan clips (HF ZeroGPU quota goes to the 2 PM Reel; Gemini clips from the evening prep instead)
 # Vishnu (14 Dec): free paintings + about one AI clip daily; Google Flow only on big days (Vaikunta Ekadasi, Makara Jyothi).
@@ -147,7 +147,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [10, 20]   # 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
+enabled_slots: [8, 10, 20]   # 8 AM devotional (Vishnu approved 14 Dec) + 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"
