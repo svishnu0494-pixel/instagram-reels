@@ -14,3 +14,5 @@ shot1 image cloudflare failed: no cloudflare secret
 shot1 image: pollinations
 shot2 image cloudflare failed: no cloudflare secret
 shot2 image: pollinations
+shot0 image cloudflare failed: no cloudflare secret
+shot0 image: pollinations
