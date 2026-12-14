@@ -6,14 +6,14 @@ on:
     # (on the hour / half hour) sometimes not at all. So every slot gets three tries at odd
     # minutes: ~7:52, ~8:22 and ~8:52 IST for the 8 AM slot, and so on. `main.py scheduled`
     # works out the slot from the IST clock and skips if that slot is already posted.
-    - cron: "22,52 2 * * *"   # 08:00 IST  (free slot; devotional planned)
+    - cron: "22,52 2 * * *"   # 08:00 IST  devotional (story / temple / Ayyappa season + panchangam)
     - cron: "22,52 4 * * *"   # 10:00 IST  market: the real open, sectors, movers, gold, silver
     - cron: "22 3 * * *"
     - cron: "22,52 5 * * *"   # 11:00 IST  mixed topic
     - cron: "22 6 * * *"
-    - cron: "22,52 8 * * *"   # 14:00 IST  mixed topic
+    - cron: "22,52 8 * * *"   # 14:00 IST  family / 90s Reel (made ahead in Google Flow)
     - cron: "22 9 * * *"
-    - cron: "22,52 11 * * *"  # 17:00 IST  mixed topic
+    - cron: "22,52 11 * * *"  # 17:00 IST  did-you-know facts
     - cron: "22 12 * * *"
     - cron: "22,52 14 * * *"  # 20:00 IST  daily story series (next part)
     - cron: "22 15 * * *"
@@ -25,7 +25,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
+        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -37,7 +37,9 @@ permissions:
   issues: write     # to open an alert issue when the YouTube sign-in expires
 
 concurrency:
-  group: post-reel
+  # Real posts share one queue so a slot is never posted twice. PR test builds and dry runs each get their own
+  # group: GitHub keeps only one pending run per group, so a shared group made threads cancel each other's tests.
+  group: ${{ (github.event_name == 'pull_request' || inputs.dry_run == true) && format('post-reel-test-{0}', github.run_id) || 'post-reel' }}
   cancel-in-progress: false
 
 jobs:
@@ -59,7 +61,9 @@ jobs:
           KIND="${{ inputs.kind }}"
           case "$KIND" in
             market) echo "flag=--market" >> "$GITHUB_OUTPUT" ;;
+            facts) echo "flag=--facts" >> "$GITHUB_OUTPUT" ;;
             series) echo "flag=--series" >> "$GITHUB_OUTPUT" ;;
+            devotional) echo "flag=--devotional" >> "$GITHUB_OUTPUT" ;;
             *)      echo "flag=" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "Making: ${KIND:-mixed}"
@@ -91,6 +95,8 @@ jobs:
             if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
           elif [ "${{ inputs.kind }}" = "cross-check" ]; then
             python main.py cross-check
+          elif [ "${{ inputs.kind }}" = "devotional-prep" ]; then
+            python main.py devotional-prep
           elif [ "${{ inputs.kind }}" = "story-text" ]; then
             python main.py story
           elif [ "${{ inputs.kind }}" = "story-images" ]; then
@@ -131,12 +137,13 @@ jobs:
           git add . && git commit -qm "Preview ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" preview
       - name: Save posting history and story progress
-        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text' || inputs.kind == 'story-images')
+        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text' || inputs.kind == 'story-images' || inputs.kind == 'devotional-prep')
         run: |
           git config user.name "reel-bot"
           git config user.email "reel-bot@users.noreply.github.com"
           git add state/
           if [ -d story_cache ]; then git add story_cache/; fi
+          if [ -d devotional_cache ]; then git add devotional_cache/; fi
           git diff --cached --quiet && exit 0
           git commit -m "Update reel state"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done

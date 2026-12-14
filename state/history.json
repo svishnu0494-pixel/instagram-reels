@@ -39,6 +39,14 @@
       "at": "2026-12-14T12:39:22+00:00",
       "youtube_id": "U-z-jKxVy0Y",
       "facebook_id": "29663917959913921"
+    },
+    {
+      "title": "Devotional 2026-12-14 Manikandan Riding the Tigress",
+      "video": "output/20261214-1837-devotional-2026-12-14-manikandan-riding-",
+      "media_id": "17959974150299837",
+      "at": "2026-12-14T13:11:59+00:00",
+      "youtube_id": "VzQgjVcdTb8",
+      "facebook_id": "1184944943929598"
     }
   ],
   "series": {
@@ -691,5 +699,8 @@
         "target_seconds": 80
       }
     }
-  }
+  },
+  "devotional_used": [
+    "ayyappa-tiger"
+  ]
 }
