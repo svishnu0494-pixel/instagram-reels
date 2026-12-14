@@ -7,6 +7,7 @@
   python main.py run --series    # build + post the next part of the daily story series
   python main.py make --series   # build the next story part without posting
   python main.py run --market    # build + post the morning stocks / gold / silver update
+  python main.py run --devotional  # build + post the 8 AM devotional Reel (story / temple / season + panchangam)
   python main.py scheduled      # what the GitHub schedule runs: works out the IST slot, skips if already posted
   python main.py check           # verify Instagram credentials and posting quota
   python main.py cross-check     # verify YouTube + Facebook cross-posting setup (posts nothing)
@@ -76,7 +77,7 @@ def add_cta(script: dict, cfg: dict) -> dict:
         script["cta_screen"] = cfg.get("cta_series_final_screen") or cfg.get("cta_screen")
         script["cta_caption"] = cfg.get("cta_series_final_caption") or cfg.get("cta_caption")
     else:
-        line = cfg.get("cta_line")
+        line = script.get("cta_line") or cfg.get("cta_line")  # devotional Reels bring their own (mantra in comments)
     if s and s["part"] > 1 and cfg.get("cta_series_back_line"):  # Part 2+: point new viewers to the earlier parts
         earlier = f"పార్ట్ 1" if s["part"] == 2 else f"పార్ట్ 1 నుంచి {s['part'] - 1}"
         if line:
@@ -86,9 +87,10 @@ def add_cta(script: dict, cfg: dict) -> dict:
         if back:
             script["cta_caption"] = back + "\n" + (script.get("cta_caption") or cfg.get("cta_caption", ""))
     if line and not script.get("cta_added"):
-        query = (cfg.get("cta_series_footage_query", "ancient temple oil lamp") if s
+        query = (cfg.get("cta_series_footage_query", "ancient temple oil lamp") if s or script.get("devotional")
                  else cfg.get("cta_footage_query", "smartphone social media"))
-        script["lines"].append({"text": line, "footage_query": query})
+        extra = {"scene": script["cta_scene"]} if script.get("cta_scene") else {}
+        script["lines"].append({"text": line, "footage_query": query, **extra})
         script["cta_added"] = True
     return script
 
@@ -109,23 +111,14 @@ def current_series(cfg: dict) -> dict:
         print("Planning a new story series...")
         plan = generate_series_plan(cfg, cfg.get("series_min_parts", 6), cfg.get("series_max_parts", 10),
                                     state.finished_series())
-        state.start_series(plan, cfg.get("next_series_target_seconds"))
+        state.start_series(plan)
         cur = state.series()
     return cur
-
-
-def series_cfg(cfg: dict) -> dict:
-    """A series started with its own part length (e.g. 40 s cliffhanger parts) keeps it for all its parts."""
-    target = (state.series() or {}).get("target_seconds")
-    if not target:
-        return cfg
-    return {**cfg, "series_target_seconds": target, "series_max_seconds": target + 15}
 
 
 def series_script(cfg: dict) -> dict:
     from reels.script_gen import generate_series_part
     cur = current_series(cfg)
-    cfg = series_cfg(cfg)
     part = cur["next_part"]
     saved = (cur.get("scripts") or {}).get(str(part))
     if saved:  # written in advance (`main.py story`) so the reviewed text is what gets posted
@@ -139,7 +132,6 @@ def story_text(cfg: dict) -> Path:
     """Write every remaining part of the current story now, save them for posting, and export story.md."""
     from reels.script_gen import generate_series_part
     cur = current_series(cfg)
-    cfg = series_cfg(cfg)
     plan, total = cur["plan"], len(cur["plan"]["parts"])
     scripts = dict(cur.get("scripts") or {})
     target = cfg.get("series_target_seconds", 35)
@@ -186,21 +178,80 @@ def _flow_clips(cfg: dict, script: dict) -> list[Path] | None:
     return [shots[min(i, len(shots) - 1)] for i in range(n)]  # the closing call-to-action line reuses the last shot
 
 
+def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path], int]:
+    """One painted devotional scene per line (free Cloudflare FLUX, then Pollinations); a temple / diya photo
+    from Unsplash for any line that can't be drawn."""
+    from reels.illustrate import illustrate
+    from reels.footage import fetch_clip
+    icfg = {**cfg, "story_image_providers": cfg.get("devotional_image_providers", ["cloudflare", "pollinations"])}
+    clips, drawn, failed, used, photographers = [], 0, set(), set(), []
+    from reels.devotional import cache_dir, fetch_clips
+    key = script["devotional"].get("key") or script["devotional"]["topic"]
+    fetch_clips(key)
+    cache = cache_dir(key)
+    scenes = work.parent / "scenes"  # every painting is kept with the Reel (to pin or animate later)
+    scenes.mkdir(exist_ok=True)
+    for i, l in enumerate(script["lines"]):
+        out = work / f"clip{i:02d}.mp4"
+        anim, still = cache / f"anim{i:02d}.mp4", cache / f"{i:02d}.jpg"
+        made = sorted(cache.glob("anim*.mp4"))
+        if not anim.exists() and len(made) >= 3:  # fully animated: each Gemini clip also covers the lines after it
+            earlier = [m for m in made if int(m.stem[4:]) <= i]
+            anim = earlier[-1] if earlier else made[0]
+        if anim.exists():  # a real animated shot (Kling / Meta AI)
+            print(f"Line {i + 1}: animated shot {anim.name}")
+            clips.append(anim)
+            drawn += 1
+            continue
+        try:
+            clip = illustrate(l.get("scene") or l["footage_query"], out, icfg, failed, still if still.exists() else None)
+            if out.with_suffix(".jpg").exists():
+                shutil.copy(out.with_suffix(".jpg"), scenes / f"{i:02d}.jpg")
+            clips.append(clip)
+            drawn += 1
+            continue
+        except Exception as e:
+            print(f"WARNING: no painting for line {i + 1} ({e}); using a photo.")
+        try:
+            clip, _credit, name = fetch_clip(l["footage_query"], used, cfg, out)
+            clips.append(clip)
+            if name and name not in photographers:
+                photographers.append(name)
+        except Exception as e:
+            print(f"WARNING: no photo for line {i + 1} ({e}).")
+            clips.append(None)
+    drawn_now = sorted(int(p.stem) for p in scenes.glob("*.jpg"))
+    n_anim = cfg.get("devotional_animated_shots", 3)
+    if n_anim and drawn_now:  # bring a few key paintings to life (free Wan 2.2 on Hugging Face ZeroGPU)
+        from reels.animate import key_scenes
+        from reels.devotional import animate_scene
+        want = [i for i in key_scenes(len(clips), n_anim) if i in drawn_now and not (cache / f"anim{i:02d}.mp4").exists()]
+        for i in want:
+            try:
+                clips[i] = animate_scene(scenes / f"{i:02d}.jpg", script["lines"][i].get("scene", ""), work / f"anim{i:02d}.mp4", cfg)
+                shutil.copy(clips[i], scenes / f"anim{i:02d}.mp4")
+                print(f"Animated line {i + 1}")
+            except Exception as e:
+                print(f"WARNING: could not animate line {i + 1} ({str(e)[:300]}); keeping the painting")
+                if "quota" in str(e).lower() or "exceeded" in str(e).lower():
+                    break
+    real = [c for c in clips if c]
+    if len(real) < max(3, len(clips) // 2):
+        raise RuntimeError(f"Only {len(real)} visuals for {len(clips)} lines; not posting.")
+    if photographers:
+        script["photo_credit"] = "Photos: " + ", ".join(photographers) + " on Unsplash"
+    print(f"Painted {drawn} of {len(clips)} scenes")
+    return [c or real[i % len(real)] for i, c in enumerate(clips)], drawn
+
+
 def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path | None = None,
-         series: bool = False, market: bool = False, facts: bool = False) -> Path:
+         series: bool = False, market: bool = False, devotional: bool = False) -> Path:
     from reels.render import render_reel
     from reels.voice import synthesize_all
 
     if series:  # story parts may run longer than the other Reels
-        current_series(cfg)
-        cfg = series_cfg(cfg)
         cfg = {**cfg, "max_seconds": cfg.get("series_max_seconds", cfg.get("max_seconds", 85)),
                "_period": bool(cfg.get("story_period_photos", True))}
-    if facts:  # 5 PM "did you know" Reel: short, shocking first line, made to be sent to friends
-        cfg = {**cfg, "target_seconds": cfg.get("facts_target_seconds", 28),
-               "max_seconds": cfg.get("facts_max_seconds", 40), "_facts": True}
-    if market:  # shorter market Reel (Vishnu picked the viral plan, 14 Dec)
-        cfg = {**cfg, "max_seconds": cfg.get("market_max_seconds", cfg.get("max_seconds", 85))}
     if demo:
         script, cfg = DEMO_SCRIPT, {**cfg, "voice_provider": "espeak"}
     elif sample:
@@ -211,6 +262,10 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         from reels.script_gen import generate_market_script
         print("Looking up today's market numbers...")
         script = generate_market_script(cfg, f"{datetime.now():%A %d %B %Y}")
+    elif devotional:
+        from reels.devotional import generate_devotional_script
+        script = generate_devotional_script(cfg)
+        print(f"Devotional topic: {script['devotional']['topic']}")
     elif script_file:
         script = json.loads(script_file.read_text(encoding="utf-8"))
         script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
@@ -258,6 +313,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         clips = flow
     elif demo:
         clips = [demo_clip(i, work / f"clip{i:02d}.mp4") for i in range(len(lines))]
+    elif script.get("devotional"):
+        clips, drawn = devotional_visuals(cfg, script, work)
     else:
         from reels.footage import fetch_clip
         used: set[str] = set()
@@ -335,6 +392,9 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             months = cfg.get("cover_months") or ["జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జూలై",
                                                  "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్", "నవంబర్", "డిసెంబర్"]
             rcfg["cover_part"] = f"{now.day} {months[now.month - 1]} {now.year}"
+        elif script.get("devotional"):  # e.g. "సోమవారం • శుద్ధ పంచమి"
+            pc = script["devotional"]["panchangam"]
+            rcfg["cover_part"] = f"{pc['weekday']} • {pc['paksha']} {pc['tithi']}"
         else:
             rcfg.pop("cover_part", None)
     if script.get("series") and cfg.get("series_badge"):
@@ -345,6 +405,12 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["fit_clips"] = True
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
         rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
+    if script.get("devotional"):  # painted deity scenes, floating diya lights, soft flute + tanpura
+        rcfg.update(presenter=False, particles=True, fit_clips=True, caption_y=cfg.get("story_caption_y", 0.72),
+                    caption_words_per_chunk=cfg.get("devotional_caption_words", 4))
+        from reels.music_gen import make_track
+        rcfg["music_track"] = str(make_track(work / "devotional_music.wav", seconds=120, seed=11))
+        rcfg["music_volume"] = cfg.get("devotional_music_volume", 0.22)
     if script.get("series") and cfg.get("story_illustrations") and drawn:
         rcfg["presenter"] = False  # the drawn scene is the star; captions go under it
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
@@ -370,7 +436,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {10: "market", 11: "mixed", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
+SLOTS = {8: "devotional", 10: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
@@ -400,44 +466,11 @@ def scheduled(cfg: dict) -> None:
             and key not in (cfg.get("unpause_slots") or [])):
         print(f"Posting is paused until {paused} IST; skipping slot {key}.")
         return
-    if kind == "market" and cfg.get("market_weekdays_only", True) and now.weekday() >= 5:
-        print("The market is closed on weekends; no market Reel today.")
-        return
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
     print(f"Posting slot {key} IST ({kind})")
-    if kind == "family":
-        post_family(cfg, slot=key)
-        return
-    post(cfg, make(cfg, series=kind == "series", market=kind == "market", facts=kind == "facts"), slot=key)
-
-
-def next_family_reel(cfg: dict) -> Path | None:
-    """2 PM family Reels are made ahead in Google Flow (needs Vishnu's PC) and committed to
-    family_queue/<NNN-name>/reel.mp4 + caption.txt. The oldest one not posted yet goes next."""
-    base = ROOT / cfg.get("family_queue_dir", "family_queue")
-    posted = {p.get("video") for p in state.load().get("posts", [])}
-    for d in sorted(base.glob("*/")) if base.is_dir() else []:
-        rel = str((d / "reel.mp4").relative_to(ROOT))
-        if (d / "reel.mp4").exists() and (d / "caption.txt").exists() and rel not in posted:
-            return d
-    return None
-
-
-def post_family(cfg: dict, slot: str | None = None) -> str | None:
-    from reels.instagram import InstagramPublisher
-    d = next_family_reel(cfg)
-    if not d:
-        print("WARNING: no ready family Reel in the queue (made in Google Flow on Vishnu's PC); nothing posted.")
-        return None
-    caption = (d / "caption.txt").read_text(encoding="utf-8")
-    print(f"Posting family Reel {d.name}")
-    media_id = InstagramPublisher(cfg).publish_reel(d / "reel.mp4", caption)
-    state.record(f"Family: {d.name}", str((d / "reel.mp4").relative_to(ROOT)), media_id, slot)
-    print(f"Published Reel, media id {media_id}")
-    share_elsewhere(cfg, d / "reel.mp4", caption)
-    return media_id
+    post(cfg, make(cfg, series=kind == "series", market=kind == "market", devotional=kind == "devotional"), slot=key)
 
 
 def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
@@ -449,6 +482,9 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     state.record(script["title"], str(folder.relative_to(ROOT)), media_id, slot)
     if script.get("series"):
         state.advance_series()
+    if script.get("devotional"):
+        from reels.devotional import mark_used
+        mark_used(script["devotional"]["topic"])
     print(f"Published Reel, media id {media_id}")
     share_elsewhere(cfg, folder / "reel.mp4", caption)
     return media_id
@@ -506,10 +542,11 @@ def main() -> None:
     m = sub.add_parser("make"); m.add_argument("--demo", action="store_true")
     m.add_argument("--sample", action="store_true"); m.add_argument("--voice")
     m.add_argument("--script", type=Path); m.add_argument("--series", action="store_true")
-    m.add_argument("--market", action="store_true"); m.add_argument("--facts", action="store_true")
+    m.add_argument("--market", action="store_true"); m.add_argument("--devotional", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
-    r.add_argument("--facts", action="store_true")
+    r.add_argument("--devotional", action="store_true")
+    dp = sub.add_parser("devotional-prep"); dp.add_argument("--date"); dp.add_argument("--topic")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
@@ -520,18 +557,18 @@ def main() -> None:
         if args.voice:
             cfg["voice_provider"] = args.voice
         make(cfg, demo=args.demo, sample=args.sample, script_file=args.script, series=args.series, market=args.market,
-             facts=args.facts)
+             devotional=args.devotional)
     elif args.cmd == "post":
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
         # A manual run inside a slot's window counts as that slot, so a late scheduled run won't post twice.
         slot = current_slot(datetime.now(ZoneInfo("Asia/Kolkata")))
-        want = "series" if args.series else "market" if args.market else "facts" if args.facts else "mixed"
+        want = "series" if args.series else "market" if args.market else "devotional" if args.devotional else "mixed"
         key = slot[0] if slot and slot[1] == want else None
         if key and state.slot_done(key):
             print(f"Slot {key} IST already posted; skipping.")
         else:
-            post(cfg, make(cfg, series=args.series, market=args.market, facts=args.facts), slot=key)
+            post(cfg, make(cfg, series=args.series, market=args.market, devotional=args.devotional), slot=key)
     elif args.cmd == "post-file":  # post an already-built reel (e.g. an approved preview)
         from reels.instagram import InstagramPublisher
         caption = args.caption.read_text(encoding="utf-8")
@@ -547,6 +584,11 @@ def main() -> None:
         from reels.illustrate import draw_part
         script = add_cta(series_script(cfg), cfg)
         print(f"Scenes saved in {draw_part(cfg, script, state.series())}")
+    elif args.cmd == "devotional-prep":  # evening: write tomorrow's devotional Reel + Gemini video prompts
+        from datetime import date as _date
+        from reels.devotional import prepare
+        day = _date.fromisoformat(args.date or cfg.get("devotional_prep_date") or "") if (args.date or cfg.get("devotional_prep_date")) else (datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(days=1)).date()
+        print(f"Prepared: {prepare(cfg, day, args.topic or cfg.get('devotional_topic') or None)}")
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)

@@ -24,23 +24,11 @@ max_seconds: 85             # hard cap; scripts are shortened / voice sped up to
 hd_max_seconds: 44
 max_speedup: 1.25
 
-# ---- 5 PM "did you know?" facts Reel (Vishnu picked the viral plan, 14 Dec) ----
-facts_target_seconds: 28    # short: shocking first line, 3-5 proof lines, a comment question
-facts_max_seconds: 40
-
-# ---- 10 AM market Reel ----
-market_weekdays_only: true  # no market Reel on Saturday/Sunday
-market_target_seconds: 40   # shorter than before (was ~60 s)
-market_max_seconds: 50
-
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
 series_max_parts: 10
 series_target_seconds: 80
 series_max_seconds: 95      # story parts run longer, like popular story pages (720p upload tested to 90 s)
-# The NEXT series (after Midnight Heist, whose Flow clips are already made) uses short cliffhanger parts,
-# like Indian micro-dramas. Stored with the series when it starts, so a running series never changes length.
-next_series_target_seconds: 40
 # Story look: drawn cartoon scenes (free Gemini image model, then Pollinations; photos if both fail),
 # original flute + tanpura music (reels/music_gen.py), and a storyteller voice style.
 story_illustrations: true
@@ -68,6 +56,19 @@ story_tts_style: "Read this in Telugu like a warm, expressive grandparent tellin
 series_sources:
   - "Tenali Ramakrishna stories (the witty court poet of Sri Krishnadevaraya, Vijayanagara)"
   - "Paramanandayya Sishyula Kathalu (Paramanandayya and his foolish disciples)"
+
+# ---- 8 AM devotional Reel (reels/devotional.py) ----
+# Rotates a mythology story, a Telugu-region temple fact and a seasonal special (Ayyappa Mandala season,
+# Dhanurmasam, Vaikunta Ekadasi), opens with today's computed panchangam, closes with the day's mantra.
+devotional_target_seconds: 18     # story body; with the panchangam, mantra and closing line ~30-35 s (viral length)
+devotional_caption_words: 4
+devotional_music_volume: 0.22
+devotional_image_providers: ["cloudflare", "pollinations"]
+devotional_topic: ""                # e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
+devotional_prep_date: ""            # empty = tomorrow (IST)
+devotional_gemini_clips: 4         # Gemini videos made the evening before; 3+ = fully animated Reel
+devotional_animated_shots: 0       # free Wan clips (HF ZeroGPU quota goes to the 2 PM Reel; Gemini clips from the evening prep instead)
+# Vishnu (14 Dec): free paintings + about one AI clip daily; Google Flow only on big days (Vaikunta Ekadasi, Makara Jyothi).
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
@@ -146,9 +147,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [10, 14, 17, 20]   # 10 AM market (weekdays) + 2 PM family Reel + 5 PM did-you-know facts + 8 PM story (viral plan, 14 Dec)
-# 2 PM family Reels (Chinni, Thatha, Amma, Nanna) are made ahead in Google Flow and committed here; oldest unposted goes next.
-family_queue_dir: "family_queue"
+enabled_slots: [8, 10, 20]   # 8 AM devotional (Vishnu approved 14 Dec) + 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"

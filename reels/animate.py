@@ -26,7 +26,7 @@ def animate_image(img: Path, prompt: str, out: Path, cfg: dict) -> Path:
     except TypeError:
         client = Client(space, hf_token=token or None)
     result = client.predict(
-        handle_file(str(img)), f"{prompt} {MOTION}"[:900], 6,
+        handle_file(str(img)), f"{prompt} {cfg.get('hf_motion', MOTION)}"[:900], 6,
         "static, frozen, blurry, distorted face, extra limbs, text, watermark",
         float(cfg.get("hf_video_seconds", 3.5)), 1, 1, 42, True,
         api_name="/generate_video")
