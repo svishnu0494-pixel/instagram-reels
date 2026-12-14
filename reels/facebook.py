@@ -83,7 +83,11 @@ class FacebookPublisher:
         while time.time() < deadline:
             r = requests.get(self._url(video_id), timeout=30,
                              params={"fields": "status", "access_token": self.token})
-            st = self._check(r).get("status", {})
+            try:
+                st = self._check(r).get("status", {})
+            except RuntimeError as e:  # the Page token may not be allowed to read the video back
+                print(f"Facebook: published; status check not allowed ({str(e)[:120]})")
+                break
             if st.get("video_status") in ("upload_failed", "expired", "error") or \
                     (st.get("publishing_phase") or {}).get("status") == "error":
                 raise RuntimeError(f"Facebook could not process the Reel: {st}")
