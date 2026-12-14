@@ -98,6 +98,9 @@ jobs:
             python main.py voices
           elif [ "${{ github.event_name }}" = "schedule" ] || { [ "${{ inputs.kind }}" = "scheduled" ] && [ "${{ inputs.dry_run }}" = "false" ]; }; then
             # "scheduled" = on-time start from an outside timer (GitHub's cron can run hours late)
+            # A queued run checks out the commit from when it was queued; get the latest posting
+            # history first so a slot posted meanwhile (by another run) is not posted twice.
+            git pull -q --ff-only origin main || echo "WARNING: could not update to the latest main"
             python main.py scheduled
           elif [ "${{ inputs.dry_run }}" = "true" ] || [ "${{ github.event_name }}" = "pull_request" ]; then
             python main.py make ${{ steps.pick.outputs.flag }}
