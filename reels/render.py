@@ -191,12 +191,12 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     total = sum(durations)
     hd = total <= cfg.get("hd_max_seconds", 44)
     vf = "ass=captions.ass" if hd else "ass=captions.ass,scale=720:1280:flags=lanczos"
-    kbps = 3500 if hd else 2500
+    kbps = 3500 if hd else 2000  # 2.5 Mbps 87 s story reel was refused 3x by Instagram (ProcessingFailedError, 14 Dec); 2 Mbps + 48 kHz went through
     if not hd:
         print(f"Reel is {total:.0f} s: exporting at 720x1280 (Instagram's API limit for longer Reels)")
     run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", vf,
          "-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k",
-         "-bufsize", f"{kbps * 2}k", "-profile:v", "high", "-pix_fmt", "yuv420p",
-         "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+         "-bufsize", f"{kbps * 2}k", "-profile:v", "high" if hd else "main", "-pix_fmt", "yuv420p",
+         "-r", str(fps), "-c:a", "aac", "-b:a", "192k" if hd else "128k", "-ar", "44100" if hd else "48000",
          "-movflags", "+faststart", "-shortest", str(out.resolve())], cwd=work)
     return out
