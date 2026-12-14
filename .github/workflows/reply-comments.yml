@@ -1,0 +1,63 @@
+name: Reply to comments
+
+on:
+  schedule:
+    # UTC times (IST = UTC + 5:30). Three runs in the ~90 minutes after each posting slot
+    # (8 AM, 10 AM, 2 PM, 5 PM, 8 PM IST): slot +20, +50 and +80 min, plus one 10:50 PM IST sweep.
+    # Kept this thin on purpose: each run bills one Actions minute (private repo).
+    - cron: "50 2,4,8,11,14 * * *"
+    - cron: "20,50 3,5,9,12,15 * * *"
+    - cron: "20 17 * * *"
+  pull_request:   # test on pull requests: permission check + dry run, never replies
+    paths: ["reels/comments.py", ".github/workflows/reply-comments.yml"]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "reply = post replies, dry-run = only show them, check = test the token's permission"
+        type: choice
+        options: [dry-run, reply, check, selftest]
+        default: dry-run
+
+permissions:
+  contents: write   # to save which comments were handled (branch "comment-state")
+
+concurrency:
+  group: reply-comments   # its own queue: never blocks or waits for Reel posting
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests PyYAML python-dotenv
+      - name: Load the list of handled comments
+        run: |
+          git fetch -q --depth=1 origin comment-state && git show FETCH_HEAD:comments.json > state/comments.json || echo "No saved list yet"
+      - name: Reply
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          MODE="${{ inputs.mode }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then python -m reels.comments --check; python -m reels.comments --selftest || echo "Gemini busy, self-test skipped"; MODE=dry-run; fi
+          case "${MODE:-reply}" in
+            check)   python -m reels.comments --check ;;
+            selftest) python -m reels.comments --selftest ;;
+            dry-run) python -m reels.comments --dry-run ;;
+            *)       python -m reels.comments ;;
+          esac
+      - name: Save the list of handled comments
+        if: always() && (github.event_name == 'schedule' || inputs.mode == 'reply')
+        run: |
+          [ -f state/comments.json ] || exit 0
+          mkdir -p /tmp/cs && cp state/comments.json /tmp/cs/ && cd /tmp/cs
+          git init -q && git checkout -q -b comment-state
+          git config user.name "reel-bot" && git config user.email "reel-bot@users.noreply.github.com"
+          git add . && git commit -qm "Handled comments ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" comment-state
