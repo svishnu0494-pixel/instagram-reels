@@ -19,6 +19,7 @@ class InstagramPublisher:
         self.user_id = env("IG_USER_ID")
         self.token = env("IG_ACCESS_TOKEN")
         self.share_to_feed = cfg.get("share_to_feed", True)
+        self.cfg = cfg
         self.thumb_offset = cfg.get("cover_thumb_offset_ms")  # cover frame (where the title card is shown)
 
     def _url(self, path: str) -> str:
@@ -49,6 +50,8 @@ class InstagramPublisher:
     def publish_reel(self, video: Path, caption: str, timeout_s: int = 900, attempts: int = 3) -> str:
         """Uploads and publishes; on an upload/processing failure starts over with a fresh container
         (Instagram's upload service sometimes fails a request that works a minute later)."""
+        from .links import with_links
+        caption = with_links(caption, self.cfg, "instagram")  # YouTube / Facebook names
         for attempt in range(1, attempts + 1):
             try:
                 return self._publish_once(video, caption, timeout_s)
