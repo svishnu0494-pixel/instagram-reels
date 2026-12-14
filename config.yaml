@@ -46,6 +46,8 @@ story_hashtags: ["telugustories", "telugukathalu", "foryoupage", "trendingreels"
 story_hashtags_tenali: ["tenali", "tenalirama", "telugukathalu", "foryoupage"]
 story_music: true
 story_music_volume: 0.25
+story_ambience: true         # quiet background sounds under stories (night/fire/day bed, door creak, footsteps; sfx/)
+story_ambience_volume: 0.3   # 0 = silent
 story_tts_style: "Read this in Telugu like a warm, expressive grandparent telling a children's folk tale at bedtime: lively character voices, playful wonder, dramatic pauses at the suspense, never rushed."
 # Story collections to retell, rotated one series at a time (Vishnu, 13 Dec). Empty = original stories.
 series_sources:
