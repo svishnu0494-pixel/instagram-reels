@@ -8,3 +8,9 @@ shot1 image pollinations failed: 402 Client Error: Payment Required for url: htt
 shot2 image cloudflare failed: no cloudflare secret
 shot2 image hf-flux failed: You have exceeded your free ZeroGPU quota (105s requested vs. 41s left). Try again in 3:18:09. Subscribe to Hugging Face PRO to get 40 min of ZeroGPU quota a day - https://huggingface.co/subscribe/pro?from=ZeroGPU
 shot2 image pollinations failed: 402 Client Error: Payment Required for url: https://image.pollinations.ai/prompt/A%20giant%20real%20human%20hand%20holds%20a%20steel%20spoon%20carrying%20five%20tiny%20happy%20figurine%20villagers%20above%20a%20dry%20folded%20towel%20on%20a%20kitchen%20table%2C%20they%20cheer%20and%20wave%2C%20warm%
+shot0 image cloudflare failed: no cloudflare secret
+shot0 image: pollinations
+shot1 image cloudflare failed: no cloudflare secret
+shot1 image: pollinations
+shot2 image cloudflare failed: no cloudflare secret
+shot2 image: pollinations
