@@ -60,7 +60,7 @@ series_sources:
 # ---- 8 AM devotional Reel (reels/devotional.py) ----
 # Rotates a mythology story, a Telugu-region temple fact and a seasonal special (Ayyappa Mandala season,
 # Dhanurmasam, Vaikunta Ekadasi), opens with today's computed panchangam, closes with the day's mantra.
-devotional_target_seconds: 40     # story body; with panchangam, mantra and the closing line ~55-60 s
+devotional_target_seconds: 26     # story body; with panchangam, mantra and the closing line ~50 s
 devotional_caption_words: 4
 devotional_music_volume: 0.22
 devotional_image_providers: ["cloudflare", "pollinations"]

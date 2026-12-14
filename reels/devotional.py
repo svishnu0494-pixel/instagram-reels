@@ -37,7 +37,9 @@ DEITIES = {
     "rama": {"of": "శ్రీరాముని", "te": "శ్రీరాముడు", "mantra": "శ్రీరామ జయరామ జయజయ రామ",
              "look": "Lord Rama with green-blue skin, holding a bow, golden crown, with Sita and Lakshmana"},
     "ayyappa": {"of": "అయ్యప్ప స్వామి", "te": "అయ్యప్ప స్వామి", "mantra": "స్వామియే శరణం అయ్యప్ప",
-                "look": "Lord Ayyappa as a young celibate yogi seated in yoga pose with a band around his knees, right hand in chin mudra, golden crown, on a hill shrine at Sabarimala among forest"},
+                "look": "Lord Ayyappa, a youthful celibate yogi with warm golden-brown human skin (not blue), black hair tied up under a small golden crown, "
+                        "seated cross-legged with a cloth yoga band (yogapatta) around his raised knees, right hand in chin mudra, "
+                        "saffron silk and flower garlands, small golden shrine on a forest hill at Sabarimala, oil lamps"},
     "durga": {"of": "దుర్గమ్మ", "te": "కనకదుర్గమ్మ", "mantra": "ఓం శ్రీ దుర్గాయై నమః",
               "look": "Goddess Durga with eight arms holding weapons, red saree, golden crown, riding a lion"},
     "saraswati": {"of": "సరస్వతీదేవి", "te": "సరస్వతీదేవి", "mantra": "ఓం శ్రీ సరస్వత్యై నమః",
@@ -192,10 +194,15 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
     used = state.load().get("devotional_used", [])
     tid, deity_key, kind, about = pick_topic(p, sid_sun, used, force_topic)
     deity, day_deity = DEITIES[deity_key], DEITIES[WEEKDAY_DEITY[p["weekday_index"]]]
+    cached = cache_dir(tid) / "script.json"
+    if force_topic and cached.exists():  # a reviewed script with hand-made animated shots (devotional_cache/<topic>/)
+        import json
+        print(f"Using the saved script in {cached}")
+        return json.loads(cached.read_text(encoding="utf-8"))
     secs = cfg.get("devotional_target_seconds", 40)
     prompt = (f"Today's Reel ({kind}): {about}.\n"
               f"Main deity: {deity['te']} (picture description: {deity['look']}).\n"
-              f"Length: about {int(secs * 1.7)} spoken words, 7-10 lines, body only (about {secs} seconds).\n"
+              f"Length: about {int(secs * 1.7)} spoken words, 5-7 lines, body only (about {secs} seconds).\n"
               "Line 1 is the hook. Build curiosity, tell it vividly, end with the meaning or lesson in one line.\n"
               f"Give exactly {cfg.get('hashtag_count', 6)} hashtags (mix telugu devotional and broad ones).")
     script = _ask(cfg, SYSTEM, prompt, SCHEMA)
@@ -243,3 +250,32 @@ def mark_used(topic: str) -> None:
     data = state.load()
     data.setdefault("devotional_used", []).append(topic)
     state._save(data)
+
+
+def cache_dir(topic: str):
+    from .config import ROOT
+    return ROOT / "devotional_cache" / topic
+
+
+def fetch_clips(topic: str) -> None:
+    """devotional_cache/<topic>/clips.txt lines "NN https://..." (animated shots made in Kling / Meta AI):
+    downloads each to animNN.mp4 once."""
+    import requests
+    d = cache_dir(topic)
+    lst = d / "clips.txt"
+    if not lst.exists():
+        return
+    for row in lst.read_text(encoding="utf-8").splitlines():
+        parts = row.split(maxsplit=1)
+        if len(parts) != 2 or parts[0].startswith("#"):
+            continue
+        out = d / f"anim{int(parts[0]):02d}.mp4"
+        if out.exists():
+            continue
+        try:
+            r = requests.get(parts[1].strip(), timeout=120)
+            r.raise_for_status()
+            out.write_bytes(r.content)
+            print(f"Downloaded animated shot {out.name} ({len(r.content) // 1024} KB)")
+        except Exception as e:  # noqa: BLE001
+            print(f"WARNING: could not download {out.name}: {e}")

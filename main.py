@@ -177,10 +177,25 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
     from reels.footage import fetch_clip
     icfg = {**cfg, "story_image_providers": cfg.get("devotional_image_providers", ["cloudflare", "pollinations"])}
     clips, drawn, failed, used, photographers = [], 0, set(), set(), []
+    from reels.devotional import cache_dir, fetch_clips
+    topic = script["devotional"]["topic"]
+    fetch_clips(topic)
+    cache = cache_dir(topic)
+    scenes = work.parent / "scenes"  # every painting is kept with the Reel (to pin or animate later)
+    scenes.mkdir(exist_ok=True)
     for i, l in enumerate(script["lines"]):
         out = work / f"clip{i:02d}.mp4"
+        anim, still = cache / f"anim{i:02d}.mp4", cache / f"{i:02d}.jpg"
+        if anim.exists():  # a real animated shot (Kling / Meta AI)
+            print(f"Line {i + 1}: animated shot {anim.name}")
+            clips.append(anim)
+            drawn += 1
+            continue
         try:
-            clips.append(illustrate(l.get("scene") or l["footage_query"], out, icfg, failed))
+            clip = illustrate(l.get("scene") or l["footage_query"], out, icfg, failed, still if still.exists() else None)
+            if out.with_suffix(".jpg").exists():
+                shutil.copy(out.with_suffix(".jpg"), scenes / f"{i:02d}.jpg")
+            clips.append(clip)
             drawn += 1
             continue
         except Exception as e:
@@ -361,7 +376,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
         rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
     if script.get("devotional"):  # painted deity scenes, floating diya lights, soft flute + tanpura
-        rcfg.update(presenter=False, particles=True, caption_y=cfg.get("story_caption_y", 0.72),
+        rcfg.update(presenter=False, particles=True, fit_clips=True, caption_y=cfg.get("story_caption_y", 0.72),
                     caption_words_per_chunk=cfg.get("devotional_caption_words", 4))
         from reels.music_gen import make_track
         rcfg["music_track"] = str(make_track(work / "devotional_music.wav", seconds=120, seed=11))
