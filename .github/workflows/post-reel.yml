@@ -89,7 +89,7 @@ jobs:
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
             if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
           elif [ "${{ inputs.kind }}" = "cross-check" ]; then
-            python main.py cross-check
+            python scripts/insights_check.py
           elif [ "${{ inputs.kind }}" = "story-text" ]; then
             python main.py story
           elif [ "${{ inputs.kind }}" = "story-images" ]; then
