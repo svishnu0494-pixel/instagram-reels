@@ -271,6 +271,28 @@ def run(dry_run: bool = False) -> None:
     print(f"Done: {sent} {'would be ' if dry_run else ''}replied.")
 
 
+SAMPLES = [
+    ("Super story anna 👌👌", "Tenali Ramakrishna: The Midnight Heist Part 1"),
+    ("next part eppudu?", "Tenali Ramakrishna: The Midnight Heist Part 1"),
+    ("🙏🙏🙏", "Ayyappa swamy 18 steps devotional"),
+    ("which share to buy tomorrow anna", "Market today: Nifty, Sensex"),
+    ("Follow me for follow back 🔥 earn 5000 daily DM", "Did you know facts"),
+    ("worst video waste of time", "Chinni family fun"),
+    ("మా చిన్నప్పుడు కూడా అంతే 😂", "90s nostalgia cassette"),
+    ("collab chestara bro?", "Did you know facts"),
+]
+
+
+def selftest() -> None:
+    """Runs sample comments through Gemini (nothing is posted)."""
+    cfg = load_config()
+    batch = [{"id": str(i), "text": t, "username": f"user{i}", "reel": r} for i, (t, r) in enumerate(SAMPLES)]
+    decisions = decide(cfg, batch)
+    for c in batch:
+        d = decisions.get(c["id"], {})
+        print(f"{d.get('action', '?').upper():5} {c['text']!r} -> {clean_reply(d.get('reply', '')) or '-'}  ({d.get('reason')})")
+
+
 def check() -> None:
     cfg = load_config()
     g = Graph(cfg)
@@ -297,9 +319,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     try:
-        check() if a.check else run(dry_run=a.dry_run)
+        selftest() if a.selftest else check() if a.check else run(dry_run=a.dry_run)
     except PermissionError as e:
         print(f"PERMISSION MISSING: {e}\nThe Instagram token needs the instagram_manage_comments permission.")
         sys.exit(2)

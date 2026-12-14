@@ -17,6 +17,7 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
@@ -62,6 +63,17 @@ def read_token() -> str:
     return token
 
 
+def find_gh() -> str:
+    """gh on PATH, or the unzipped copy in Downloads\\bin."""
+    gh = shutil.which("gh")
+    if not gh:
+        for c in [Path.home() / "Downloads" / "bin" / "gh.exe", *Path.home().glob("Downloads/gh*/bin/gh.exe")]:
+            if c.exists():
+                return str(c)
+        sys.exit("GitHub CLI isn't installed: install it from https://cli.github.com, run `gh auth login`, then run this again.")
+    return gh
+
+
 def main() -> None:
     load_dotenv()
     token = read_token()
@@ -83,9 +95,7 @@ def main() -> None:
         else:
             page = pages[0]
     print(f"Using Facebook Page: {page['name']}")
-    gh = shutil.which("gh")
-    if not gh:
-        sys.exit("GitHub CLI isn't installed: install it from https://cli.github.com, run `gh auth login`, then run this again.")
+    gh = find_gh()
     for name, value in {"FB_PAGE_ID": page["id"], "FB_PAGE_TOKEN": page["access_token"]}.items():
         subprocess.run([gh, "secret", "set", name, "--repo", REPO], input=value.encode(), check=True)
         print(f"Saved GitHub secret {name}")
