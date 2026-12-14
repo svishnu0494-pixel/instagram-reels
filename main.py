@@ -283,7 +283,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             credits.append(credit)
             if name and name not in photographers:
                 photographers.append(name)
-        if len(real) < max(3, len(script["lines"]) // 2):
+        # Unsplash allows 50 calls an hour shared by every build; reuse photos rather than miss a slot
+        if len(real) < 3:
             raise RuntimeError(f"Only {len(real)} photos for {len(script['lines'])} lines; not posting a reel "
                                "with this few visuals (the next scheduled try will).")
         clips = [c or real[i % len(real)] for i, c in enumerate(clips)]
