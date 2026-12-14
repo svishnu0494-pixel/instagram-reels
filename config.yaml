@@ -42,6 +42,9 @@ story_vintage_grade: true   # warm, aged colour on story photos
 cta_series_footage_query: "ancient temple oil lamp"
 story_particles: true        # floating lights, twinkling sparkles, warm glow
 story_caption_y: 0.72
+# Hand-made animated clips (Google Flow) for a story part: story_clips/part-N/shot-01.mp4 ... one per line.
+# When a part has them, they replace the photos and the presenter. Otherwise photos as usual.
+story_clips_dir: "story_clips"
 story_hashtags: ["telugustories", "telugukathalu", "foryoupage", "trendingreels"]
 story_hashtags_tenali: ["tenali", "tenalirama", "telugukathalu", "foryoupage"]
 story_music: true
@@ -127,7 +130,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [8]   # 14 Dec: 8 PM story held until Vishnu approves the new Part 1 (Google Flow look); add 20 back then
+enabled_slots: [8, 20]   # 14 Dec: 8 PM story back on (new Part 1 in the Google Flow look approved)
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"

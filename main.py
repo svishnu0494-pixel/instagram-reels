@@ -151,6 +151,23 @@ def story_text(cfg: dict) -> Path:
     return out
 
 
+def _flow_clips(cfg: dict, script: dict) -> list[Path] | None:
+    """Animated clips made by hand (e.g. Google Flow) for this story part: story_clips/part-N/shot-01.mp4 ...
+    One clip per script line, in order. Missing or too few clips = None (photos as usual)."""
+    se = script.get("series")
+    base = cfg.get("story_clips_dir")
+    if not se or not base:
+        return None
+    d = ROOT / base / f"part-{se['part']}"
+    shots = sorted(d.glob("shot-*.mp4")) if d.is_dir() else []
+    n = len(script["lines"])
+    if len(shots) < n - (1 if script.get("cta_added") else 0):
+        if shots:
+            print(f"WARNING: only {len(shots)} clips in {d} for {n} lines; using photos instead.")
+        return None
+    return [shots[min(i, len(shots) - 1)] for i in range(n)]  # the closing call-to-action line reuses the last shot
+
+
 def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path | None = None,
          series: bool = False, market: bool = False) -> Path:
     from reels.render import render_reel
@@ -210,7 +227,11 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 
     print("Fetching footage...")
     clips, drawn = [], 0
-    if demo:
+    flow = _flow_clips(cfg, script)
+    if flow:
+        print(f"Using {len(flow)} ready-made story clips from {flow[0].parent}")
+        clips = flow
+    elif demo:
         clips = [demo_clip(i, work / f"clip{i:02d}.mp4") for i in range(len(lines))]
     else:
         from reels.footage import fetch_clip
@@ -290,6 +311,12 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             rcfg.pop("cover_part", None)
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
+    if flow:  # animated clips (Google Flow): the scene is the star, no presenter, captions low
+        rcfg["presenter"] = False
+        rcfg["particles"] = False
+        rcfg["fit_clips"] = True
+        rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
+        rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
     if script.get("series") and cfg.get("story_illustrations") and drawn:
         rcfg["presenter"] = False  # the drawn scene is the star; captions go under it
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
