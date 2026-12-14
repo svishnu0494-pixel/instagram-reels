@@ -289,8 +289,31 @@ def _strip_fence(text: str) -> str:
     return text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 
 
+def _repair_json(cfg: dict, text: str) -> str:
+    """The web-search answer is sometimes almost-JSON (a missing bracket or comma). Ask for the same data back as
+    valid JSON so the cards and charts still get their numbers."""
+    msg = ("Rewrite the following as one valid JSON object with exactly the same keys and values. Fix only the JSON "
+           "syntax; do not add, drop or change any data. Reply with the JSON only.\n\n" + text)
+    try:
+        from .config import env
+        if cfg.get("script_provider", "gemini") == "gemini" and env("GEMINI_API_KEY", required=False):
+            from .gemini import ask_text
+            fixed = _strip_fence(ask_text(cfg.get("gemini_model", "gemini-3.8-flash"), msg))
+        else:
+            raise RuntimeError("no Gemini")
+    except Exception:
+        r = anthropic.Anthropic().messages.create(model=cfg["claude_model"], max_tokens=6000,
+                                                  messages=[{"role": "user", "content": msg}])
+        fixed = _strip_fence(next(b.text for b in r.content if b.type == "text"))
+    return fixed if _parse_json(fixed) else text
+
+
 def generate_market_script(cfg: dict, today: str) -> dict:
     data = fetch_market_data(cfg, today)
+    if not _parse_json(data):
+        print("WARNING: market data was not valid JSON; repairing it.")
+        data = _repair_json(cfg, data)
+        print("Market data repaired." if _parse_json(data) else "WARNING: could not repair the market data JSON.")
     prompt = (
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's 10 AM market Reel in this order: "
