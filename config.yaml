@@ -65,7 +65,7 @@ devotional_caption_words: 4
 devotional_music_volume: 0.22
 devotional_image_providers: ["cloudflare", "pollinations"]
 devotional_topic: ""                # e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
-devotional_animated_shots: 1       # free Wan 2.2 clips per Reel (Hugging Face free GPU time: about one a day); the rest are paintings
+devotional_animated_shots: 0       # free Wan clips (HF ZeroGPU quota goes to the 2 PM Reel; Gemini clips from the evening prep instead)
 # Vishnu (14 Dec): free paintings + about one AI clip daily; Google Flow only on big days (Vaikunta Ekadasi, Makara Jyothi).
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
