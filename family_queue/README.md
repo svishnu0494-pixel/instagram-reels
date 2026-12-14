@@ -11,4 +11,8 @@ Style: warm 3D animated family film look, cozy South Indian Telugu home, no text
 4 shots x 4 s, 360p Omni Flash (16 credits). Flow often keeps props on characters between shots:
 say explicitly who is or is NOT wearing/holding the prop in every shot, and check stills before rendering.
 
+Mix (Vishnu, 14 Dec): alternate family fun episodes and 90s nostalgia episodes (Nanna/Thatha remember their
+childhood: cassettes, Doordarshan, rotary phone, summer at ammamma's, school games). Flashback shots get
+`--vintage N,M`.
+
 Posted: 001 Chinni steals Thatha's glasses (14 Dec, by hand).

@@ -4,6 +4,7 @@
 
 Writes OUT_DIR/reel.mp4 (720x1280): clips upscaled, the clips' own sounds + an original playful
 marimba tune, a Telugu hook at the top for the first 3 s and a share/follow line for the last 3 s.
+--vintage 2,3 gives those shots a faded 90s film look (flashbacks).
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
 caption.txt is written by hand next to it."""
 import subprocess
@@ -84,9 +85,11 @@ def ts(s: float) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
-    crop = set()
+    crop, vintage = set(), set()
     while "--crop" in args:
         k = args.index("--crop"); crop.add(int(args[k + 1])); del args[k:k + 2]
+    while "--vintage" in args:  # flashback shots (90s episodes): warm faded film look
+        k = args.index("--vintage"); vintage |= {int(x) for x in args[k + 1].split(",")}; del args[k:k + 2]
     out_dir, hook, end, shots = Path(args[0]), args[1], args[2], args[3:]
     out_dir.mkdir(parents=True, exist_ok=True)
     total = 0.0
@@ -100,7 +103,9 @@ def main() -> None:
     for i, s in enumerate(shots):
         inputs += ["-i", s]
         pre = "crop=270:480:30:150," if (i + 1) in crop else ""
-        chains.append(f"[{i}:v]{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30[v{i}]")
+        post = (",colorchannelmixer=.80:.30:.10:0:.25:.75:.10:0:.20:.30:.55,eq=contrast=0.95:brightness=0.02,"
+                "noise=alls=8:allf=t,vignette=PI/5" if (i + 1) in vintage else "")
+        chains.append(f"[{i}:v]{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30{post}[v{i}]")
         cat += f"[v{i}][{i}:a]"
     m = len(shots)
     fc = (";".join(chains) + f";{cat}concat=n={m}:v=1:a=1[v][a];"
