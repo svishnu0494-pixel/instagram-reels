@@ -37,7 +37,9 @@ permissions:
   issues: write     # to open an alert issue when the YouTube sign-in expires
 
 concurrency:
-  group: post-reel
+  # Real posts share one queue so a slot is never posted twice. PR test builds and dry runs each get their own
+  # group: GitHub keeps only one pending run per group, so a shared group made threads cancel each other's tests.
+  group: ${{ (github.event_name == 'pull_request' || inputs.dry_run == true) && format('post-reel-test-{0}', github.run_id) || 'post-reel' }}
   cancel-in-progress: false
 
 jobs:
