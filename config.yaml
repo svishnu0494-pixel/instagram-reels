@@ -139,6 +139,14 @@ enabled_slots: [10, 20]   # 10 AM market (moved from 8 AM on 15 Dec, reports the
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"
 share_to_feed: true
+
+# ---- Comment replies (workflow "Reply to comments", every 30 min 7:45 AM-11:15 PM IST) ----
+comment_replies: true             # false = stop replying (the workflow then does nothing)
+comment_media_days: 7             # look at comments on posts from the last 7 days
+comment_max_age_hours: 48         # don't answer comments older than this
+comment_max_replies_per_run: 12   # cap so the page never looks like a reply bot
+comment_pause_seconds: [6, 15]    # random pause between replies
+comment_models: ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 hashtag_count: 6             # a few relevant tags beat 30 generic ones
 
 # ---- Cover (thumbnail) ----
