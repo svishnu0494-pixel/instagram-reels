@@ -2,7 +2,7 @@ name: mini-rescue-sample (one-off, never merge)
 on:
   push:
     branches: [claude/project-thread-tkp64i]
-    paths: [scratch/mini_rescue.py, .github/workflows/mini-rescue-sample.yml]
+    paths: [scratch/mini_rescue.py, scratch/cf_check.py, .github/workflows/mini-rescue-sample.yml]
 permissions:
   contents: write
 jobs:
@@ -20,7 +20,7 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           STAGE: ${{ contains(github.event.head_commit.message, '[video]') && 'video' || 'images' }}
           REDRAW: "012"
-        run: python scratch/mini_rescue.py
+        run: python scratch/cf_check.py | tee -a previews/mini-rescue/log.txt; python scratch/mini_rescue.py
       - if: always()
         run: |
           git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
