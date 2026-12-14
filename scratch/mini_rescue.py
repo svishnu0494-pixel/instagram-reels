@@ -25,7 +25,7 @@ def img_cloudflare(p):
     acct, tok = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
     if not acct or not tok: raise RuntimeError("no cloudflare secret")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-        headers={"Authorization": f"Bearer {tok}"}, json={"prompt": p, "steps": 8, "seed": 11}, timeout=180)
+        headers={"Authorization": f"Bearer {tok}"}, json={"prompt": p, "steps": 8}, timeout=180)
     if not r.ok: raise RuntimeError(f"{r.status_code} {r.text[:400]}")
     return base64.b64decode(r.json()["result"]["image"])
 
