@@ -44,6 +44,8 @@ concurrency:
 
 jobs:
   reel:
+    # Public repo: pull requests from forks never run here (no secrets, no minutes spent on strangers' code).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
