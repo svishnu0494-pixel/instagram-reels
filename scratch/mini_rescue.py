@@ -26,7 +26,8 @@ def img_cloudflare(p):
     if not acct or not tok: raise RuntimeError("no cloudflare secret")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell",
         headers={"Authorization": f"Bearer {tok}"}, json={"prompt": p, "steps": 8, "seed": 11}, timeout=180)
-    r.raise_for_status(); return base64.b64decode(r.json()["result"]["image"])
+    if not r.ok: raise RuntimeError(f"{r.status_code} {r.text[:400]}")
+    return base64.b64decode(r.json()["result"]["image"])
 
 def img_hf(p):
     from gradio_client import Client
