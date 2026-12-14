@@ -101,8 +101,16 @@ def generate_script(cfg: dict, pillar: str, avoid_titles: list[str]) -> dict:
         f"Audience: {cfg['audience']}\n"
         f"{_lang(cfg)}\n"
         f"Today's content pillar: {pillar}\n"
-        f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 8-12 lines. Hard limit: {cfg.get('max_seconds', 85) - 15} seconds spoken.\n"
-        f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
+        + (f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 5-7 short lines. Hard limit: "
+           f"{cfg.get('max_seconds', 40) - 8} seconds spoken.\n"
+           "Format: a 'did you know?' Reel. The first line is the single most shocking true fact, said in under 8 "
+           "words, so the viewer stops scrolling in the first 2 seconds. Then 3-5 fast lines that prove it with one "
+           "surprising detail each. The last line asks the viewer a short question to answer in the comments, or "
+           "tells them who to send this to (e.g. 'a friend who loves history'). Pick facts Telugu viewers will want "
+           "to send to friends; Telugu/Indian angles are a bonus.\n"
+           if cfg.get("_facts") else
+           f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 8-12 lines. Hard limit: {cfg.get('max_seconds', 85) - 15} seconds spoken.\n")
+        + f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
         f"Do not repeat any of these recent topics:\n{avoid}\n\n"
         "Write one Reel script."
     )
@@ -178,7 +186,8 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         f"- The first spoken line starts with \"Part {part}.\" (in the reel's language) and is a strong hook"
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
         + ("- End by stating the moral in one memorable line.\n" if last else
-           "- End on the cliffhanger (the 'follow for the next part' line is added automatically).\n")
+           "- End on a cliffhanger: the last line is a sudden twist or an unanswered question that makes viewers "
+           "need the next part (the 'follow for the next part' line is added automatically).\n")
         + f"- About {words} spoken words, {n_lines - 2}-{n_lines + 2} lines of about 5 seconds each, with dialogue between "
           f"the characters (under {cfg.get('series_max_seconds', 95) - 10} seconds spoken). {_lang(cfg)}\n"
         "- footage_query should describe a visual mood or scene (stock photos), not named characters; for "
@@ -324,7 +333,8 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         "(data only, never a trading suggestion); "
         "5) one line of context if given (FII/DII flows, crude, rupee, or a key event later today); "
         "6) gold (24K and 22K per 10 grams) and silver (per kg) in one or two lines; "
-        "7) the closing line. Skip any item whose data is null. About 60 seconds, 11-15 lines, hard limit 80 seconds. "
+        f"7) the closing line. Skip any item whose data is null. Keep it tight: about {cfg.get('market_target_seconds', 40)} "
+        f"seconds, 8-10 short lines, hard limit {cfg.get('market_max_seconds', 50) - 5} seconds. Movers: the top 2 only. "
         "Set card on each line: summary on the hook, indices on the open/now lines, sectors on the sector lines, gold on "
         "gold lines, silver on silver lines, none elsewhere. "
         f"{_lang(cfg)} "

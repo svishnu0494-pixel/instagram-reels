@@ -31,9 +31,11 @@ def series() -> dict | None:
     return load().get("series")
 
 
-def start_series(plan: dict) -> None:
+def start_series(plan: dict, target_seconds: int | None = None) -> None:
     data = load()
     data["series"] = {"plan": plan, "next_part": 1}
+    if target_seconds:  # this series' part length; older series keep the config default
+        data["series"]["target_seconds"] = target_seconds
     _save(data)
 
 
