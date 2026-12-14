@@ -7,8 +7,8 @@ OUT = Path("previews/mini-rescue"); OUT.mkdir(parents=True, exist_ok=True)
 LOOK = ("photo, hyper-realistic macro photograph of a miniature diorama, tilt-shift, shallow depth of field, "
         "tiny 2 cm tall figurine people with detailed faces, soft cinematic light, vertical 9:16, no text")
 SHOTS = [
- ("A tiny toy Indian village street on a wooden kitchen table is flooded with water during heavy rain; "
-  "five tiny figurine villagers stand stranded on a small clay house rooftop, worried, water rising",
+ ("Close-up: a tiny clay toy house half underwater in a big rain puddle on a kitchen table, "
+  "five tiny figurine villagers stranded on its roof, rain drops splashing, floodwater all around",
   "rain falls, water ripples and rises around the tiny house, the tiny people wave their arms for help, slow push-in"),
  ("A giant real human hand slowly lowers a shiny steel spoon like a bridge onto the rooftop of a tiny flooded "
   "toy village house; tiny figurine villagers in a flooded miniature street, rain",
@@ -25,7 +25,7 @@ def img_cloudflare(p):
     acct, tok = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
     if not acct or not tok: raise RuntimeError("no cloudflare secret")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell",
-        headers={"Authorization": f"Bearer {tok}"}, json={"prompt": p, "steps": 8, "seed": 7}, timeout=180)
+        headers={"Authorization": f"Bearer {tok}"}, json={"prompt": p, "steps": 8, "seed": 11}, timeout=180)
     r.raise_for_status(); return base64.b64decode(r.json()["result"]["image"])
 
 def img_hf(p):
@@ -38,7 +38,7 @@ def img_hf(p):
 
 def img_pollinations(p):
     import urllib.parse
-    r = requests.get("https://image.pollinations.ai/prompt/" + urllib.parse.quote(p) + "?width=576&height=1024&seed=7&nologo=true", timeout=240)
+    r = requests.get("https://image.pollinations.ai/prompt/" + urllib.parse.quote(p) + "?width=576&height=1024&seed=11&nologo=true", timeout=240)
     r.raise_for_status(); return r.content
 
 def video_wan(img, prompt, out):
@@ -63,7 +63,7 @@ for i, (scene, motion) in enumerate(SHOTS):
                 say(f"shot{i} video failed: {str(e)[:400]}")
         continue
     for attempt in range(4):
-      if img.exists() and attempt == 0 and os.environ.get("REDRAW") != "1": break
+      if img.exists() and attempt == 0 and str(i) not in os.environ.get("REDRAW", ""): break
       time.sleep(50)
       for name, fn in [("cloudflare", img_cloudflare), ("pollinations", img_pollinations)]:
         try:

@@ -19,7 +19,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           STAGE: ${{ contains(github.event.head_commit.message, '[video]') && 'video' || 'images' }}
-          REDRAW: "1"
+          REDRAW: "0"
         run: python scratch/mini_rescue.py
       - if: always()
         run: |
