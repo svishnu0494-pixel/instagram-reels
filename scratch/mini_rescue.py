@@ -4,7 +4,7 @@ from pathlib import Path
 import requests
 
 OUT = Path("previews/mini-rescue"); OUT.mkdir(parents=True, exist_ok=True)
-LOOK = ("hyper-realistic macro photograph of a miniature diorama, tilt-shift, shallow depth of field, "
+LOOK = ("photo, hyper-realistic macro photograph of a miniature diorama, tilt-shift, shallow depth of field, "
         "tiny 2 cm tall figurine people with detailed faces, soft cinematic light, vertical 9:16, no text")
 SHOTS = [
  ("A tiny toy Indian village street on a wooden kitchen table is flooded with water during heavy rain; "
@@ -17,7 +17,7 @@ SHOTS = [
   "folded towel on a kitchen table, they cheer and wave, warm light",
   "the hand gently sets the spoon down on the towel, the tiny people jump off and cheer happily, slow camera push-in"),
 ]
-log = open(OUT / "log.txt", "w")
+log = open(OUT / "log.txt", "a")
 def say(*a):
     print(*a); print(*a, file=log); log.flush()
 
@@ -51,18 +51,28 @@ def video_wan(img, prompt, out):
     if isinstance(v, dict): v = v.get("video") or v.get("path")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(v), "-an", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", str(out)], check=True)
 
+import time
+STAGE = os.environ.get("STAGE", "images")
 for i, (scene, motion) in enumerate(SHOTS):
     img = OUT / f"shot{i}.jpg"
-    for name, fn in [("cloudflare", img_cloudflare), ("hf-flux", img_hf), ("pollinations", img_pollinations)]:
+    if STAGE == "video":
+        if img.exists() and not (OUT / f"shot{i}.mp4").exists():
+            try:
+                video_wan(img, f"{scene}. {motion}", OUT / f"shot{i}.mp4"); say(f"shot{i} video: wan OK")
+            except Exception as e:
+                say(f"shot{i} video failed: {str(e)[:400]}")
+        continue
+    for attempt in range(4):
+      if img.exists() and attempt == 0 and os.environ.get("REDRAW") != "1": break
+      time.sleep(50)
+      for name, fn in [("cloudflare", img_cloudflare), ("pollinations", img_pollinations)]:
         try:
             data = fn(f"{scene}. {LOOK}")
             if len(data) < 10000: raise RuntimeError("too small")
             img.write_bytes(data); say(f"shot{i} image: {name}"); break
         except Exception as e:
-            say(f"shot{i} image {name} failed: {str(e)[:300]}")
-    if not img.exists(): continue
-    try:
-        video_wan(img, f"{scene}. {motion}", OUT / f"shot{i}.mp4"); say(f"shot{i} video: wan OK")
-    except Exception as e:
-        say(f"shot{i} video failed: {str(e)[:400]}")
+            say(f"shot{i} image {name} failed: {str(e)[:150]}")
+      else:
+        continue
+      break
 log.close()
