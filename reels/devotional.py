@@ -205,8 +205,9 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
     secs = cfg.get("devotional_target_seconds", 40)
     prompt = (f"Today's Reel ({kind}): {about}.\n"
               f"Main deity: {deity['te']} (picture description: {deity['look']}).\n"
-              f"Length: about {int(secs * 1.7)} spoken words, 5-7 lines, body only (about {secs} seconds).\n"
-              "Line 1 is the hook. Build curiosity, tell it vividly, end with the meaning or lesson in one line.\n"
+              f"Length: about {int(secs * 1.7)} spoken words, 4-6 lines, body only (about {secs} seconds).\n"
+              "Line 1 is the hook: a gripping question or surprising fact in under 8 words that makes people watch to the end. "
+              "Keep every line short and moving forward (no slow intro); build to a payoff, end with the meaning in one line.\n"
               f"Give exactly {cfg.get('hashtag_count', 6)} hashtags (mix telugu devotional and broad ones).")
     script = _ask(cfg, SYSTEM, prompt, SCHEMA)
     body = script["lines"]
@@ -214,15 +215,14 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
     special = ""
     if p["observances"]:
         special = f" ఈరోజు {p['observances'][-1]}."
-    opening = (f"శుభోదయం! ఈరోజు {p['weekday']}, {p['month']} {p['paksha']} {p['tithi']}, "
-               f"{p['nakshatra']} నక్షత్రం.{special}")
+    opening = f"శుభోదయం! ఈరోజు {p['weekday']}, {p['month']} {p['paksha']} {p['tithi']}.{special}"  # nakshatram is in the caption
     if p.get("dhanurmasam_day"):
         opening += f" ధనుర్మాసం {p['dhanurmasam_day']}వ రోజు."
     temple = "golden temple gopuram at sunrise with oil lamps and marigold garlands, devotees with folded hands"
     lines = [body[0], _lines_for(opening, temple)] + body[1:]
     closing_deity = deity if kind == "season" or deity_key == WEEKDAY_DEITY[p["weekday_index"]] else day_deity
     of = closing_deity["of"]
-    lines.append({"text": f"{closing_deity['mantra']}! {of} కృప మీ కుటుంబం అంతటిపై ఉండాలని కోరుకుంటూ, శుభదినం!",
+    lines.append({"text": f"{closing_deity['mantra']}! {of} కృప మీ కుటుంబంపై ఉండాలి!",
                   "highlight": "", "scene": f"{closing_deity['look']}, blessing the viewer with a raised palm"})
     for l in lines:
         l["footage_query"] = "hindu temple diya lamp"
@@ -239,8 +239,7 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
         "title": f"Devotional {p['date']} {script.get('title', tid)}",
         "caption": f"{script['caption']}\n\n🙏 {verse}\n\nభావం: {meaning}\n\n{pan}",
         "devotional": {"topic": tid, "deity": deity_key, "panchangam": p, "key": p["date"]},
-        "cta_line": (f"ఈ వీడియోను మీ కుటుంబ సభ్యులకు షేర్ చేయండి, కామెంట్‌లో {closing_deity['mantra']} అని రాయండి, "
-                     "రోజూ ఉదయం భక్తి వీడియోల కోసం ఫాలో అవ్వండి!"),
+        "cta_line": f"కామెంట్‌లో {closing_deity['mantra']} అని రాసి, షేర్ చేయండి, ఫాలో అవ్వండి!",
         "cta_caption": (f"🙏 కామెంట్‌లో \"{closing_deity['mantra']}\" అని రాయండి. మీ ఆత్మీయులకు Share చేయండి, "
                         "రోజూ ఉదయం భక్తి వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"),
         "cta_screen": "షేర్ • కామెంట్ • ఫాలో",
