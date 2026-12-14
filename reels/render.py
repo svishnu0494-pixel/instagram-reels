@@ -122,6 +122,9 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         zoom = f"scale={int(w * 1.08)}:{int(h * 1.08)}:force_original_aspect_ratio=increase,crop={int(w * 1.08)}:{int(h * 1.08)}," \
                f"crop={w}:{h}:'(iw-{w})/2*(1-t/{d:.3f})':'(ih-{h})/2*(1-t/{d:.3f})'"
         base = f"{zoom},fps={fps},setsar=1,eq=contrast=1.05:saturation=1.12"
+        if cfg.get("fit_clips") and src_len < d:  # short animated clip: slow it to fill the line, no looping jump
+            start = 0
+            base = f"setpts=PTS*{d / src_len:.4f}," + base.replace("eq=contrast=1.05:saturation=1.12", "eq=contrast=1.02")
         card = cards[i] if cards and i < len(cards) else None
         if card:  # info card slides in from the top and stays for the line
             cy = int(h * cfg.get("card_y", 0.1))
