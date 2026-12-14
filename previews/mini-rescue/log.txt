@@ -33,3 +33,11 @@ shot1 image cloudflare failed: no cloudflare secret
 shot1 image: pollinations
 shot2 image cloudflare failed: no cloudflare secret
 shot2 image: pollinations
+account id length 32 token length 53 hf length 37
+verify 200 {"result":{"id":"6413205ea9af665343675d221af9546f","status":"active"},"success":true,"errors":[],"messages":[{"code":10000,"message":"This API Token is valid and active","type":null}]}
+shot0 image cloudflare failed: 400 Client Error: Bad Request for url: https://api.cloudflare.com/client/v4/accounts/5ae1900cd5057e755379c03695a40428/ai/run/@cf/black-forest-labs/flu
+shot0 image: pollinations
+shot1 image cloudflare failed: 400 Client Error: Bad Request for url: https://api.cloudflare.com/client/v4/accounts/5ae1900cd5057e755379c03695a40428/ai/run/@cf/black-forest-labs/flu
+shot1 image: pollinations
+shot2 image cloudflare failed: 400 Client Error: Bad Request for url: https://api.cloudflare.com/client/v4/accounts/5ae1900cd5057e755379c03695a40428/ai/run/@cf/black-forest-labs/flu
+shot2 image: pollinations
