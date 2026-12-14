@@ -77,6 +77,14 @@ def add_cta(script: dict, cfg: dict) -> dict:
         script["cta_caption"] = cfg.get("cta_series_final_caption") or cfg.get("cta_caption")
     else:
         line = cfg.get("cta_line")
+    if s and s["part"] > 1 and cfg.get("cta_series_back_line"):  # Part 2+: point new viewers to the earlier parts
+        earlier = f"పార్ట్ 1" if s["part"] == 2 else f"పార్ట్ 1 నుంచి {s['part'] - 1}"
+        if line:
+            line = cfg["cta_series_back_line"].format(earlier=earlier) + " " + line
+        script["cta_screen_sub"] = cfg.get("cta_series_back_screen", "").format(earlier=earlier)
+        back = cfg.get("cta_series_back_caption", "").format(earlier=earlier)
+        if back:
+            script["cta_caption"] = back + "\n" + (script.get("cta_caption") or cfg.get("cta_caption", ""))
     if line and not script.get("cta_added"):
         query = (cfg.get("cta_series_footage_query", "ancient temple oil lamp") if s
                  else cfg.get("cta_footage_query", "smartphone social media"))
@@ -295,6 +303,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     rcfg = dict(cfg)
     if script.get("cta_screen"):
         rcfg["cta_screen"] = script["cta_screen"]
+    if script.get("cta_screen_sub"):
+        rcfg["cta_screen_sub"] = script["cta_screen_sub"]
     if cfg.get("cover_thumb_offset_ms") is not None:  # cover / thumbnail title
         se = script.get("series")
         title = (se["title"] if se else None) or script.get("cover_title") or (

@@ -74,6 +74,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             # big "share / comment / follow" banner for the whole closing line
             pulse = "\\t(0,250,\\fscx112\\fscy112)\\t(250,500,\\fscx100\\fscy100)"
             events.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d)},Cta,,0,0,0,,{{\\pos({w // 2},{int(h * 0.3)}){pulse}}}{_clean(cfg['cta_screen'])}")
+            if cfg.get("cta_screen_sub"):  # e.g. "watch Part 1 on our profile", smaller, under the banner
+                events.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d)},Cta,,0,0,0,,{{\\pos({w // 2},{int(h * 0.38)})\\fscx72\\fscy72}}{_clean(cfg['cta_screen_sub'])}")
         t += d
     if cfg.get("cover_title"):  # thumbnail: big title (+ part) on the opening frames; the cover is taken from here
         end = _ts(cfg.get("cover_seconds", 1.4))
