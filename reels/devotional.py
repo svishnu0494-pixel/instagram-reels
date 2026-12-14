@@ -192,16 +192,16 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
     from .script_gen import _ask
     force_topic = force_topic or cfg.get("devotional_topic") or None
     p = panchangam.today(day)
+    saved = cache_dir(p["date"]) / "script.json"
+    if saved.exists() and not force_topic:  # written the evening before (main.py devotional-prep), with Gemini clips
+        import json
+        print(f"Using the script prepared in {saved}")
+        return json.loads(saved.read_text(encoding="utf-8"))
     d = float(panchangam._ed(panchangam.sunrise(date.fromisoformat(p["date"]))))
     sid_sun = panchangam.sid_sun(d)
     used = state.load().get("devotional_used", [])
     tid, deity_key, kind, about = pick_topic(p, sid_sun, used, force_topic)
     deity, day_deity = DEITIES[deity_key], DEITIES[WEEKDAY_DEITY[p["weekday_index"]]]
-    cached = cache_dir(tid) / "script.json"
-    if force_topic and cached.exists():  # a reviewed script with hand-made animated shots (devotional_cache/<topic>/)
-        import json
-        print(f"Using the saved script in {cached}")
-        return json.loads(cached.read_text(encoding="utf-8"))
     secs = cfg.get("devotional_target_seconds", 40)
     prompt = (f"Today's Reel ({kind}): {about}.\n"
               f"Main deity: {deity['te']} (picture description: {deity['look']}).\n"
@@ -238,7 +238,7 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
         "lines": lines,
         "title": f"Devotional {p['date']} {script.get('title', tid)}",
         "caption": f"{script['caption']}\n\n🙏 {verse}\n\nభావం: {meaning}\n\n{pan}",
-        "devotional": {"topic": tid, "deity": deity_key, "panchangam": p},
+        "devotional": {"topic": tid, "deity": deity_key, "panchangam": p, "key": p["date"]},
         "cta_line": (f"ఈ వీడియోను మీ కుటుంబ సభ్యులకు షేర్ చేయండి, కామెంట్‌లో {closing_deity['mantra']} అని రాయండి, "
                      "రోజూ ఉదయం భక్తి వీడియోల కోసం ఫాలో అవ్వండి!"),
         "cta_caption": (f"🙏 కామెంట్‌లో \"{closing_deity['mantra']}\" అని రాయండి. మీ ఆత్మీయులకు Share చేయండి, "
@@ -255,16 +255,41 @@ def mark_used(topic: str) -> None:
     state._save(data)
 
 
-def cache_dir(topic: str):
+def cache_dir(key: str):
+    """devotional_cache/<YYYY-MM-DD>/: the script prepared the evening before + animNN.mp4 clips for its lines."""
     from .config import ROOT
-    return ROOT / "devotional_cache" / topic
+    return ROOT / "devotional_cache" / key
 
 
-def fetch_clips(topic: str) -> None:
-    """devotional_cache/<topic>/clips.txt lines "NN https://..." (animated shots made in Kling / Meta AI):
-    downloads each to animNN.mp4 once."""
+VIDEO_NOTE = ("Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, "
+              "gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. "
+              "No text, no music, no ropes, no weapons, no violence.")
+
+
+def prepare(cfg: dict, day: date) -> "Path":
+    """Evening job: writes the Reel for `day` now and lists 1-2 video prompts for Gemini (Veo) clips.
+    Clips saved as devotional_cache/<day>/animNN.mp4 replace the paintings for those lines at 8 AM."""
+    import json
+    script = generate_devotional_script(cfg, day)
+    d = cache_dir(day.isoformat())
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
+    lines = script["lines"]
+    picks = sorted({0, max(2, len(lines) // 2)})[: cfg.get("devotional_gemini_clips", 2)]
+    md = [f"# Devotional Reel {day.isoformat()}: {script['title']}", "",
+          "Make these in the Gemini app (Videos, Portrait 9:16) and save each as the named file in this folder.", ""]
+    for i in picks:
+        scene = lines[i]["scene"].split(". divine 3D", 1)[0]
+        md += [f"## anim{i:02d}.mp4 (line {i + 1}: {lines[i]['text']})", "", f"{scene}. {VIDEO_NOTE}", ""]
+    (d / "video_prompts.md").write_text("\n".join(md), encoding="utf-8")
+    print("\n".join(md))
+    return d
+
+
+def fetch_clips(key: str) -> None:
+    """devotional_cache/<key>/clips.txt lines "NN https://..." (optional): downloads each to animNN.mp4 once."""
     import requests
-    d = cache_dir(topic)
+    d = cache_dir(key)
     lst = d / "clips.txt"
     if not lst.exists():
         return

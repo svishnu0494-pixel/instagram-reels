@@ -186,9 +186,9 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
     icfg = {**cfg, "story_image_providers": cfg.get("devotional_image_providers", ["cloudflare", "pollinations"])}
     clips, drawn, failed, used, photographers = [], 0, set(), set(), []
     from reels.devotional import cache_dir, fetch_clips
-    topic = script["devotional"]["topic"]
-    fetch_clips(topic)
-    cache = cache_dir(topic)
+    key = script["devotional"].get("key") or script["devotional"]["topic"]
+    fetch_clips(key)
+    cache = cache_dir(key)
     scenes = work.parent / "scenes"  # every painting is kept with the Reel (to pin or animate later)
     scenes.mkdir(exist_ok=True)
     for i, l in enumerate(script["lines"]):
@@ -542,6 +542,7 @@ def main() -> None:
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
     r.add_argument("--devotional", action="store_true")
+    dp = sub.add_parser("devotional-prep"); dp.add_argument("--date")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
@@ -579,6 +580,11 @@ def main() -> None:
         from reels.illustrate import draw_part
         script = add_cta(series_script(cfg), cfg)
         print(f"Scenes saved in {draw_part(cfg, script, state.series())}")
+    elif args.cmd == "devotional-prep":  # evening: write tomorrow's devotional Reel + Gemini video prompts
+        from datetime import date as _date
+        from reels.devotional import prepare
+        day = _date.fromisoformat(args.date) if args.date else (datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(days=1)).date()
+        print(f"Prepared: {prepare(cfg, day)}")
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)
