@@ -113,7 +113,7 @@ def main() -> None:
           f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4[mu];"
           "[ca][mu]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[ao]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"), "-filter_complex", fc,
-                    "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                    "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "3M", "-bufsize", "6M",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
                     str(out_dir / "reel.mp4")], check=True)
     print(f"Wrote {out_dir / 'reel.mp4'} ({total:.1f} s)")

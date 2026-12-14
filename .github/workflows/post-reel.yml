@@ -11,7 +11,7 @@ on:
     - cron: "22 3 * * *"
     - cron: "22,52 5 * * *"   # 11:00 IST  mixed topic
     - cron: "22 6 * * *"
-    - cron: "22,52 8 * * *"   # 14:00 IST  family Reel (made ahead in Google Flow)
+    - cron: "22,52 8 * * *"   # 14:00 IST  family / 90s Reel (made ahead in Google Flow)
     - cron: "22 9 * * *"
     - cron: "22,52 11 * * *"  # 17:00 IST  did-you-know facts
     - cron: "22 12 * * *"
@@ -25,7 +25,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
+        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"

@@ -111,14 +111,23 @@ def current_series(cfg: dict) -> dict:
         print("Planning a new story series...")
         plan = generate_series_plan(cfg, cfg.get("series_min_parts", 6), cfg.get("series_max_parts", 10),
                                     state.finished_series())
-        state.start_series(plan)
+        state.start_series(plan, cfg.get("next_series_target_seconds"))
         cur = state.series()
     return cur
+
+
+def series_cfg(cfg: dict) -> dict:
+    """A series started with its own part length (e.g. 40 s cliffhanger parts) keeps it for all its parts."""
+    target = (state.series() or {}).get("target_seconds")
+    if not target:
+        return cfg
+    return {**cfg, "series_target_seconds": target, "series_max_seconds": target + 15}
 
 
 def series_script(cfg: dict) -> dict:
     from reels.script_gen import generate_series_part
     cur = current_series(cfg)
+    cfg = series_cfg(cfg)
     part = cur["next_part"]
     saved = (cur.get("scripts") or {}).get(str(part))
     if saved:  # written in advance (`main.py story`) so the reviewed text is what gets posted
@@ -132,6 +141,7 @@ def story_text(cfg: dict) -> Path:
     """Write every remaining part of the current story now, save them for posting, and export story.md."""
     from reels.script_gen import generate_series_part
     cur = current_series(cfg)
+    cfg = series_cfg(cfg)
     plan, total = cur["plan"], len(cur["plan"]["parts"])
     scripts = dict(cur.get("scripts") or {})
     target = cfg.get("series_target_seconds", 35)
@@ -245,13 +255,21 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
 
 
 def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path | None = None,
-         series: bool = False, market: bool = False, devotional: bool = False) -> Path:
+         series: bool = False, market: bool = False, devotional: bool = False,
+         facts: bool = False) -> Path:
     from reels.render import render_reel
     from reels.voice import synthesize_all
 
     if series:  # story parts may run longer than the other Reels
+        current_series(cfg)
+        cfg = series_cfg(cfg)
         cfg = {**cfg, "max_seconds": cfg.get("series_max_seconds", cfg.get("max_seconds", 85)),
                "_period": bool(cfg.get("story_period_photos", True))}
+    if facts:  # 5 PM "did you know" Reel: short, shocking first line, made to be sent to friends
+        cfg = {**cfg, "target_seconds": cfg.get("facts_target_seconds", 28),
+               "max_seconds": cfg.get("facts_max_seconds", 40), "_facts": True}
+    if market:  # shorter market Reel (Vishnu picked the viral plan, 14 Dec)
+        cfg = {**cfg, "max_seconds": cfg.get("market_max_seconds", cfg.get("max_seconds", 85))}
     if demo:
         script, cfg = DEMO_SCRIPT, {**cfg, "voice_provider": "espeak"}
     elif sample:
@@ -436,7 +454,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "devotional", 10: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
+SLOTS = {8: "devotional", 10: "market", 11: "mixed", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
@@ -466,11 +484,45 @@ def scheduled(cfg: dict) -> None:
             and key not in (cfg.get("unpause_slots") or [])):
         print(f"Posting is paused until {paused} IST; skipping slot {key}.")
         return
+    if kind == "market" and cfg.get("market_weekdays_only", True) and now.weekday() >= 5:
+        print("The market is closed on weekends; no market Reel today.")
+        return
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
     print(f"Posting slot {key} IST ({kind})")
-    post(cfg, make(cfg, series=kind == "series", market=kind == "market", devotional=kind == "devotional"), slot=key)
+    if kind == "family":
+        post_family(cfg, slot=key)
+        return
+    post(cfg, make(cfg, series=kind == "series", market=kind == "market", devotional=kind == "devotional",
+                   facts=kind == "facts"), slot=key)
+
+
+def next_family_reel(cfg: dict) -> Path | None:
+    """2 PM family Reels are made ahead in Google Flow (needs Vishnu's PC) and committed to
+    family_queue/<NNN-name>/reel.mp4 + caption.txt. The oldest one not posted yet goes next."""
+    base = ROOT / cfg.get("family_queue_dir", "family_queue")
+    posted = {p.get("video") for p in state.load().get("posts", [])}
+    for d in sorted(base.glob("*/")) if base.is_dir() else []:
+        rel = str((d / "reel.mp4").relative_to(ROOT))
+        if (d / "reel.mp4").exists() and (d / "caption.txt").exists() and rel not in posted:
+            return d
+    return None
+
+
+def post_family(cfg: dict, slot: str | None = None) -> str | None:
+    from reels.instagram import InstagramPublisher
+    d = next_family_reel(cfg)
+    if not d:
+        print("WARNING: no ready family Reel in the queue (made in Google Flow on Vishnu's PC); nothing posted.")
+        return None
+    caption = (d / "caption.txt").read_text(encoding="utf-8")
+    print(f"Posting family Reel {d.name}")
+    media_id = InstagramPublisher(cfg).publish_reel(d / "reel.mp4", caption)
+    state.record(f"Family: {d.name}", str((d / "reel.mp4").relative_to(ROOT)), media_id, slot)
+    print(f"Published Reel, media id {media_id}")
+    share_elsewhere(cfg, d / "reel.mp4", caption)
+    return media_id
 
 
 def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
@@ -543,9 +595,11 @@ def main() -> None:
     m.add_argument("--sample", action="store_true"); m.add_argument("--voice")
     m.add_argument("--script", type=Path); m.add_argument("--series", action="store_true")
     m.add_argument("--market", action="store_true"); m.add_argument("--devotional", action="store_true")
+    m.add_argument("--facts", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
     r.add_argument("--devotional", action="store_true")
+    r.add_argument("--facts", action="store_true")
     dp = sub.add_parser("devotional-prep"); dp.add_argument("--date"); dp.add_argument("--topic")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
@@ -557,18 +611,19 @@ def main() -> None:
         if args.voice:
             cfg["voice_provider"] = args.voice
         make(cfg, demo=args.demo, sample=args.sample, script_file=args.script, series=args.series, market=args.market,
-             devotional=args.devotional)
+             devotional=args.devotional, facts=args.facts)
     elif args.cmd == "post":
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
         # A manual run inside a slot's window counts as that slot, so a late scheduled run won't post twice.
         slot = current_slot(datetime.now(ZoneInfo("Asia/Kolkata")))
-        want = "series" if args.series else "market" if args.market else "devotional" if args.devotional else "mixed"
+        want = "series" if args.series else "market" if args.market else "devotional" if args.devotional else "facts" if args.facts else "mixed"
         key = slot[0] if slot and slot[1] == want else None
         if key and state.slot_done(key):
             print(f"Slot {key} IST already posted; skipping.")
         else:
-            post(cfg, make(cfg, series=args.series, market=args.market, devotional=args.devotional), slot=key)
+            post(cfg, make(cfg, series=args.series, market=args.market, devotional=args.devotional, facts=args.facts),
+                 slot=key)
     elif args.cmd == "post-file":  # post an already-built reel (e.g. an approved preview)
         from reels.instagram import InstagramPublisher
         caption = args.caption.read_text(encoding="utf-8")
