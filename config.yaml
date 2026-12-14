@@ -57,6 +57,19 @@ series_sources:
   - "Tenali Ramakrishna stories (the witty court poet of Sri Krishnadevaraya, Vijayanagara)"
   - "Paramanandayya Sishyula Kathalu (Paramanandayya and his foolish disciples)"
 
+# ---- 8 AM devotional Reel (reels/devotional.py) ----
+# Rotates a mythology story, a Telugu-region temple fact and a seasonal special (Ayyappa Mandala season,
+# Dhanurmasam, Vaikunta Ekadasi), opens with today's computed panchangam, closes with the day's mantra.
+devotional_target_seconds: 18     # story body; with the panchangam, mantra and closing line ~30-35 s (viral length)
+devotional_caption_words: 4
+devotional_music_volume: 0.22
+devotional_image_providers: ["cloudflare", "pollinations"]
+devotional_topic: ""                # e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
+devotional_prep_date: ""            # empty = tomorrow (IST)
+devotional_gemini_clips: 4         # Gemini videos made the evening before; 3+ = fully animated Reel
+devotional_animated_shots: 0       # free Wan clips (HF ZeroGPU quota goes to the 2 PM Reel; Gemini clips from the evening prep instead)
+# Vishnu (14 Dec): free paintings + about one AI clip daily; Google Flow only on big days (Vaikunta Ekadasi, Makara Jyothi).
+
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
 # Story series: every part says which part it is, and points to the next one (no day or time, per Vishnu).
@@ -134,7 +147,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [10, 20]   # 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
+enabled_slots: [8, 10, 20]   # 8 AM devotional (Vishnu approved 14 Dec) + 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"
