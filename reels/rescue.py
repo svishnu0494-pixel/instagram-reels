@@ -125,10 +125,25 @@ BACKUP = [
 def draw(prompt: str, out: Path, cfg: dict, failed: set) -> None:
     """Draws a still and crops it to a 576x1024 portrait (Cloudflare FLUX returns squares)."""
     from PIL import Image
-    from .illustrate import draw as draw_image
+    from .illustrate import PROVIDERS
     raw = out.with_suffix(".raw.jpg")
-    name = draw_image(f"{prompt}. {LOOK}", raw, {**cfg, "story_image_providers": cfg.get(
-        "rescue_image_providers", ["cloudflare", "pollinations"])}, failed)
+    name = None
+    for name in cfg.get("rescue_image_providers", ["cloudflare", "pollinations"]):
+        if name in failed:
+            continue
+        try:
+            data = PROVIDERS[name](f"{prompt}. {LOOK}", cfg)
+            if len(data) < 10_000:
+                raise RuntimeError("image too small")
+            raw.write_bytes(data)
+            print(f"Drew {out.name} with {name}")
+            break
+        except Exception as e:  # noqa: BLE001
+            print(f"WARNING: {name} could not draw {out.name} ({str(e)[:200]})")
+            if "429" in str(e) or "quota" in str(e).lower() or "401" in str(e) or "403" in str(e):
+                failed.add(name)
+    if not raw.exists():
+        raise RuntimeError("no free image model could draw the mini rescue shot")
     im = Image.open(raw).convert("RGB")
     if name == "pollinations":  # small logo in the bottom corner
         im = im.crop((0, 0, im.width, int(im.height * 0.94)))
@@ -247,7 +262,7 @@ def make_rescue(cfg: dict) -> Path:
     script = {"title": f"Mini rescue: {p['title']}", "kind": "rescue", "plan": p,
               "caption": p["caption"], "hashtags": p["hashtags"]}
     (folder / "script.json").write_text(json.dumps(script, indent=2, ensure_ascii=False), encoding="utf-8")
-    tags = list(dict.fromkeys([t.lstrip("#") for t in p["hashtags"]] + cfg.get("rescue_hashtags", [])))
+    tags = list({t.lstrip("#").replace(" ", "").lower(): 1 for t in p["hashtags"] + cfg.get("rescue_hashtags", [])})
     tags = " ".join("#" + t.replace(" ", "") for t in tags[:cfg.get("hashtag_count", 6) + 2])
     cta = cfg.get("cta_caption", "")
     (folder / "caption.txt").write_text(f"{p['caption']}\n\n{cta}\n\n{tags}".replace("\n\n\n\n", "\n\n"),
