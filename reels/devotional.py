@@ -178,7 +178,10 @@ Rules you must follow:
 - Temple facts must be true and well documented. No invented numbers, dates, miracles or "scientists can't explain" claims.
 - Never invent or quote shlokas, mantras or song lyrics. Never mock or compare religions or deities. No superstition-based fear
   ("share or bad luck"), no promises of wealth or cures.
-- Simple, warm spoken Telugu in Telugu script, like a respected Telugu devotional storyteller. Numbers in words."""
+- Simple, warm spoken Telugu in Telugu script, like a respected Telugu devotional storyteller. Numbers in words.
+Picture (scene) rules: peaceful, uplifting devotional images only. Never show a noose, hanging rope, chains, blood, death,
+weapons pointed at anyone, or frightening figures; show danger only as a dark shadow or storm clouds and the deity's
+protecting golden light. Show each person at their true age (Markandeya, Prahlada, Dhruva and baby Hanuman are children)."""
 
 
 def _lines_for(text: str, scene: str) -> dict:
