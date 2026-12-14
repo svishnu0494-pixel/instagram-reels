@@ -279,3 +279,22 @@ def fetch_clips(topic: str) -> None:
             print(f"Downloaded animated shot {out.name} ({len(r.content) // 1024} KB)")
         except Exception as e:  # noqa: BLE001
             print(f"WARNING: could not download {out.name}: {e}")
+
+
+MOTION = ("Gentle divine motion: oil lamp flames flickering, incense smoke drifting, silk cloth and flower garlands swaying, "
+          "soft glowing light rays, subtle breathing and blinking, slow cinematic camera push-in. Calm and reverent.")
+
+
+def animate_scene(img, scene: str, out, cfg: dict):
+    """One painting -> a short animated shot (Wan 2.2 image-to-video on a free Hugging Face ZeroGPU Space),
+    filling the 9:16 frame; the render slows it gently to the length of its line."""
+    import subprocess
+    from .animate import animate_image
+    raw = out.with_name(out.stem + "_raw.mp4")
+    animate_image(img, scene.split(". divine 3D", 1)[0] + ".", raw,
+                  {**cfg, "hf_motion": MOTION, "hf_video_seconds": cfg.get("hf_video_seconds", 4)})
+    w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-vf",
+                    f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps},setsar=1",
+                    "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(out)], check=True)
+    return out

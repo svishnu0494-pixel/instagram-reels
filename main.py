@@ -208,6 +208,21 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
         except Exception as e:
             print(f"WARNING: no photo for line {i + 1} ({e}).")
             clips.append(None)
+    drawn_now = sorted(int(p.stem) for p in scenes.glob("*.jpg"))
+    n_anim = cfg.get("devotional_animated_shots", 3)
+    if n_anim and drawn_now:  # bring a few key paintings to life (free Wan 2.2 on Hugging Face ZeroGPU)
+        from reels.animate import key_scenes
+        from reels.devotional import animate_scene
+        want = [i for i in key_scenes(len(clips), n_anim) if i in drawn_now and not (cache / f"anim{i:02d}.mp4").exists()]
+        for i in want:
+            try:
+                clips[i] = animate_scene(scenes / f"{i:02d}.jpg", script["lines"][i].get("scene", ""), work / f"anim{i:02d}.mp4", cfg)
+                shutil.copy(clips[i], scenes / f"anim{i:02d}.mp4")
+                print(f"Animated line {i + 1}")
+            except Exception as e:
+                print(f"WARNING: could not animate line {i + 1} ({str(e)[:300]}); keeping the painting")
+                if "quota" in str(e).lower() or "exceeded" in str(e).lower():
+                    break
     real = [c for c in clips if c]
     if len(real) < max(3, len(clips) // 2):
         raise RuntimeError(f"Only {len(real)} visuals for {len(clips)} lines; not posting.")
