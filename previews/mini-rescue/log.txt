@@ -54,3 +54,8 @@ verify 200 {"result":{"id":"6413205ea9af665343675d221af9546f","status":"active"}
 shot0 image: cloudflare
 shot1 image: cloudflare
 shot2 image: cloudflare
+account id length 32 token length 53 hf length 37
+verify 200 {"result":{"id":"6413205ea9af665343675d221af9546f","status":"active"},"success":true,"errors":[],"messages":[{"code":10000,"message":"This API Token is valid and active","type":null}]}
+shot0 video: wan OK
+shot1 video: wan OK
+shot2 video: wan OK
