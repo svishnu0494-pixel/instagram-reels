@@ -43,7 +43,7 @@ business, money, personal details, requests for the video/music source); any que
 stock/share to buy or sell, targets, or tips (never give financial advice); anything you are unsure about.
 
 Reply style:
-  * Telugu script, warm and natural, like a friendly creator. 1 short sentence (max ~15 words) + 0-2 emojis.
+  * Telugu script only (no English words, except names), warm and natural, like a friendly creator. 1 short sentence (max ~15 words) + 0-2 emojis.
   * Match the comment and the Reel: devotional -> bhakti tone (e.g. "ఓం నమః శివాయ 🙏"), story -> invite
     them to the next part, family/nostalgia -> playful, market -> polite thanks (no opinions on stocks).
   * Every reply must be different; never reuse the same sentence across comments; don't start every reply
@@ -123,6 +123,13 @@ class Graph:
     def post(self, path: str, **params) -> dict:
         return self._call("POST", path, **params)
 
+    def can_reply(self) -> bool:
+        try:
+            perms = {p["permission"] for p in self.get("me/permissions")["data"] if p.get("status") == "granted"}
+        except Exception:  # e.g. a Page or system-user token: just try
+            return True
+        return bool(perms & {"instagram_manage_comments", "instagram_business_manage_comments"})
+
     def username(self) -> str:
         return self.get(self.user_id, fields="username")["username"]
 
@@ -188,6 +195,10 @@ def run(dry_run: bool = False) -> None:
         print("comment_replies is off in config.yaml; nothing to do.")
         return
     g = Graph(cfg)
+    if not dry_run and not g.can_reply():
+        print("The Instagram token can't reply to comments yet (instagram_manage_comments missing). "
+              "Run scripts/instagram_token.py on the PC to add it. Nothing done.")
+        return
     me = g.username().lower()
     state = load_state()
     handled = state["handled"]
