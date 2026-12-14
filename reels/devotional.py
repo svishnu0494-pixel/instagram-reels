@@ -193,7 +193,7 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
     force_topic = force_topic or cfg.get("devotional_topic") or None
     p = panchangam.today(day)
     saved = cache_dir(p["date"]) / "script.json"
-    if saved.exists() and not force_topic:  # written the evening before (main.py devotional-prep), with Gemini clips
+    if saved.exists() and (not force_topic or force_topic in saved.read_text(encoding="utf-8")):  # written the evening before (main.py devotional-prep), with Gemini clips
         import json
         print(f"Using the script prepared in {saved}")
         return json.loads(saved.read_text(encoding="utf-8"))
@@ -266,16 +266,17 @@ VIDEO_NOTE = ("Cinematic devotional 3D animation, vertical 9:16, warm golden div
               "No text, no music, no ropes, no weapons, no violence.")
 
 
-def prepare(cfg: dict, day: date) -> "Path":
+def prepare(cfg: dict, day: date, topic: str | None = None) -> "Path":
     """Evening job: writes the Reel for `day` now and lists 1-2 video prompts for Gemini (Veo) clips.
     Clips saved as devotional_cache/<day>/animNN.mp4 replace the paintings for those lines at 8 AM."""
     import json
-    script = generate_devotional_script(cfg, day)
+    script = generate_devotional_script(cfg, day, topic)
     d = cache_dir(day.isoformat())
     d.mkdir(parents=True, exist_ok=True)
     (d / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
     lines = script["lines"]
-    picks = sorted({0, max(2, len(lines) // 2)})[: cfg.get("devotional_gemini_clips", 2)]
+    n = min(cfg.get("devotional_gemini_clips", 4), len(lines))
+    picks = sorted({i * len(lines) // n for i in range(n)})  # one clip per group of lines; it covers the whole group
     md = [f"# Devotional Reel {day.isoformat()}: {script['title']}", "",
           "Make these in the Gemini app (Videos, Portrait 9:16) and save each as the named file in this folder.", ""]
     for i in picks:

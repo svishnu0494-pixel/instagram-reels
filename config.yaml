@@ -64,7 +64,9 @@ devotional_target_seconds: 26     # story body; with panchangam, mantra and the 
 devotional_caption_words: 4
 devotional_music_volume: 0.22
 devotional_image_providers: ["cloudflare", "pollinations"]
-devotional_topic: ""                # e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
+devotional_topic: "ayyappa-tiger"    # TEMP sample. e.g. "ayyappa-18-steps" to force one topic; empty = automatic rotation
+devotional_prep_date: "2026-12-14"  # TEMP sample: empty = tomorrow
+devotional_gemini_clips: 4         # Gemini videos made the evening before; 3+ = fully animated Reel
 devotional_animated_shots: 0       # free Wan clips (HF ZeroGPU quota goes to the 2 PM Reel; Gemini clips from the evening prep instead)
 # Vishnu (14 Dec): free paintings + about one AI clip daily; Google Flow only on big days (Vaikunta Ekadasi, Makara Jyothi).
 

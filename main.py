@@ -194,6 +194,10 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
     for i, l in enumerate(script["lines"]):
         out = work / f"clip{i:02d}.mp4"
         anim, still = cache / f"anim{i:02d}.mp4", cache / f"{i:02d}.jpg"
+        made = sorted(cache.glob("anim*.mp4"))
+        if not anim.exists() and len(made) >= 3:  # fully animated: each Gemini clip also covers the lines after it
+            earlier = [m for m in made if int(m.stem[4:]) <= i]
+            anim = earlier[-1] if earlier else made[0]
         if anim.exists():  # a real animated shot (Kling / Meta AI)
             print(f"Line {i + 1}: animated shot {anim.name}")
             clips.append(anim)
@@ -542,7 +546,7 @@ def main() -> None:
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
     r.add_argument("--devotional", action="store_true")
-    dp = sub.add_parser("devotional-prep"); dp.add_argument("--date")
+    dp = sub.add_parser("devotional-prep"); dp.add_argument("--date"); dp.add_argument("--topic")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
@@ -583,8 +587,8 @@ def main() -> None:
     elif args.cmd == "devotional-prep":  # evening: write tomorrow's devotional Reel + Gemini video prompts
         from datetime import date as _date
         from reels.devotional import prepare
-        day = _date.fromisoformat(args.date) if args.date else (datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(days=1)).date()
-        print(f"Prepared: {prepare(cfg, day)}")
+        day = _date.fromisoformat(args.date or cfg.get("devotional_prep_date") or "") if (args.date or cfg.get("devotional_prep_date")) else (datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(days=1)).date()
+        print(f"Prepared: {prepare(cfg, day, args.topic or cfg.get('devotional_topic') or None)}")
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)
