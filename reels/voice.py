@@ -74,6 +74,49 @@ def synthesize(text: str, out: Path, cfg: dict) -> Path:
     raise SystemExit(f"Unknown voice_provider: {provider}")
 
 
+def _best_cuts(gaps: list[tuple[float, float]], weights: list[int], total: float) -> list[float] | None:
+    """Pick one pause per line break so every line is spoken at about the same speed (characters per
+    second), preferring the long pauses Gemini is asked to leave between lines over short dramatic ones.
+    Chosen together for the whole reel, so one wrong pick early can't push every later line (and its
+    shot) out of sync, which the old nearest-pause rule did (Part 1, 14 Dec: lines at 25/10 and 32/11 cps)."""
+    import math
+    n, W = len(weights), sum(weights)
+    pts = sorted(gaps, key=lambda g: g[1])
+    m = len(pts)
+    if m < n - 1:
+        return None
+    pos = [0.0] + [mid for _, mid in pts] + [total]
+    bonus = [0.0] + [min(length, 1.2) for length, _ in pts] + [0.0]
+
+    def cost(i, a, b):  # line i spoken from pos[a] to pos[b]
+        d = pos[b] - pos[a]
+        if d < 0.3:
+            return math.inf
+        return math.log(d / (total * weights[i] / W)) ** 2
+
+    INF = math.inf
+    # best[k][b]: lowest cost for lines 0..k-1 with line k-1 ending at point b
+    best = [[INF] * (m + 2) for _ in range(n + 1)]
+    back = [[-1] * (m + 2) for _ in range(n + 1)]
+    best[0][0] = 0.0
+    for k in range(1, n + 1):
+        ends = [m + 1] if k == n else range(k, m - (n - 1 - k) + 1)
+        for b in ends:
+            for a in range(k - 1, b):
+                if best[k - 1][a] == INF:
+                    continue
+                c = best[k - 1][a] + cost(k - 1, a, b) - (0.3 * bonus[b] if k < n else 0)
+                if c < best[k][b]:
+                    best[k][b], back[k][b] = c, a
+    if best[n][m + 1] == INF:
+        return None
+    cuts, b = [], m + 1
+    for k in range(n, 1, -1):
+        b = back[k][b]
+        cuts.append(pos[b])
+    return cuts[::-1]
+
+
 def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
     """Gemini TTS for the whole reel in ONE request (free-tier limits are per request), then split into
     lines at the pauses. Falls back to splitting by text length if the pauses can't be found."""
@@ -98,20 +141,20 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
     for w in weights[:-1]:  # where each line should end if speech speed were even
         acc += w
         expected.append(total * acc / sum(weights))
-    # Snap each expected boundary to the nearest real pause (in order, each pause used once). This ignores
-    # dramatic pauses inside a line, which the old "longest pauses" rule mistook for line breaks.
-    mids = sorted(mid for _, mid in gaps)
-    cuts, j = [], 0
-    for k, e in enumerate(expected):
-        left = len(expected) - k - 1  # boundaries still to place after this one
-        cand = [m for m in mids[j:len(mids) - left] if not cuts or m > cuts[-1] + 0.4] if len(mids) - j > left else []
-        if cand:
-            best = min(cand, key=lambda m: abs(m - e))
-            if abs(best - e) < 0.35 * total / len(lines) + 1.0:
-                cuts.append(best)
-                j = mids.index(best) + 1
-                continue
-        cuts.append(max(e, (cuts[-1] + 0.4) if cuts else e))
+    cuts = _best_cuts(gaps, weights, total) if len(gaps) >= len(lines) - 1 else None
+    if cuts is None:  # too few pauses: fall back to snapping each expected boundary to the nearest pause
+        mids = sorted(mid for _, mid in gaps)
+        cuts, j = [], 0
+        for k, e in enumerate(expected):
+            left = len(expected) - k - 1
+            cand = [m for m in mids[j:len(mids) - left] if not cuts or m > cuts[-1] + 0.4] if len(mids) - j > left else []
+            if cand:
+                best = min(cand, key=lambda m: abs(m - e))
+                if abs(best - e) < 0.35 * total / len(lines) + 1.0:
+                    cuts.append(best)
+                    j = mids.index(best) + 1
+                    continue
+            cuts.append(max(e, (cuts[-1] + 0.4) if cuts else e))
     if len(gaps) < len(lines) - 1:
         print(f"WARNING: found {len(gaps)} pauses for {len(lines)} lines; some cuts are by text length")
 
