@@ -7,6 +7,7 @@
   python main.py run --series    # build + post the next part of the daily story series
   python main.py make --series   # build the next story part without posting
   python main.py run --market    # build + post the morning stocks / gold / silver update
+  python main.py run --rescue    # build + post the daily mini rescue Reel (no voice, AI-animated diorama)
   python main.py scheduled      # what the GitHub schedule runs: works out the IST slot, skips if already posted
   python main.py check           # verify Instagram credentials and posting quota
   python main.py cross-check     # verify YouTube + Facebook cross-posting setup (posts nothing)
@@ -353,7 +354,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {10: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
+SLOTS = {10: "market", 11: "mixed", 14: "rescue", 17: "mixed", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
@@ -387,7 +388,14 @@ def scheduled(cfg: dict) -> None:
         print(f"Slot {key} IST already posted; skipping.")
         return
     print(f"Posting slot {key} IST ({kind})")
-    post(cfg, make(cfg, series=kind == "series", market=kind == "market"), slot=key)
+    post(cfg, build(cfg, kind), slot=key)
+
+
+def build(cfg: dict, kind: str) -> Path:
+    if kind == "rescue":
+        from reels.rescue import make_rescue
+        return make_rescue(cfg)
+    return make(cfg, series=kind == "series", market=kind == "market")
 
 
 def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
@@ -456,9 +464,10 @@ def main() -> None:
     m = sub.add_parser("make"); m.add_argument("--demo", action="store_true")
     m.add_argument("--sample", action="store_true"); m.add_argument("--voice")
     m.add_argument("--script", type=Path); m.add_argument("--series", action="store_true")
-    m.add_argument("--market", action="store_true")
+    m.add_argument("--market", action="store_true"); m.add_argument("--rescue", action="store_true")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
+    r.add_argument("--rescue", action="store_true")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
@@ -468,18 +477,21 @@ def main() -> None:
     if args.cmd == "make":
         if args.voice:
             cfg["voice_provider"] = args.voice
-        make(cfg, demo=args.demo, sample=args.sample, script_file=args.script, series=args.series, market=args.market)
+        if args.rescue:
+            build(cfg, "rescue")
+        else:
+            make(cfg, demo=args.demo, sample=args.sample, script_file=args.script, series=args.series, market=args.market)
     elif args.cmd == "post":
         post(cfg, args.folder.resolve())
     elif args.cmd == "run":
         # A manual run inside a slot's window counts as that slot, so a late scheduled run won't post twice.
         slot = current_slot(datetime.now(ZoneInfo("Asia/Kolkata")))
-        want = "series" if args.series else "market" if args.market else "mixed"
+        want = "series" if args.series else "market" if args.market else "rescue" if args.rescue else "mixed"
         key = slot[0] if slot and slot[1] == want else None
         if key and state.slot_done(key):
             print(f"Slot {key} IST already posted; skipping.")
         else:
-            post(cfg, make(cfg, series=args.series, market=args.market), slot=key)
+            post(cfg, build(cfg, want), slot=key)
     elif args.cmd == "post-file":  # post an already-built reel (e.g. an approved preview)
         from reels.instagram import InstagramPublisher
         caption = args.caption.read_text(encoding="utf-8")

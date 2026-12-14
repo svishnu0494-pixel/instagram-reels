@@ -134,9 +134,15 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [10, 20]   # 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
+enabled_slots: [10, 14, 20]   # 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 2 PM mini rescue (Vishnu, 14 Dec) + 8 PM story
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
+# ---- Daily mini rescue Reel (2 PM IST, reels/rescue.py) ----
+# Gemini plans 3 shots, Cloudflare FLUX draws them, the free Wan Space animates them (~3 shots/day free quota;
+# a push-in on the still when it's used up). No voice: rain/fire/wind sounds + whooshes + one Telugu line per shot.
+rescue_shot_seconds: 3.5
+rescue_image_providers: ["cloudflare", "pollinations"]
+rescue_hashtags: ["minirescue", "miniatureworld", "tinyworld", "rescue", "asmr", "telugureels"]
 graph_api_version: "v27.0"
 share_to_feed: true
 hashtag_count: 6             # a few relevant tags beat 30 generic ones
