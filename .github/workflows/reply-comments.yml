@@ -4,7 +4,6 @@ on:
   schedule:
     # UTC times (IST = UTC + 5:30). Three runs in the ~90 minutes after each posting slot
     # (8 AM, 10 AM, 2 PM, 5 PM, 8 PM IST): slot +20, +50 and +80 min, plus one 10:50 PM IST sweep.
-    # Kept this thin on purpose: each run bills one Actions minute (private repo).
     - cron: "50 2,4,8,11,14 * * *"
     - cron: "20,50 3,5,9,12,15 * * *"
     - cron: "20 17 * * *"
@@ -27,6 +26,8 @@ concurrency:
 
 jobs:
   reply:
+    # Public repo: pull requests from forks never run here (no secrets, no minutes spent on strangers' code).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
