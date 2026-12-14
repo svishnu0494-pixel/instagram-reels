@@ -10,6 +10,7 @@ from pathlib import Path
 import requests
 
 from . import facebook, youtube
+from .links import footer, with_links
 from .render import duration
 
 
@@ -49,7 +50,7 @@ def crosspost(cfg: dict, video: Path, caption: str) -> dict:
             print("YouTube: skipped (YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN not set)")
         else:
             try:
-                text = _adapt(caption, cp.get("youtube_replace"))
+                text = with_links(_adapt(caption, cp.get("youtube_replace")), cfg, "youtube")
                 results["youtube_id"] = youtube.upload_short(video, text, cfg, _tags(text))
                 print(f"YouTube: uploaded https://youtube.com/shorts/{results['youtube_id']}")
             except Exception as e:  # noqa: BLE001 - never break the Instagram post
@@ -65,7 +66,7 @@ def crosspost(cfg: dict, video: Path, caption: str) -> dict:
     if cp.get("facebook", True):
         try:
             fb = facebook.FacebookPublisher(cfg)
-            text = _adapt(caption, cp.get("facebook_replace"))
+            text = with_links(_adapt(caption, cp.get("facebook_replace")), cfg, "facebook")
             results["facebook_id"] = fb.publish(video, text, duration(video))
             print(f"Facebook: posted video {results['facebook_id']}")
         except SystemExit as e:  # a missing secret
@@ -77,6 +78,8 @@ def crosspost(cfg: dict, video: Path, caption: str) -> dict:
 
 def check(cfg: dict) -> None:
     """Prints whether each platform is ready, without posting anything or showing secrets."""
+    for platform in ("instagram", "youtube", "facebook"):
+        print(f"--- {platform} caption footer ---\n{footer(cfg, platform)}\n")
     if youtube.configured():
         try:
             print(f"YouTube: OK, channel '{youtube.channel()['title']}'")

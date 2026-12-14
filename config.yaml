@@ -187,6 +187,13 @@ market_cover_title: "నేటి మార్కెట్ • బంగార�
 # ---- Cross-posting (the same Reel, after Instagram; failures never stop the Instagram post) ----
 # YouTube needs YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN (scripts/youtube_auth.py makes them).
 # Facebook uses the Page linked to Instagram via IG_ACCESS_TOKEN (or FB_PAGE_ID + FB_PAGE_TOKEN).
+# "Follow us here too" lines at the end of every caption (Vishnu, 14 Dec): Instagram shows the YouTube
+# and Facebook names (links aren't clickable there); YouTube and Facebook get the full URLs.
+# Channel/Page links are looked up automatically; set youtube_url / facebook_url to override.
+social_links:
+  enabled: true
+  instagram: "vishnus_talks"
+  header: "🔔 మమ్మల్ని ఇక్కడ కూడా ఫాలో అవ్వండి:"
 crosspost:
   youtube: true
   facebook: true
