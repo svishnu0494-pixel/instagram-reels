@@ -81,3 +81,68 @@ def add_effects(audio: Path, out: Path, lines: list[str], durations: list[float]
     except Exception as e:  # never lose a post over an effect
         print(f"Sound effects skipped: {e}")
         return audio
+
+
+# ---- Story background sounds (made once with sfxwright, https://github.com/m4bwav/sfxwright, MIT) ----
+# A quiet seamless bed under the whole story (night: wind + crickets; lamp/fire: crackle + wind; else soft
+# wind), plus a door creak or a few footsteps on the lines that mention them. Chosen from the Telugu script.
+NIGHT_WORDS = ["రాత్రి", "చీకటి", "అర్ధరాత్రి", "చంద్రు", "వెన్నెల", "నిద్ర", "night", "midnight", "dark"]
+FIRE_WORDS = ["దీపం", "దీపాలు", "నిప్పు", "మంట", "పొయ్యి", "కాగడా", "lamp", "fire", "torch"]
+DOOR_WORDS = ["తలుపు", "ద్వారం", "door"]
+STEP_WORDS = ["అడుగు", "నడిచ", "నడుస్త", "పరుగ", "దొంగచాటు", "footstep", "walk", "tiptoe"]
+
+
+def _hits(text: str, words: list[str]) -> int:
+    t = text.lower()
+    return sum(t.count(w) for w in words)
+
+
+def pick_ambience(lines: list[str]) -> Path:
+    text = " ".join(lines)
+    night, fire = _hits(text, NIGHT_WORDS), _hits(text, FIRE_WORDS)
+    if night and night >= fire:
+        name = "ambience_night.wav"
+    elif fire:
+        name = "ambience_fire.wav"
+    else:
+        name = "ambience_day.wav"
+    return SFX_DIR / name
+
+
+def add_ambience(audio: Path, out: Path, lines: list[str], durations: list[float], cfg: dict) -> Path:
+    """Mixes the story background bed and accents into `audio`. Returns `out`, or `audio` if off or failed."""
+    if not cfg.get("ambience"):
+        return audio
+    try:
+        bed = pick_ambience(lines)
+        bed_vol = float(cfg.get("ambience_volume", 0.3))
+        acc_vol = float(cfg.get("ambience_accent_volume", 0.35))
+        accents: list[tuple[Path, float]] = []
+        t, doors, steps = 0.0, 0, 0
+        for line, d in zip(lines, durations):
+            if doors < 2 and _hits(line, DOOR_WORDS) and (SFX_DIR / "door_creak.wav").exists():
+                accents.append((SFX_DIR / "door_creak.wav", t + 0.3))
+                doors += 1
+            elif steps < 2 and _hits(line, STEP_WORDS) and (SFX_DIR / "footsteps.wav").exists():
+                accents.append((SFX_DIR / "footsteps.wav", t + 0.2))
+                steps += 1
+            t += d
+        total = sum(durations)
+        cmd = ["ffmpeg", "-y", "-i", str(audio), "-stream_loop", "-1", "-i", str(bed)]
+        parts = [f"[1:a]aresample=48000,volume={bed_vol:.3f},afade=t=in:d=1.5,"
+                 f"afade=t=out:st={max(0.0, total - 2):.2f}:d=2[bed]"]
+        labels = ["[0:a]", "[bed]"]
+        for i, (f, start) in enumerate(accents, 2):
+            cmd += ["-i", str(f)]
+            ms = int(start * 1000)
+            parts.append(f"[{i}:a]aresample=48000,volume={acc_vol:.3f},adelay={ms}|{ms}[x{i}]")
+            labels.append(f"[x{i}]")
+        graph = ";".join(parts) + ";" + "".join(labels) + \
+            f"amix=inputs={len(labels)}:normalize=0:duration=first:dropout_transition=0,alimiter=limit=0.95[a]"
+        cmd += ["-filter_complex", graph, "-map", "[a]", "-ar", "48000", "-ac", "2", str(out)]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        print(f"Story ambience: {bed.stem}, {len(accents)} accents")
+        return out
+    except Exception as e:  # never lose a post over background sound
+        print(f"Story ambience skipped: {e}")
+        return audio

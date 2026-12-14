@@ -297,6 +297,9 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         # always match what's being said (2-word chunks drifted against the pauses)
         rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
         rcfg["particles"] = cfg.get("story_particles", True)
+    if script.get("series") and cfg.get("story_ambience", True):
+        rcfg["ambience"] = True  # quiet wind / crickets / fire bed + door creak and footsteps (reels/sfx.py)
+        rcfg["ambience_volume"] = cfg.get("story_ambience_volume", 0.3)
     if script.get("series") and cfg.get("story_music"):
         from reels.music_gen import make_track
         rcfg["music_track"] = str(make_track(work / "story_music.wav", seconds=120))
