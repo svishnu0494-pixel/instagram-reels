@@ -198,8 +198,12 @@ early cues suggest for today.
 Strict rules:
 - Report only the numbers given to you; never invent or estimate a figure.
 - The outlook is about cues, never certainty: say what GIFT Nifty, global markets, crude, the rupee and FII flows
-  point to ("cues suggest a positive start", "could stay in focus"), with the reason. Never say the market or a stock
-  WILL go up or down.
+  point to ("GIFT Nifty indicates a higher start", "could stay in focus"), with the reason. Never say the market or a stock
+  WILL go up or down, and never call it a prediction.
+- Always give GIFT Nifty with its number and the time it was seen (e.g. "GIFT Nifty around 26,050 at 7:30 AM, about
+  60 points above Friday's close"). If no GIFT Nifty figure from this morning is given, don't talk about the open.
+- If the cues disagree (e.g. GIFT Nifty up but crude rising, FIIs selling or Asia weak), say the cues are mixed and
+  name both sides; don't pick a direction. Add one short line that the opening can differ from GIFT Nifty's signal.
 - No buy/sell/hold calls, no price targets, no stock tips. Calm, plain language.
 - Say clearly which date the last close is from (e.g. Friday's close on a Monday).
 - The last spoken line says this is information only, not financial advice.
@@ -238,8 +242,9 @@ def fetch_market_data(cfg: dict, today: str) -> str:
             "1. The latest close and daily % change of Nifty 50 and Sensex (say which date the close is from).\n"
             "2. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in rupees vs yesterday.\n"
             "3. The top 2 Nifty 50 gainers and top 2 losers of the last session with their % change, and why if reported.\n"
-            "4. This morning's early cues for Indian markets: GIFT Nifty level and what it indicates for Nifty's open (points "
-            "and direction vs the last Nifty close), the last close % change of Dow Jones, S&P 500 and Nasdaq, how Asian markets "
+            "4. This morning's early cues for Indian markets: GIFT Nifty's latest level THIS MORNING (with the IST time of "
+            "that quote; use only a quote from today after 6 AM IST, else null) and what it indicates for Nifty's open "
+            "(points and direction vs the last Nifty close), the last close % change of Dow Jones, S&P 500 and Nasdaq, how Asian markets "
             "(Nikkei, Hang Seng) are trading this morning, Brent crude price and change, USD/INR, and FII and DII net buying/"
             "selling in crore rupees for the last session.\n"
             "5. Two or three Indian stocks likely to be in focus today because of fresh news (results, orders, deals, "
@@ -249,7 +254,8 @@ def fetch_market_data(cfg: dict, today: str) -> str:
             "\"sensex\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, \"gold_24k_10g_inr\": n, "
             "\"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, \"silver_change_inr\": n, "
             "\"gainers\": [{\"name\": \"...\", \"change_pct\": n}], \"losers\": [{\"name\": \"...\", \"change_pct\": n}], "
-            "\"gift_nifty\": {\"level\": n, \"indication\": \"e.g. 80 points higher start\"}, "
+            "\"gift_nifty\": {\"level\": n, \"time_ist\": \"e.g. 7:35 AM\", \"indication\": \"e.g. 80 points higher start\"}, "
+            "\"key_events_today\": [\"e.g. CPI inflation data at 4 PM\"], "
             "\"us_markets\": {\"dow_pct\": n, \"sp500_pct\": n, \"nasdaq_pct\": n}, \"asia\": \"...\", "
             "\"brent_usd\": n, \"brent_change_pct\": n, \"usd_inr\": n, \"fii_net_cr\": n, \"dii_net_cr\": n, "
             "\"stocks_in_focus\": [{\"name\": \"...\", \"reason\": \"...\"}], "
@@ -289,10 +295,11 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     prompt = (
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's morning market Reel in this order: "
-        "1) hook: the single most interesting thing (yesterday's big move or today's strongest cue); "
+        "1) hook: the single most interesting fact from the last session (not a forecast); "
         "2) LAST SESSION: how Nifty and Sensex closed (with the date), the top gainer and top loser with why; "
-        "3) TODAY'S CUES: what GIFT Nifty indicates for the open, US and Asian markets, crude and the rupee, FII/DII flows, "
-        "and what these together suggest for today (as cues, not certainty); "
+        "3) TODAY'S CUES: GIFT Nifty with its number and time and what it indicates for the open, US and Asian markets, "
+        "crude and the rupee, FII/DII flows, any key event today; then whether the cues agree or are mixed (as an "
+        "indication, not a forecast), and one short line that the open can differ from these signals; "
         "4) STOCKS IN FOCUS: two stocks that could be active today and why; "
         "5) gold (24K and 22K per 10 grams) and silver (per kg) in one or two lines; "
         "6) the closing line. Skip any item whose data is null. About 60 seconds, 11-15 lines, hard limit 80 seconds. "
@@ -301,9 +308,10 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "
         "footage_query must match the line: gold lines 'gold jewellery' or 'gold bars', silver lines 'silver coins' or 'silver bars', "
         "index lines 'stock market chart' or 'mumbai stock exchange', others 'mumbai skyline' or similar. "
-        f"Caption: yesterday's close and today's cue in 2-3 short lines with the key numbers (digits are fine in the caption), then the stocks in focus, then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
+        f"Caption: yesterday's close and today's cue (GIFT Nifty number and time, said as an indication) in 2-3 short lines with the key numbers (digits are fine in the caption), then the stocks in focus, then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
         "sources: the source site names."
     )
+    print(f"Market data used:\n{data}")  # kept in the run log so each Reel's numbers can be checked later
     script = _ask(cfg, MARKET_SYSTEM, prompt, _market_schema())
     script["title"] = f"Market update {today}"
     script["market_data"] = data
