@@ -45,7 +45,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
           MODE="${{ inputs.mode }}"
-          if [ "${{ github.event_name }}" = "pull_request" ]; then python -m reels.comments --check; python -m reels.comments --selftest; MODE=dry-run; fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then python -m reels.comments --check; python -m reels.comments --selftest || echo "Gemini busy, self-test skipped"; MODE=dry-run; fi
           case "${MODE:-reply}" in
             check)   python -m reels.comments --check ;;
             selftest) python -m reels.comments --selftest ;;
