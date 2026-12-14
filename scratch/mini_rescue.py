@@ -64,7 +64,7 @@ for i, (scene, motion) in enumerate(SHOTS):
         continue
     for attempt in range(4):
       if img.exists() and attempt == 0 and str(i) not in os.environ.get("REDRAW", ""): break
-      time.sleep(50)
+      time.sleep(50 if attempt else 1)
       for name, fn in [("cloudflare", img_cloudflare), ("pollinations", img_pollinations)]:
         try:
             data = fn(f"{scene}. {LOOK}")
