@@ -77,3 +77,4 @@ for i, (scene, motion) in enumerate(SHOTS):
         continue
       break
 log.close()
+# animate 1797246669
