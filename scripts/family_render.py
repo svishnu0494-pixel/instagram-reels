@@ -1,0 +1,118 @@
+"""Render a 2 PM family Reel from 4+ Google Flow clips (360x640, 4 s each).
+
+  python scripts/family_render.py OUT_DIR "hook line 1\\Nline 2" "end line 1\\Nline 2" shot1.mp4 shot2.mp4 ... [--crop 2]
+
+Writes OUT_DIR/reel.mp4 (720x1280): clips upscaled, the clips' own sounds + an original playful
+marimba tune, a Telugu hook at the top for the first 3 s and a share/follow line for the last 3 s.
+--crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
+caption.txt is written by hand next to it."""
+import subprocess
+import sys
+import tempfile
+import wave
+from pathlib import Path
+
+import numpy as np
+
+SR = 44100
+
+
+def playful_music(path: Path, secs: float) -> None:
+    """Original bouncy marimba + bass loop (C major pentatonic), generated from scratch."""
+    rng, beat, n = np.random.default_rng(3), 60 / 112, int(secs * SR)
+    out = np.zeros(n)
+
+    def note(f, d, amp, kind):
+        t = np.arange(int(d * SR)) / SR
+        if kind == "mar":
+            s = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(8 * np.pi * f * t) * np.exp(-t * 30)) * np.exp(-t * 7)
+        elif kind == "pluck":
+            s = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 12)
+        else:
+            s = np.sin(2 * np.pi * f * t) * np.exp(-t * 4)
+        s[:200] *= np.linspace(0, 1, 200)
+        return amp * s
+
+    def put(s, at):
+        i = int(at * SR)
+        if i < n:
+            e = min(n, i + len(s))
+            out[i:e] += s[:e - i]
+
+    c = 261.63
+    pent = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2]
+    roots = [1, 5 / 6, 2 / 3, 3 / 4]  # C Am F G
+    mel = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 4, 5, 7, 5, 4, 2, 3, 4, 5, 4, 2, 1, 2, 0, 4, 5, 7, 6, 5, 4, 2, 4]
+    t, i = 0.0, 0
+    while t < secs:
+        r = c / 2 * roots[int(t / (4 * beat)) % 4]
+        put(note(r, beat * 0.9, 0.35, "bass"), t)
+        if i % 2 == 0:
+            put(note(r * 2, beat * 0.5, 0.12, "pluck"), t + beat / 2)
+        if rng.random() > 0.15:
+            put(note(c * 2 * pent[mel[i % len(mel)]], beat * 0.9, 0.22, "mar"), t)
+        t += beat / 2
+        i += 1
+    f = int(1.5 * SR)
+    out[-f:] *= np.linspace(1, 0, f)
+    out = out / np.abs(out).max() * 0.7
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((out * 32767).astype(np.int16).tobytes())
+
+
+ASS = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Top,Noto Sans Telugu,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,5,2,8,40,40,110,1
+Style: End,Noto Sans Telugu,46,&H0000FFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,5,2,2,40,40,170,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:03.20,Top,,0,0,0,,{{\\fad(150,250)}}{hook}
+Dialogue: 0,{end_start},{end_end},End,,0,0,0,,{{\\fad(250,0)}}{end}\\N{{\\c&HFFFFFF&}}షేర్ చేయండి • ఫాలో అవ్వండి
+"""
+
+
+def ts(s: float) -> str:
+    return f"0:{int(s // 60):02d}:{s % 60:05.2f}"
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    crop = set()
+    while "--crop" in args:
+        k = args.index("--crop"); crop.add(int(args[k + 1])); del args[k:k + 2]
+    out_dir, hook, end, shots = Path(args[0]), args[1], args[2], args[3:]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    total = 0.0
+    for s in shots:
+        total += float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                                "-of", "csv=p=0", s]).strip())
+    tmp = Path(tempfile.mkdtemp())
+    playful_music(tmp / "music.wav", total)
+    (tmp / "t.ass").write_text(ASS.format(hook=hook, end=end, end_start=ts(total - 3.1), end_end=ts(total)), encoding="utf-8")
+    inputs, chains, cat = [], [], ""
+    for i, s in enumerate(shots):
+        inputs += ["-i", s]
+        pre = "crop=270:480:30:150," if (i + 1) in crop else ""
+        chains.append(f"[{i}:v]{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30[v{i}]")
+        cat += f"[v{i}][{i}:a]"
+    m = len(shots)
+    fc = (";".join(chains) + f";{cat}concat=n={m}:v=1:a=1[v][a];"
+          f"[v]unsharp=5:5:0.6,eq=saturation=1.05,ass={tmp / 't.ass'}[vo];"
+          f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4[mu];"
+          "[ca][mu]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[ao]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"), "-filter_complex", fc,
+                    "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
+                    str(out_dir / "reel.mp4")], check=True)
+    print(f"Wrote {out_dir / 'reel.mp4'} ({total:.1f} s)")
+
+
+if __name__ == "__main__":
+    main()

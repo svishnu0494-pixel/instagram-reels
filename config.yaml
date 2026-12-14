@@ -146,7 +146,9 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [10, 17, 20]   # 10 AM market (weekdays) + 5 PM did-you-know facts + 8 PM story (viral plan, 14 Dec)
+enabled_slots: [10, 14, 17, 20]   # 10 AM market (weekdays) + 2 PM family Reel + 5 PM did-you-know facts + 8 PM story (viral plan, 14 Dec)
+# 2 PM family Reels (Chinni, Thatha, Amma, Nanna) are made ahead in Google Flow and committed here; oldest unposted goes next.
+family_queue_dir: "family_queue"
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"

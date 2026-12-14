@@ -370,7 +370,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {10: "market", 11: "mixed", 14: "mixed", 17: "facts", 20: "series", 22: "mixed"}
+SLOTS = {10: "market", 11: "mixed", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
@@ -407,7 +407,37 @@ def scheduled(cfg: dict) -> None:
         print(f"Slot {key} IST already posted; skipping.")
         return
     print(f"Posting slot {key} IST ({kind})")
+    if kind == "family":
+        post_family(cfg, slot=key)
+        return
     post(cfg, make(cfg, series=kind == "series", market=kind == "market", facts=kind == "facts"), slot=key)
+
+
+def next_family_reel(cfg: dict) -> Path | None:
+    """2 PM family Reels are made ahead in Google Flow (needs Vishnu's PC) and committed to
+    family_queue/<NNN-name>/reel.mp4 + caption.txt. The oldest one not posted yet goes next."""
+    base = ROOT / cfg.get("family_queue_dir", "family_queue")
+    posted = {p.get("video") for p in state.load().get("posts", [])}
+    for d in sorted(base.glob("*/")) if base.is_dir() else []:
+        rel = str((d / "reel.mp4").relative_to(ROOT))
+        if (d / "reel.mp4").exists() and (d / "caption.txt").exists() and rel not in posted:
+            return d
+    return None
+
+
+def post_family(cfg: dict, slot: str | None = None) -> str | None:
+    from reels.instagram import InstagramPublisher
+    d = next_family_reel(cfg)
+    if not d:
+        print("WARNING: no ready family Reel in the queue (made in Google Flow on Vishnu's PC); nothing posted.")
+        return None
+    caption = (d / "caption.txt").read_text(encoding="utf-8")
+    print(f"Posting family Reel {d.name}")
+    media_id = InstagramPublisher(cfg).publish_reel(d / "reel.mp4", caption)
+    state.record(f"Family: {d.name}", str((d / "reel.mp4").relative_to(ROOT)), media_id, slot)
+    print(f"Published Reel, media id {media_id}")
+    share_elsewhere(cfg, d / "reel.mp4", caption)
+    return media_id
 
 
 def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
