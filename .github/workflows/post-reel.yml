@@ -24,7 +24,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
+        options: [mixed, market, devotional, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -59,6 +59,7 @@ jobs:
           case "$KIND" in
             market) echo "flag=--market" >> "$GITHUB_OUTPUT" ;;
             series) echo "flag=--series" >> "$GITHUB_OUTPUT" ;;
+            devotional) echo "flag=--devotional" >> "$GITHUB_OUTPUT" ;;
             *)      echo "flag=" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "Making: ${KIND:-mixed}"

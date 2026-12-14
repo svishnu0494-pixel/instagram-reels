@@ -57,6 +57,15 @@ series_sources:
   - "Tenali Ramakrishna stories (the witty court poet of Sri Krishnadevaraya, Vijayanagara)"
   - "Paramanandayya Sishyula Kathalu (Paramanandayya and his foolish disciples)"
 
+# ---- 8 AM devotional Reel (reels/devotional.py) ----
+# Rotates a mythology story, a Telugu-region temple fact and a seasonal special (Ayyappa Mandala season,
+# Dhanurmasam, Vaikunta Ekadasi), opens with today's computed panchangam, closes with the day's mantra.
+devotional_target_seconds: 40     # story body; with panchangam, mantra and the closing line ~55-60 s
+devotional_caption_words: 4
+devotional_music_volume: 0.22
+devotional_image_providers: ["cloudflare", "pollinations"]
+devotional_topic: "ayyappa-18-steps"   # TEMP for Vishnu's sample; empty = automatic rotation
+
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
 cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
 # Story series: every part says which part it is, and points to the next one (no day or time, per Vishnu).
