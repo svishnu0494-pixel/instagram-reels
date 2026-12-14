@@ -121,7 +121,7 @@ def series_cfg(cfg: dict) -> dict:
     target = (state.series() or {}).get("target_seconds")
     if not target:
         return cfg
-    return {**cfg, "series_target_seconds": target, "series_max_seconds": target + 15}
+    return {**cfg, "series_target_seconds": target, "series_max_seconds": min(target + 15, cfg.get("reel_max_seconds", 85))}  # Instagram Reels API: 90 s max
 
 
 def series_script(cfg: dict) -> dict:
