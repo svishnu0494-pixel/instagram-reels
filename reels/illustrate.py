@@ -121,8 +121,7 @@ def _cloudflare(prompt: str, cfg: dict) -> bytes:
     model = cfg.get("cloudflare_image_model", "@cf/black-forest-labs/flux-1-schnell")
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}", timeout=180,
                       headers={"Authorization": f"Bearer {token}"},
-                      json={"prompt": prompt[:2000] + ". Main characters centred in the frame.", "steps": 8,
-                            "seed": cfg.get("_seed", 42)})
+                      json={"prompt": prompt[:2000] + ". Main characters centred in the frame.", "steps": 8})
     if r.status_code == 429:
         raise RuntimeError("Cloudflare 429 quota")
     r.raise_for_status()

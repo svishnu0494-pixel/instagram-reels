@@ -77,6 +77,14 @@ def add_cta(script: dict, cfg: dict) -> dict:
         script["cta_caption"] = cfg.get("cta_series_final_caption") or cfg.get("cta_caption")
     else:
         line = cfg.get("cta_line")
+    if s and s["part"] > 1 and cfg.get("cta_series_back_line"):  # Part 2+: point new viewers to the earlier parts
+        earlier = f"పార్ట్ 1" if s["part"] == 2 else f"పార్ట్ 1 నుంచి {s['part'] - 1}"
+        if line:
+            line = cfg["cta_series_back_line"].format(earlier=earlier) + " " + line
+        script["cta_screen_sub"] = cfg.get("cta_series_back_screen", "").format(earlier=earlier)
+        back = cfg.get("cta_series_back_caption", "").format(earlier=earlier)
+        if back:
+            script["cta_caption"] = back + "\n" + (script.get("cta_caption") or cfg.get("cta_caption", ""))
     if line and not script.get("cta_added"):
         query = (cfg.get("cta_series_footage_query", "ancient temple oil lamp") if s
                  else cfg.get("cta_footage_query", "smartphone social media"))
@@ -151,6 +159,23 @@ def story_text(cfg: dict) -> Path:
     return out
 
 
+def _flow_clips(cfg: dict, script: dict) -> list[Path] | None:
+    """Animated clips made by hand (e.g. Google Flow) for this story part: story_clips/part-N/shot-01.mp4 ...
+    One clip per script line, in order. Missing or too few clips = None (photos as usual)."""
+    se = script.get("series")
+    base = cfg.get("story_clips_dir")
+    if not se or not base:
+        return None
+    d = ROOT / base / f"part-{se['part']}"
+    shots = sorted(d.glob("shot-*.mp4")) if d.is_dir() else []
+    n = len(script["lines"])
+    if len(shots) < n - (1 if script.get("cta_added") else 0):
+        if shots:
+            print(f"WARNING: only {len(shots)} clips in {d} for {n} lines; using photos instead.")
+        return None
+    return [shots[min(i, len(shots) - 1)] for i in range(n)]  # the closing call-to-action line reuses the last shot
+
+
 def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path | None = None,
          series: bool = False, market: bool = False) -> Path:
     from reels.render import render_reel
@@ -210,7 +235,11 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 
     print("Fetching footage...")
     clips, drawn = [], 0
-    if demo:
+    flow = _flow_clips(cfg, script)
+    if flow:
+        print(f"Using {len(flow)} ready-made story clips from {flow[0].parent}")
+        clips = flow
+    elif demo:
         clips = [demo_clip(i, work / f"clip{i:02d}.mp4") for i in range(len(lines))]
     else:
         from reels.footage import fetch_clip
@@ -254,7 +283,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             credits.append(credit)
             if name and name not in photographers:
                 photographers.append(name)
-        if len(real) < max(3, len(script["lines"]) // 2):
+        # Unsplash allows 50 calls an hour shared by every build; reuse photos rather than miss a slot
+        if len(real) < 3:
             raise RuntimeError(f"Only {len(real)} photos for {len(script['lines'])} lines; not posting a reel "
                                "with this few visuals (the next scheduled try will).")
         clips = [c or real[i % len(real)] for i, c in enumerate(clips)]
@@ -274,6 +304,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     rcfg = dict(cfg)
     if script.get("cta_screen"):
         rcfg["cta_screen"] = script["cta_screen"]
+    if script.get("cta_screen_sub"):
+        rcfg["cta_screen_sub"] = script["cta_screen_sub"]
     if cfg.get("cover_thumb_offset_ms") is not None:  # cover / thumbnail title
         se = script.get("series")
         title = (se["title"] if se else None) or script.get("cover_title") or (
@@ -290,6 +322,12 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             rcfg.pop("cover_part", None)
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
+    if flow:  # animated clips (Google Flow): the scene is the star, no presenter, captions low
+        rcfg["presenter"] = False
+        rcfg["particles"] = False
+        rcfg["fit_clips"] = True
+        rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
+        rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
     if script.get("series") and cfg.get("story_illustrations") and drawn:
         rcfg["presenter"] = False  # the drawn scene is the star; captions go under it
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
@@ -315,16 +353,18 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
+SLOTS = {10: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
 def current_slot(now: datetime) -> tuple[str, str] | None:
+    # windows can overlap (10 and 11 AM): pick the nearest slot hour
+    best = None
     for hour, kind in SLOTS.items():
         at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-        if at - EARLY <= now <= at + LATE:
-            return f"{at:%Y-%m-%d %H:00}", kind
-    return None
+        if at - EARLY <= now <= at + LATE and (best is None or abs(now - at) < abs(now - best[0])):
+            best = (at, kind)
+    return (f"{best[0]:%Y-%m-%d %H:00}", best[1]) if best else None
 
 
 def scheduled(cfg: dict) -> None:

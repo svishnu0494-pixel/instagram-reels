@@ -193,20 +193,20 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
 
 
 # ---------------- Morning markets post (live data via Claude web search) ----------------
-MARKET_SYSTEM = """You write a daily morning market Reel for Indian viewers: what happened in the last session, and what the
-early cues suggest for today.
+MARKET_SYSTEM = """You write a 10 AM market Reel for Indian viewers: how the market actually opened today and how the
+first 45 minutes went, using live numbers.
 Strict rules:
-- Report only the numbers given to you; never invent or estimate a figure.
-- The outlook is about cues, never certainty: say what GIFT Nifty, global markets, crude, the rupee and FII flows
-  point to ("cues suggest a positive start", "could stay in focus"), with the reason. Never say the market or a stock
-  WILL go up or down.
-- No buy/sell/hold calls, no price targets, no stock tips. Calm, plain language.
-- Say clearly which date the last close is from (e.g. Friday's close on a Monday).
+- Report only the numbers given to you; never invent or estimate a figure. Say the time the numbers are from
+  (e.g. "at 9:55 AM").
+- Describe what IS happening (opened higher, slipped, recovered), never what WILL happen. No predictions.
+- Sectors and stocks are reported as data: what is moving and by how much, with the reason only if the news gives one.
+- No buy/sell/hold calls, no "good for trading", no price targets, no tips (SEBI rules on unregistered advice). Frame
+  movers as "what's moving", never "what to buy". Calm, plain language.
 - The last spoken line says this is information only, not financial advice.
 Respect Instagram's Community Guidelines."""
 
 
-CARD_KINDS = ["none", "summary", "indices", "gold", "silver"]
+CARD_KINDS = ["none", "summary", "indices", "sectors", "gold", "silver"]
 
 
 def _market_schema() -> dict:
@@ -216,7 +216,7 @@ def _market_schema() -> dict:
     item["properties"]["card"] = {
         "type": "string", "enum": CARD_KINDS,
         "description": "On-screen info card for this line: summary = bar chart of today's % moves (use on the hook), "
-                       "indices = Nifty/Sensex card, gold = India gold price card, silver = India silver price card, none = photo only",
+                       "indices = Nifty/Sensex card, sectors = bar chart of sector % moves, gold = India gold price card, silver = India silver price card, none = photo only",
     }
     item["required"] = item["required"] + ["card"]
     return schema
@@ -234,26 +234,31 @@ def _parse_json(text: str) -> dict:
 def fetch_market_data(cfg: dict, today: str) -> str:
     """Looks up the latest Indian market numbers with a web-search-grounded model. Returns JSON text."""
     question = (
-            f"Today is {today} (India time). Using web search on reliable financial news sites, find:\n"
-            "1. The latest close and daily % change of Nifty 50 and Sensex (say which date the close is from).\n"
-            "2. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in rupees vs yesterday.\n"
-            "3. The top 2 Nifty 50 gainers and top 2 losers of the last session with their % change, and why if reported.\n"
-            "4. This morning's early cues for Indian markets: GIFT Nifty level and what it indicates for Nifty's open (points "
-            "and direction vs the last Nifty close), the last close % change of Dow Jones, S&P 500 and Nasdaq, how Asian markets "
-            "(Nikkei, Hang Seng) are trading this morning, Brent crude price and change, USD/INR, and FII and DII net buying/"
-            "selling in crore rupees for the last session.\n"
-            "5. Two or three Indian stocks likely to be in focus today because of fresh news (results, orders, deals, "
-            "regulatory news), with the one-line reason.\n"
-            "Cross-check numbers across at least two sources. Reply with JSON only, exactly these keys (numbers as plain "
-            "numbers, null if not found): {\"nifty\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, "
-            "\"sensex\": {\"close\": n, \"change_pct\": n, \"date\": \"...\"}, \"gold_24k_10g_inr\": n, "
-            "\"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, \"silver_change_inr\": n, "
-            "\"gainers\": [{\"name\": \"...\", \"change_pct\": n}], \"losers\": [{\"name\": \"...\", \"change_pct\": n}], "
-            "\"gift_nifty\": {\"level\": n, \"indication\": \"e.g. 80 points higher start\"}, "
-            "\"us_markets\": {\"dow_pct\": n, \"sp500_pct\": n, \"nasdaq_pct\": n}, \"asia\": \"...\", "
-            "\"brent_usd\": n, \"brent_change_pct\": n, \"usd_inr\": n, \"fii_net_cr\": n, \"dii_net_cr\": n, "
-            "\"stocks_in_focus\": [{\"name\": \"...\", \"reason\": \"...\"}], "
-            "\"movers\": [\"...\"], \"notes\": \"...\", \"sources\": [\"url\"]}")
+            f"Today is {today} (India time). The Indian market opened at 9:15 AM IST. Using web search on live market "
+            "blogs and reliable financial news sites (prefer pages updated in the last 30 minutes), find:\n"
+            "1. Nifty 50 and Sensex: the previous close (with its date), today's opening level, and the latest level with "
+            "its IST time and % change vs the previous close.\n"
+            "2. Sector performance right now: the NSE sector indices (Nifty Bank, IT, Auto, Pharma, FMCG, Metal, Realty, "
+            "Energy, PSU Bank, Media...) with their % change.\n"
+            "3. Biggest movers so far today: top 3 Nifty 50 gainers and top 3 losers with % change, and stocks with unusually "
+            "high volume, with the news reason if reported.\n"
+            "4. Market breadth (advances vs declines) and India VIX change if available; FII/DII net flows of the last "
+            "session in crore rupees; Brent crude and USD/INR now; any key event later today (data releases etc.).\n"
+            "5. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in "
+            "rupees vs yesterday.\n"
+            "Use only today's live data for 1-3 (else null). Cross-check across at least two sources. Reply with JSON only, "
+            "exactly these keys (numbers as plain numbers, null if not found; \"close\" means the latest level now): "
+            "{\"as_of_ist\": \"e.g. 9:58 AM\", "
+            "\"nifty\": {\"prev_close\": n, \"prev_date\": \"...\", \"open\": n, \"close\": n, \"change_pct\": n}, "
+            "\"sensex\": {\"prev_close\": n, \"prev_date\": \"...\", \"open\": n, \"close\": n, \"change_pct\": n}, "
+            "\"sectors\": [{\"name\": \"Nifty IT\", \"change_pct\": n}], "
+            "\"gainers\": [{\"name\": \"...\", \"change_pct\": n, \"reason\": \"...\"}], "
+            "\"losers\": [{\"name\": \"...\", \"change_pct\": n, \"reason\": \"...\"}], "
+            "\"volume_movers\": [{\"name\": \"...\", \"change_pct\": n, \"note\": \"...\"}], "
+            "\"advances\": n, \"declines\": n, \"india_vix_pct\": n, \"fii_net_cr\": n, \"dii_net_cr\": n, "
+            "\"brent_usd\": n, \"usd_inr\": n, \"key_events_today\": [\"...\"], "
+            "\"gold_24k_10g_inr\": n, \"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, "
+            "\"silver_change_inr\": n, \"notes\": \"...\", \"sources\": [\"url\"]}")
     if cfg.get("script_provider", "gemini") == "gemini":
         from .config import env
         from .gemini import search
@@ -284,26 +289,52 @@ def _strip_fence(text: str) -> str:
     return text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
 
 
+def _repair_json(cfg: dict, text: str) -> str:
+    """The web-search answer is sometimes almost-JSON (a missing bracket or comma). Ask for the same data back as
+    valid JSON so the cards and charts still get their numbers."""
+    msg = ("Rewrite the following as one valid JSON object with exactly the same keys and values. Fix only the JSON "
+           "syntax; do not add, drop or change any data. Reply with the JSON only.\n\n" + text)
+    try:
+        from .config import env
+        if cfg.get("script_provider", "gemini") == "gemini" and env("GEMINI_API_KEY", required=False):
+            from .gemini import ask_text
+            fixed = _strip_fence(ask_text(cfg.get("gemini_model", "gemini-3.8-flash"), msg))
+        else:
+            raise RuntimeError("no Gemini")
+    except Exception:
+        r = anthropic.Anthropic().messages.create(model=cfg["claude_model"], max_tokens=6000,
+                                                  messages=[{"role": "user", "content": msg}])
+        fixed = _strip_fence(next(b.text for b in r.content if b.type == "text"))
+    return fixed if _parse_json(fixed) else text
+
+
 def generate_market_script(cfg: dict, today: str) -> dict:
     data = fetch_market_data(cfg, today)
+    if not _parse_json(data):
+        print("WARNING: market data was not valid JSON; repairing it.")
+        data = _repair_json(cfg, data)
+        print("Market data repaired." if _parse_json(data) else "WARNING: could not repair the market data JSON.")
     prompt = (
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
-        "Write today's morning market Reel in this order: "
-        "1) hook: the single most interesting thing (yesterday's big move or today's strongest cue); "
-        "2) LAST SESSION: how Nifty and Sensex closed (with the date), the top gainer and top loser with why; "
-        "3) TODAY'S CUES: what GIFT Nifty indicates for the open, US and Asian markets, crude and the rupee, FII/DII flows, "
-        "and what these together suggest for today (as cues, not certainty); "
-        "4) STOCKS IN FOCUS: two stocks that could be active today and why; "
-        "5) gold (24K and 22K per 10 grams) and silver (per kg) in one or two lines; "
-        "6) the closing line. Skip any item whose data is null. About 60 seconds, 11-15 lines, hard limit 80 seconds. "
-        "Set card on each line: summary on the hook, indices on the Nifty/Sensex lines, gold on gold lines, silver on silver lines, none elsewhere. "
+        "Write today's 10 AM market Reel in this order: "
+        "1) hook: the headline of the first 45 minutes (e.g. 'Nifty opened higher but slipped into the red'); "
+        "2) THE OPEN: where Nifty and Sensex opened vs the previous close, and where they are now (with the time); "
+        "3) SECTORS: the top gaining and top losing sectors with %; "
+        "4) WHAT'S MOVING: the biggest gainers and losers and any unusual-volume stock, with % and the news reason if given "
+        "(data only, never a trading suggestion); "
+        "5) one line of context if given (FII/DII flows, crude, rupee, or a key event later today); "
+        "6) gold (24K and 22K per 10 grams) and silver (per kg) in one or two lines; "
+        "7) the closing line. Skip any item whose data is null. About 60 seconds, 11-15 lines, hard limit 80 seconds. "
+        "Set card on each line: summary on the hook, indices on the open/now lines, sectors on the sector lines, gold on "
+        "gold lines, silver on silver lines, none elsewhere. "
         f"{_lang(cfg)} "
         "Write every number out in words the way people say them in India, in the reel's language (thousand, lakh, rupees). "
         "footage_query must match the line: gold lines 'gold jewellery' or 'gold bars', silver lines 'silver coins' or 'silver bars', "
         "index lines 'stock market chart' or 'mumbai stock exchange', others 'mumbai skyline' or similar. "
-        f"Caption: yesterday's close and today's cue in 2-3 short lines with the key numbers (digits are fine in the caption), then the stocks in focus, then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
+        f"Caption: today's open and the level at the time given, the top and bottom sectors, and the biggest movers, in 3-4 short lines with the numbers (digits are fine in the caption), then 'Not financial advice.' Give exactly {cfg['hashtag_count']} hashtags. "
         "sources: the source site names."
     )
+    print(f"Market data used:\n{data}")  # kept in the run log so each Reel's numbers can be checked later
     script = _ask(cfg, MARKET_SYSTEM, prompt, _market_schema())
     script["title"] = f"Market update {today}"
     script["market_data"] = data
