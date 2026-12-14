@@ -162,12 +162,13 @@ SCHEMA = {
                       "highlight": {"type": "string", "description": "The key word of the line, copied exactly from text, or empty"},
                       "scene": {"type": "string", "description": "In English, under 30 words: the picture for this line (who, doing what, where). "
                                 "Use deity names from the list given; describe a respectful devotional scene."},
-                  }, "required": ["text", "highlight", "scene"]}},
+                  }, "required": ["text", "highlight", "scene"], "additionalProperties": False}},
         "caption": {"type": "string", "description": "Telugu Instagram caption: 2-3 short lines summing up the story or fact, then a question inviting comments. No hashtags."},
         "hashtags": {"type": "array", "items": {"type": "string"}, "description": "Hashtags in English letters without #"},
         "sources": {"type": "array", "items": {"type": "string"}, "description": "Where this is told or documented (scripture, temple, ASI/UNESCO)"},
     },
     "required": ["title", "cover_title", "hook", "lines", "caption", "hashtags", "sources"],
+    "additionalProperties": False,  # Claude's structured output (the fallback when Gemini's free quota runs out) requires it
 }
 
 SYSTEM = """You write short Telugu devotional Reels for a Telugu Instagram page, the kind that go viral in the morning:
