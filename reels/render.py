@@ -74,6 +74,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             # big "share / comment / follow" banner for the whole closing line
             pulse = "\\t(0,250,\\fscx112\\fscy112)\\t(250,500,\\fscx100\\fscy100)"
             events.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d)},Cta,,0,0,0,,{{\\pos({w // 2},{int(h * 0.3)}){pulse}}}{_clean(cfg['cta_screen'])}")
+            if cfg.get("cta_screen_sub"):  # e.g. "watch Part 1 on our profile", smaller, under the banner
+                events.append(f"Dialogue: 1,{_ts(t)},{_ts(t + d)},Cta,,0,0,0,,{{\\pos({w // 2},{int(h * 0.38)})\\fscx72\\fscy72}}{_clean(cfg['cta_screen_sub'])}")
         t += d
     if cfg.get("cover_title"):  # thumbnail: big title (+ part) on the opening frames; the cover is taken from here
         end = _ts(cfg.get("cover_seconds", 1.4))
@@ -128,10 +130,12 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         card = cards[i] if cards and i < len(cards) else None
         if card:  # info card slides in from the top and stays for the line
             cy = int(h * cfg.get("card_y", 0.1))
+            # first line: wait until the cover title (thumbnail) has gone, so they don't overlap
+            t0 = float(cfg.get("cover_seconds", 0)) if i == 0 and cfg.get("cover_title") else 0.0
             run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-stream_loop", "-1", "-i", str(c), "-loop", "1", "-i", str(card),
                  "-t", f"{d:.3f}", "-filter_complex",
                  f"[0:v]{base}[bg];[1:v]format=rgba[cd];"
-                 f"[bg][cd]overlay=x=(W-w)/2:y='if(lt(t,0.3),-h+(h+{cy})*t/0.3,{cy})':shortest=1",
+                 f"[bg][cd]overlay=x=(W-w)/2:y='if(lt(t,{t0:.2f}),-h,if(lt(t,{t0 + 0.3:.2f}),-h+(h+{cy})*(t-{t0:.2f})/0.3,{cy}))':shortest=1",
                  "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", str(seg_v)])
         else:
             run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-stream_loop", "-1", "-i", str(c), "-t", f"{d:.3f}",

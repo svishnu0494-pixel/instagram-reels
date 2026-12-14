@@ -106,6 +106,34 @@ def _summary_chart(m: dict) -> str:
     return _panel(w, h, "#facc15", body)
 
 
+def _sectors_chart(m: dict) -> str:
+    """Top 3 gaining and top 3 losing sectors, as bars (live % change)."""
+    rows = [(str(x.get("name", "")).replace("Nifty ", "").strip(), _num(x.get("change_pct")))
+            for x in (m.get("sectors") or []) if isinstance(x, dict)]
+    rows = sorted([r for r in rows if r[0] and r[1] is not None], key=lambda r: r[1], reverse=True)
+    if len(rows) > 6:
+        rows = rows[:3] + rows[-3:]
+    if not rows:
+        return ""
+    w, row = 940, 110
+    h = 190 + row * len(rows)
+    biggest = max(abs(v) for _, v in rows) or 1
+    mid, half = 560, 200
+    body = _text(w / 2, 100, "రంగాల వారీగా మార్పు (%)", 56, "#a78bfa")
+    body += f'<line x1="{mid}" y1="140" x2="{mid}" y2="{h - 40}" stroke="#94a3b8" stroke-width="4"/>'
+    y = 165
+    for label, v in rows:
+        length = max(8, half * abs(v) / biggest)
+        color = UP if v >= 0 else DOWN
+        x = mid if v >= 0 else mid - length
+        body += _text(50, y + 58, label[:12], 44, "#fff", "bold", "start")
+        body += f'<rect x="{x:.0f}" y="{y + 18}" width="{length:.0f}" height="58" rx="12" fill="{color}"/>'
+        tx = mid + length + 12 if v >= 0 else mid - length - 12
+        body += _text(tx, y + 60, f"{v:+.2f}%", 38, color, "bold", "start" if v >= 0 else "end")
+        y += row
+    return _panel(w, h, "#a78bfa", body)
+
+
 def card_svg(kind: str, m: dict) -> str:
     if kind == "gold":
         return _price_card("బంగారం ధర (10 గ్రాములు)", [("24K", _num(m.get("gold_24k_10g_inr"))),
@@ -118,6 +146,8 @@ def card_svg(kind: str, m: dict) -> str:
         return _indices_card(m)
     if kind == "summary":
         return _summary_chart(m)
+    if kind == "sectors":
+        return _sectors_chart(m)
     return ""
 
 

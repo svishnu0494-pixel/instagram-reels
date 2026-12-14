@@ -75,6 +75,10 @@ cta_series_screen: "పార్ట్ {next} కోసం వేచి ఉం�
 cta_series_final_screen: "చివరి భాగం • షేర్ చేయండి"
 cta_series_caption: "👉 పార్ట్ {next} కోసం వేచి ఉండండి! మిస్ అవ్వకుండా @vishnus_talks ని Follow అవ్వండి. కథ నచ్చితే Share చేయండి, Comment చేయండి!"
 cta_series_final_caption: "🎬 ఇదే చివరి భాగం! కథ నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, కొత్త కథ కోసం @vishnus_talks ని Follow అవ్వండి!"
+# Part 2 onward: also point viewers back to the earlier parts ({earlier} = "పార్ట్ 1" or "పార్ట్ 1 నుంచి N")
+cta_series_back_line: "{earlier} చూడలేదా? మా ప్రొఫైల్‌లో చూడండి."
+cta_series_back_screen: "{earlier} చూడలేదా? ప్రొఫైల్‌లో చూడండి"
+cta_series_back_caption: "📌 {earlier} చూడలేదా? @vishnus_talks ప్రొఫైల్‌లో చూడండి!"
 series_badge: "పార్ట్ {part}/{total}"
 cta_screen: "షేర్ • కామెంట్ • ఫాలో"
 cta_caption: "👉 నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, మరిన్ని వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"
@@ -139,7 +143,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [8, 20]   # 14 Dec: 8 PM story back on (new Part 1 in the Google Flow look approved)
+enabled_slots: [10, 20]   # 10 AM market (moved from 8 AM on 15 Dec, reports the real open) + 8 PM story
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
 unpause_slots: []   # 13 Dec Part 1 was posted by hand at ~5:40 PM instead of 8 PM
 graph_api_version: "v27.0"

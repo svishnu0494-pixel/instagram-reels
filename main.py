@@ -78,6 +78,14 @@ def add_cta(script: dict, cfg: dict) -> dict:
         script["cta_caption"] = cfg.get("cta_series_final_caption") or cfg.get("cta_caption")
     else:
         line = script.get("cta_line") or cfg.get("cta_line")  # devotional Reels bring their own (mantra in comments)
+    if s and s["part"] > 1 and cfg.get("cta_series_back_line"):  # Part 2+: point new viewers to the earlier parts
+        earlier = f"పార్ట్ 1" if s["part"] == 2 else f"పార్ట్ 1 నుంచి {s['part'] - 1}"
+        if line:
+            line = cfg["cta_series_back_line"].format(earlier=earlier) + " " + line
+        script["cta_screen_sub"] = cfg.get("cta_series_back_screen", "").format(earlier=earlier)
+        back = cfg.get("cta_series_back_caption", "").format(earlier=earlier)
+        if back:
+            script["cta_caption"] = back + "\n" + (script.get("cta_caption") or cfg.get("cta_caption", ""))
     if line and not script.get("cta_added"):
         query = (cfg.get("cta_series_footage_query", "ancient temple oil lamp") if s or script.get("devotional")
                  else cfg.get("cta_footage_query", "smartphone social media"))
@@ -345,7 +353,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             credits.append(credit)
             if name and name not in photographers:
                 photographers.append(name)
-        if len(real) < max(3, len(script["lines"]) // 2):
+        # Unsplash allows 50 calls an hour shared by every build; reuse photos rather than miss a slot
+        if len(real) < 3:
             raise RuntimeError(f"Only {len(real)} photos for {len(script['lines'])} lines; not posting a reel "
                                "with this few visuals (the next scheduled try will).")
         clips = [c or real[i % len(real)] for i, c in enumerate(clips)]
@@ -365,6 +374,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     rcfg = dict(cfg)
     if script.get("cta_screen"):
         rcfg["cta_screen"] = script["cta_screen"]
+    if script.get("cta_screen_sub"):
+        rcfg["cta_screen_sub"] = script["cta_screen_sub"]
     if cfg.get("cover_thumb_offset_ms") is not None:  # cover / thumbnail title
         se = script.get("series")
         title = (se["title"] if se else None) or script.get("cover_title") or (
@@ -421,16 +432,18 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
+SLOTS = {8: "devotional", 10: "market", 11: "mixed", 14: "mixed", 17: "mixed", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
 def current_slot(now: datetime) -> tuple[str, str] | None:
+    # windows can overlap (10 and 11 AM): pick the nearest slot hour
+    best = None
     for hour, kind in SLOTS.items():
         at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-        if at - EARLY <= now <= at + LATE:
-            return f"{at:%Y-%m-%d %H:00}", kind
-    return None
+        if at - EARLY <= now <= at + LATE and (best is None or abs(now - at) < abs(now - best[0])):
+            best = (at, kind)
+    return (f"{best[0]:%Y-%m-%d %H:00}", best[1]) if best else None
 
 
 def scheduled(cfg: dict) -> None:
