@@ -71,8 +71,12 @@ def part_sources(cfg: dict, story: dict) -> list[dict]:
     for n in range(1, len(plan["parts"]) + 1):
         rec = dict(posted.get(str(n)) or {})
         rec["part"] = n
-        rec.setdefault("media_id", str(known.get(n) or known.get(str(n)) or "")
-                       or _part_media_from_history(plan["title"], plan.get("title_en", ""), n))
+        k = known.get(n) or known.get(str(n)) or {}
+        k = k if isinstance(k, dict) else {"media_id": str(k)}  # "id" or {media_id, cta_seconds}
+        for key, val in k.items():
+            rec.setdefault(key, str(val) if key == "media_id" else val)
+        if not rec.get("media_id"):
+            rec["media_id"] = _part_media_from_history(plan["title"], plan.get("title_en", ""), n)
         out.append(rec)
     return out
 
