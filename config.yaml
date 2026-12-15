@@ -202,6 +202,20 @@ crosspost:
     "@vishnus_talks ని Follow అవ్వండి": "Subscribe చేయండి"
   facebook_replace:
     "@vishnus_talks ని Follow అవ్వండి": "మా Page ని Follow అవ్వండి"
+# ---- Full story on YouTube (Vishnu, 15 Dec) ----
+# When the LAST part of a story series posts, all its parts are joined into one video (the
+# "wait for Part N+1" endings cut, each part's title card kept as a chapter) and uploaded to YouTube
+# as a normal long video with chapter timestamps. Not posted to Instagram or Facebook.
+full_story:
+  enabled: true
+  trim_part_endings: true
+  max_attempts: 4          # failed uploads are retried on the next scheduled runs, then a GitHub issue opens
+  title: "{title} | పూర్తి కథ | {title_en} Full Story"
+  privacy: ""              # empty = same as youtube.privacy below
+  # parts posted before their Instagram id was saved with the series (Part 1 was posted by hand on 14 Dec)
+  part_media:
+    "Tenali Ramakrishna: The Midnight Heist":
+      1: "18436222384148958"
 youtube:
   privacy: "public"     # YouTube keeps API uploads private until the free API audit is approved
   category_id: 22       # People & Blogs

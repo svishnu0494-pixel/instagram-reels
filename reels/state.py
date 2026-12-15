@@ -46,15 +46,36 @@ def save_series_scripts(scripts: dict) -> None:
         _save(data)
 
 
-def advance_series() -> None:
+def advance_series(posted: dict | None = None) -> bool:
+    """Moves to the next part. posted = this part's {media_id, video, cta_seconds} (kept for the
+    full-story video). Returns True when that was the last part."""
     data = load()
     s = data.get("series")
     if not s:
-        return
+        return False
+    if posted:
+        s.setdefault("posted", {})[str(s["next_part"])] = posted
     s["next_part"] += 1
-    if s["next_part"] > len(s["plan"]["parts"]):
+    done = s["next_part"] > len(s["plan"]["parts"])
+    if done:
         data.setdefault("finished_series", []).append(s["plan"]["title"])
+        # queued for the full-story YouTube video (reels/fullstory.py)
+        data.setdefault("full_stories", []).append({**s, "status": "pending", "attempts": 0})
         data["series"] = None
+    _save(data)
+    return done
+
+
+def pending_full_stories(max_attempts: int = 4) -> list[dict]:
+    return [f for f in load().get("full_stories", [])
+            if f.get("status") == "pending" and f.get("attempts", 0) < max_attempts]
+
+
+def update_full_story(title: str, fields: dict) -> None:
+    data = load()
+    for f in data.get("full_stories", []):
+        if f["plan"]["title"] == title:
+            f.update(fields)
     _save(data)
 
 

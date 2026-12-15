@@ -25,7 +25,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, scheduled]
+        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, full-story, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -95,6 +95,9 @@ jobs:
             git fetch --depth=1 origin to-post && mkdir -p ready
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
             if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
+          elif [ "${{ inputs.kind }}" = "full-story" ]; then
+            # dry run: join the parts posted so far (preview branch); otherwise upload finished stories waiting
+            if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py full-story --dry-run; else python main.py full-story; fi
           elif [ "${{ inputs.kind }}" = "cross-check" ]; then
             python main.py cross-check
           elif [ "${{ inputs.kind }}" = "devotional-prep" ]; then

@@ -11,6 +11,7 @@
   python main.py scheduled      # what the GitHub schedule runs: works out the IST slot, skips if already posted
   python main.py check           # verify Instagram credentials and posting quota
   python main.py cross-check     # verify YouTube + Facebook cross-posting setup (posts nothing)
+  python main.py full-story --dry-run  # join the story parts posted so far into one video (no upload)
   python main.py make --demo     # offline smoke test, no API keys needed
   python main.py make --sample   # built-in sample script (skips Claude), real footage + voice
   python main.py make --script output/<folder>/script.json   # re-render an existing script
@@ -469,6 +470,8 @@ def current_slot(now: datetime) -> tuple[str, str] | None:
 
 
 def scheduled(cfg: dict) -> None:
+    if state.pending_full_stories(int((cfg.get("full_story") or {}).get("max_attempts", 4))):  # a full-story video that failed earlier gets another try
+        full_story(cfg)
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
     slot = current_slot(now)
     if not slot:
@@ -532,14 +535,28 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     print("Uploading to Instagram...")
     media_id = InstagramPublisher(cfg).publish_reel(folder / "reel.mp4", caption)
     state.record(script["title"], str(folder.relative_to(ROOT)), media_id, slot)
+    story_done = False
     if script.get("series"):
-        state.advance_series()
+        timing = folder / "timing.json"
+        cta = json.loads(timing.read_text(encoding="utf-8")).get("cta_seconds") if timing.exists() else None
+        story_done = state.advance_series({"media_id": media_id, "video": str(folder.relative_to(ROOT)),
+                                           "cta_seconds": cta})
     if script.get("devotional"):
         from reels.devotional import mark_used
         mark_used(script["devotional"]["topic"])
     print(f"Published Reel, media id {media_id}")
     share_elsewhere(cfg, folder / "reel.mp4", caption)
+    if story_done:  # last part is out: all parts joined into one full video on YouTube
+        full_story(cfg)
     return media_id
+
+
+def full_story(cfg: dict) -> None:
+    try:
+        from reels.fullstory import publish_pending
+        publish_pending(cfg)
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: full-story video failed: {e}")
 
 
 def share_elsewhere(cfg: dict, video: Path, caption: str) -> None:
@@ -602,6 +619,7 @@ def main() -> None:
     r.add_argument("--facts", action="store_true")
     dp = sub.add_parser("devotional-prep"); dp.add_argument("--date"); dp.add_argument("--topic")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
+    fs = sub.add_parser("full-story"); fs.add_argument("--dry-run", action="store_true")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -644,6 +662,12 @@ def main() -> None:
         from reels.devotional import prepare
         day = _date.fromisoformat(args.date or cfg.get("devotional_prep_date") or "") if (args.date or cfg.get("devotional_prep_date")) else (datetime.now(ZoneInfo("Asia/Kolkata")) + timedelta(days=1)).date()
         print(f"Prepared: {prepare(cfg, day, args.topic or cfg.get('devotional_topic') or None)}")
+    elif args.cmd == "full-story":  # join a story's parts; --dry-run = preview what's posted so far, no upload
+        if args.dry_run:
+            from reels.fullstory import preview
+            print(f"Full story preview: {preview(cfg)}")
+        else:
+            full_story(cfg)
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)
