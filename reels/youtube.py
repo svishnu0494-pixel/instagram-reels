@@ -60,19 +60,26 @@ def make_title(caption: str, limit: int = 100) -> str:
 
 
 def upload_short(video: Path, caption: str, cfg: dict, tags: list[str] | None = None) -> str:
+    return upload_video(video, make_title(caption), caption, cfg, tags)
+
+
+def upload_video(video: Path, title: str, description: str, cfg: dict, tags: list[str] | None = None,
+                 short: bool = True) -> str:
+    """short=False: a long video (e.g. a full story, all parts joined); its own privacy setting if given."""
     yc = cfg.get("youtube", {}) or {}
+    privacy = yc.get("privacy", "public") if short else (cfg.get("full_story", {}) or {}).get("privacy") or yc.get("privacy", "public")
     token = access_token()
     body = {
         "snippet": {
-            "title": make_title(caption),
-            "description": caption[:4900],
+            "title": title[:100],
+            "description": description[:4900],
             "tags": (tags or [])[:15],
             "categoryId": str(yc.get("category_id", 22)),
             "defaultLanguage": yc.get("language", "te"),
             "defaultAudioLanguage": yc.get("language", "te"),
         },
         "status": {
-            "privacyStatus": yc.get("privacy", "public"),
+            "privacyStatus": privacy,
             "selfDeclaredMadeForKids": False,
         },
     }

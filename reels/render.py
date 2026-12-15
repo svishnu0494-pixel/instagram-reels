@@ -1,4 +1,5 @@
 """Assembles footage, voice, music and animated captions into a 9:16 Reel with ffmpeg."""
+import json
 import random
 import re
 import subprocess
@@ -199,4 +200,15 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
          "-bufsize", f"{kbps * 2}k", "-profile:v", "high" if hd else "main", "-pix_fmt", "yuv420p",
          "-r", str(fps), "-c:a", "aac", "-b:a", "192k" if hd else "128k", "-ar", "44100" if hd else "48000",
          "-movflags", "+faststart", "-shortest", str(out.resolve())], cwd=work)
+    if cfg.get("clean_out"):  # same Reel with NO on-screen text, for the full-story YouTube video (Vishnu, 15 Dec)
+        try:  # never let the extra copy stop the Reel itself
+            run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", "scale=720:1280:flags=lanczos",
+                 "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-r", str(fps),
+                 "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", "-shortest",
+                 str(Path(cfg["clean_out"]).resolve())], cwd=work)
+        except Exception as e:  # noqa: BLE001
+            print(f"WARNING: caption-free copy failed: {e}")
+    # the closing call-to-action's length, so the full-story video can cut "wait for Part N+1" endings
+    (out.parent / "timing.json").write_text(json.dumps({"total": round(total, 3),
+                                                        "cta_seconds": round(durations[-1], 3) if cta_last else 0}))
     return out
