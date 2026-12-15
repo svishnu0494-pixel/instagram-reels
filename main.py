@@ -279,6 +279,13 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     elif market:
         from reels.script_gen import generate_market_script
         print("Looking up today's market numbers...")
+        # live blogs need ~45 min of trading to have sector and mover numbers: look them up at 10 AM IST, not before
+        ist = datetime.now(ZoneInfo("Asia/Kolkata"))
+        ready = ist.replace(hour=int(cfg.get("market_lookup_hour", 10)), minute=0, second=0, microsecond=0)
+        if ready - timedelta(minutes=30) < ist < ready:
+            import time
+            print(f"Waiting until {ready:%H:%M} IST for live market numbers...")
+            time.sleep((ready - ist).total_seconds())
         script = generate_market_script(cfg, f"{datetime.now():%A %d %B %Y}")
     elif devotional:
         from reels.devotional import generate_devotional_script
