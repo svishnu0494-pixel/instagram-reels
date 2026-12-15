@@ -253,9 +253,11 @@ def fetch_market_data(cfg: dict, today: str) -> str:
             "high volume, with the news reason if reported.\n"
             "4. Market breadth (advances vs declines) and India VIX change if available; FII/DII net flows of the last "
             "session in crore rupees; Brent crude and USD/INR now; any key event later today (data releases etc.).\n"
-            "5. Today's gold price in India (24K and 22K per 10 g, INR) and silver price (per kg, INR), plus the change in "
-            "rupees vs yesterday.\n"
-            "Use only today's live data for 1-3 (else null). Cross-check across at least two sources. Reply with JSON only, "
+            "5. Gold and silver: the LIVE MCX gold futures price (per 10 g, INR) and MCX silver futures price (per kg, INR) "
+            "right now, each with its change in rupees vs the previous MCX close and the IST time. Also today's retail "
+            "24K and 22K gold price per 10 g from ONE site (name it in gold_source), price only.\n"
+            "Use only today's live data for 1-3, the most recent update you can find (else null). If sources disagree on "
+            "a figure (e.g. the gold change), use null rather than guess. Cross-check across at least two sources. Reply with JSON only, "
             "exactly these keys (numbers as plain numbers, null if not found; \"close\" means the latest level now): "
             "{\"as_of_ist\": \"e.g. 9:58 AM\", "
             "\"nifty\": {\"prev_close\": n, \"prev_date\": \"...\", \"open\": n, \"close\": n, \"change_pct\": n}, "
@@ -266,8 +268,8 @@ def fetch_market_data(cfg: dict, today: str) -> str:
             "\"volume_movers\": [{\"name\": \"...\", \"change_pct\": n, \"note\": \"...\"}], "
             "\"advances\": n, \"declines\": n, \"india_vix_pct\": n, \"fii_net_cr\": n, \"dii_net_cr\": n, "
             "\"brent_usd\": n, \"usd_inr\": n, \"key_events_today\": [\"...\"], "
-            "\"gold_24k_10g_inr\": n, \"gold_22k_10g_inr\": n, \"gold_change_inr\": n, \"silver_kg_inr\": n, "
-            "\"silver_change_inr\": n, \"notes\": \"...\", \"sources\": [\"url\"]}")
+            "\"mcx_gold_10g_inr\": n, \"mcx_gold_change_inr\": n, \"mcx_silver_kg_inr\": n, \"mcx_silver_change_inr\": n, "
+            "\"mcx_time_ist\": \"...\", \"gold_24k_10g_inr\": n, \"gold_22k_10g_inr\": n, \"gold_source\": \"...\", \"notes\": \"...\", \"sources\": [\"url\"]}")
     if cfg.get("script_provider", "gemini") == "gemini":
         from .config import env
         from .gemini import search
@@ -332,7 +334,8 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         "4) WHAT'S MOVING: the biggest gainers and losers and any unusual-volume stock, with % and the news reason if given "
         "(data only, never a trading suggestion); "
         "5) one line of context if given (FII/DII flows, crude, rupee, or a key event later today); "
-        "6) gold (24K and 22K per 10 grams) and silver (per kg) in one or two lines; "
+        "6) gold and silver in one or two lines: the MCX price and its change since yesterday's close (say 'MCX' and the time), "
+        "and the retail 24K/22K price per 10 grams as an approximate shop rate; "
         f"7) the closing line. Skip any item whose data is null. Keep it tight: about {cfg.get('market_target_seconds', 40)} "
         f"seconds, 8-10 short lines, hard limit {cfg.get('market_max_seconds', 50) - 5} seconds. Movers: the top 2 only. "
         "Set card on each line: summary on the hook, indices on the open/now lines, sectors on the sector lines, gold on "

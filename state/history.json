@@ -55,6 +55,59 @@
       "at": "2026-12-14T16:22:20+00:00",
       "youtube_id": "pp8wtfKgid4",
       "facebook_id": "1170490472235928"
+    },
+    {
+      "title": "Devotional 2026-12-15 Why Devotees Offer Hair at Tirumala",
+      "video": "output/20261215-0743-devotional-2026-12-15-why-devotees-offer",
+      "media_id": "17936810250430591",
+      "at": "2026-12-15T02:16:59+00:00",
+      "slot": "2026-12-15 08:00",
+      "youtube_id": "noOOXNmu8Rs",
+      "facebook_id": "1690761952543283"
+    },
+    {
+      "title": "Market update Tuesday 15 December 2026",
+      "video": "output/20261215-0952-market-update-tuesday-15-december-2026",
+      "media_id": "18050523011832456",
+      "at": "2026-12-15T04:32:11+00:00",
+      "slot": "2026-12-15 10:00",
+      "youtube_id": "fXoj_Ll2hO4",
+      "facebook_id": "1569602238345561"
+    },
+    {
+      "title": "Family: 002-nanna-bindi",
+      "video": "family_queue/002-nanna-bindi/reel.mp4",
+      "media_id": "18645430822028306",
+      "at": "2026-12-15T08:16:11+00:00",
+      "slot": "2026-12-15 14:00",
+      "youtube_id": "dLjFTrI4XHo",
+      "facebook_id": "1669772824212018"
+    },
+    {
+      "title": "Roopkund Lake Skeletons Mystery",
+      "video": "output/20261215-1648-roopkund-lake-skeletons-mystery",
+      "media_id": "17905797015681363",
+      "at": "2026-12-15T11:23:23+00:00",
+      "slot": "2026-12-15 17:00",
+      "youtube_id": "yL_mkQDEAzo",
+      "facebook_id": "1056572420794197"
+    },
+    {
+      "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 2 (deleted, reposted)",
+      "video": "output/20261215-1952-part-2",
+      "media_id": "18120524915581804",
+      "at": "2026-12-15T14:26:13+00:00",
+      "slot": "2026-12-15 20:00",
+      "youtube_id": "qZCIYcfn9rc",
+      "facebook_id": "986996220920672"
+    },
+    {
+      "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 2",
+      "video": "ready/reel.mp4",
+      "media_id": "18118853216212885",
+      "at": "2026-12-15T15:08:02+00:00",
+      "youtube_id": "A7xe95dKFso",
+      "facebook_id": "1641109511035875"
     }
   ],
   "series": {
@@ -90,7 +143,7 @@
         }
       ]
     },
-    "next_part": 2,
+    "next_part": 3,
     "scripts": {
       "1": {
         "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 1",
@@ -709,6 +762,7 @@
     }
   },
   "devotional_used": [
-    "ayyappa-tiger"
+    "ayyappa-tiger",
+    "tirumala-hair"
   ]
 }

@@ -14,8 +14,20 @@ on:
       mode:
         description: "reply = post replies, dry-run = only show them, check = test the token's permission"
         type: choice
-        options: [dry-run, reply, check, selftest]
+        options: [dry-run, reply, check, selftest, notice]
         default: dry-run
+      notice_text:
+        description: "notice mode: comment text to post (for example a correction)"
+        type: string
+        default: ""
+      ig_media:
+        description: "notice mode: Instagram media id"
+        type: string
+        default: ""
+      fb_post:
+        description: "notice mode: Facebook video id (optional)"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # to save which comments were handled (branch "comment-state")
@@ -44,12 +56,18 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          NOTICE_TEXT: ${{ inputs.notice_text }}
+          IG_MEDIA: ${{ inputs.ig_media }}
+          FB_POST: ${{ inputs.fb_post }}
         run: |
           MODE="${{ inputs.mode }}"
           if [ "${{ github.event_name }}" = "pull_request" ]; then python -m reels.comments --check; python -m reels.comments --selftest || echo "Gemini busy, self-test skipped"; MODE=dry-run; fi
           case "${MODE:-reply}" in
             check)   python -m reels.comments --check ;;
             selftest) python -m reels.comments --selftest ;;
+            notice)  python -m reels.notice --ig "$IG_MEDIA" --fb "$FB_POST" ;;
             dry-run) python -m reels.comments --dry-run ;;
             *)       python -m reels.comments ;;
           esac
