@@ -54,9 +54,19 @@ def search(model: str, prompt: str) -> str:
 
 
 def tts(model: str, voice: str, text: str, style: str = "") -> bytes:
-    """Returns 24 kHz mono 16-bit PCM."""
+    """Returns 24 kHz mono 16-bit PCM of `text` only.
+
+    Gemini 3.8 TTS reads the whole text field out loud as a transcript, so a style instruction written in
+    front of the text gets SPOKEN (Part 1 and 2 of the 14/15 Dec story began with "...like a popular Telugu
+    YouTuber..." and every shot lagged behind the voice). The style therefore goes in the Interactions API's
+    speech_metadata annotation; if that call fails, the text is voiced with no style rather than risk it."""
+    if style:
+        try:
+            return _tts_interactions(model, voice, text, style)
+        except Exception as e:  # noqa: BLE001
+            print(f"WARNING: Gemini TTS with a style annotation failed ({e}); voicing without the style")
     body = {
-        "contents": [{"parts": [{"text": f"{style}\n{text}" if style else text}]}],
+        "contents": [{"parts": [{"text": text}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
     }
@@ -65,6 +75,44 @@ def tts(model: str, voice: str, text: str, style: str = "") -> bytes:
         return base64.b64decode(data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
     except (KeyError, IndexError):
         raise RuntimeError(f"Gemini TTS returned no audio: {json.dumps(data)[:400]}")
+
+
+def _tts_interactions(model: str, voice: str, text: str, style: str) -> bytes:
+    import io
+    import wave
+    body = {
+        "model": model,
+        "input": [{"type": "user_input", "content": [
+            {"type": "text", "text": text, "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice}]},
+    }
+    for attempt in range(4):
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", json=body, timeout=240,
+                          headers={"x-goog-api-key": env("GEMINI_API_KEY"), "Content-Type": "application/json"})
+        if r.status_code in (429, 500, 503) and attempt < 3:
+            time.sleep(20 * (attempt + 1))
+            continue
+        if not r.ok:
+            raise RuntimeError(f"Gemini error {r.status_code}: {r.text[:300]}")
+        break
+    data = r.json()
+    audio = None
+    for step in data.get("steps", []):
+        if step.get("type") != "model_output":
+            continue
+        for c in step.get("content", []):
+            if c.get("type") == "audio" and c.get("data"):
+                audio = c["data"]
+    if not audio:
+        raise RuntimeError(f"no audio in the reply: {json.dumps(data)[:300]}")
+    raw = base64.b64decode(audio)
+    if raw[:4] != b"RIFF":
+        return raw  # already raw 16-bit PCM
+    with wave.open(io.BytesIO(raw)) as w:
+        if w.getframerate() != 24000 or w.getnchannels() != 1 or w.getsampwidth() != 2:
+            raise RuntimeError(f"unexpected audio format {w.getframerate()} Hz x{w.getnchannels()}")
+        return w.readframes(w.getnframes())
 
 
 def image(model: str, prompt: str, aspect: str = "9:16") -> bytes:
