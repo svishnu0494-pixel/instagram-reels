@@ -81,7 +81,10 @@ def _summary_chart(m: dict) -> str:
     items = []
     for key, label in (("nifty", "నిఫ్టీ"), ("sensex", "సెన్సెక్స్")):
         items.append((label, _num((m.get(key) or {}).get("change_pct"))))
-    for price, change, label in (("gold_24k_10g_inr", "gold_change_inr", "బంగారం"), ("silver_kg_inr", "silver_change_inr", "వెండి")):
+    mcx = m.get("mcx_gold_10g_inr") is not None
+    pairs = ((("mcx_gold_10g_inr", "mcx_gold_change_inr", "బంగారం"), ("mcx_silver_kg_inr", "mcx_silver_change_inr", "వెండి"))
+             if mcx else (("gold_24k_10g_inr", "gold_change_inr", "బంగారం"), ("silver_kg_inr", "silver_change_inr", "వెండి")))
+    for price, change, label in pairs:
         p, c = _num(m.get(price)), _num(m.get(change))
         items.append((label, 100 * c / (p - c) if p and c is not None and p - c else None))
     items = [(l, v) for l, v in items if v is not None]
@@ -136,10 +139,18 @@ def _sectors_chart(m: dict) -> str:
 
 def card_svg(kind: str, m: dict) -> str:
     if kind == "gold":
+        if m.get("mcx_gold_10g_inr") is not None:  # live MCX price + its change; retail rates as price only
+            return _price_card("బంగారం ధర (10 గ్రాములు)", [("MCX", _num(m.get("mcx_gold_10g_inr"))),
+                                                         ("24K", _num(m.get("gold_24k_10g_inr"))),
+                                                         ("22K", _num(m.get("gold_22k_10g_inr")))],
+                               _num(m.get("mcx_gold_change_inr")), "MCX, నిన్నటితో పోలిస్తే", "#facc15")
         return _price_card("బంగారం ధర (10 గ్రాములు)", [("24K", _num(m.get("gold_24k_10g_inr"))),
                                                      ("22K", _num(m.get("gold_22k_10g_inr")))],
                            _num(m.get("gold_change_inr")), "నిన్నటితో పోలిస్తే", "#facc15")
     if kind == "silver":
+        if m.get("mcx_silver_kg_inr") is not None:
+            return _price_card("వెండి ధర (1 కేజీ)", [("MCX", _num(m.get("mcx_silver_kg_inr")))],
+                               _num(m.get("mcx_silver_change_inr")), "MCX, నిన్నటితో పోలిస్తే", "#cbd5e1")
         return _price_card("వెండి ధర (1 కేజీ)", [("వెండి", _num(m.get("silver_kg_inr")))],
                            _num(m.get("silver_change_inr")), "నిన్నటితో పోలిస్తే", "#cbd5e1")
     if kind == "indices":
