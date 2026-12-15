@@ -40,7 +40,7 @@ def _edge(text: str, out: Path, cfg: dict) -> Path:
 def _gemini(text: str, out: Path, cfg: dict) -> Path:
     from .gemini import tts
     pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Kore"), text,
-              "Say this in clear, energetic, natural Telugu, like a popular Telugu YouTuber:")
+              "clear, energetic, natural Telugu storyteller")
     raw = out.with_suffix(".pcm")
     raw.write_bytes(pcm)
     wav = out.with_suffix(".wav")
@@ -124,8 +124,7 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
     from .gemini import tts
     style = cfg.get("gemini_tts_style") or ("Read this in clear, energetic, natural Telugu, like a popular "
                                            "Telugu YouTuber telling a story.")
-    style += " Leave a clear one-second pause after every line."
-    pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Puck"), "\n\n".join(lines), style)
+    pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Puck"), "\n<long pause>\n".join(lines), style)
     raw = work / "gemini_all.pcm"
     raw.write_bytes(pcm)
     full = work / "gemini_all.wav"
