@@ -550,8 +550,11 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
         timing = folder / "timing.json"
         cta = json.loads(timing.read_text(encoding="utf-8")).get("cta_seconds") if timing.exists() else None
         if (folder / "clean.mp4").exists():  # kept in the repo until the full-story video is uploaded
-            from reels.fullstory import save_clean
-            save_clean(state.series(), script["series"]["part"], folder / "clean.mp4", cta)
+            try:
+                from reels.fullstory import save_clean
+                save_clean(state.series(), script["series"]["part"], folder / "clean.mp4", cta)
+            except Exception as e:  # noqa: BLE001 - the post is out; never stop the part counter moving on
+                print(f"WARNING: could not keep the caption-free copy: {e}")
         story_done = state.advance_series({"media_id": media_id, "video": str(folder.relative_to(ROOT)),
                                            "cta_seconds": cta})
     if script.get("devotional"):
