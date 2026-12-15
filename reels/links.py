@@ -1,7 +1,7 @@
 """"Follow us on the other platforms" lines added to every caption, so each platform points to the others.
 
-Instagram captions don't make links clickable, so Instagram gets names/handles; YouTube and
-Facebook get full URLs. Channel and Page links are looked up once per run (config values win).
+Instagram captions never make links tappable, so Instagram gets short addresses
+(youtube.com/@handle) people can copy or type; YouTube and Facebook get full, clickable URLs. Channel and Page links are looked up once per run (config values win).
 """
 import re
 
@@ -65,8 +65,10 @@ def footer(cfg: dict, platform: str) -> str:
     for key, p in profiles(cfg).items():
         if key == platform:
             continue
-        # Instagram doesn't make links clickable: show names there, URLs elsewhere
-        lines.append(f"{labels[key]}: {p['name'] if platform == 'instagram' else p['url']}")
+        # Instagram never makes caption links tappable: show a short address people can copy there,
+        # full (clickable) URLs on YouTube and Facebook
+        url = re.sub(r"^https?://(www\.)?", "", p["url"]) if platform == "instagram" else p["url"]
+        lines.append(f"{labels[key]}: {url}")
     if not lines:
         return ""
     return sl.get("header", "🔔 మమ్మల్ని ఇక్కడ కూడా ఫాలో అవ్వండి:") + "\n" + "\n".join(lines)
