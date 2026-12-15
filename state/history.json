@@ -55,6 +55,15 @@
       "at": "2026-12-14T16:22:20+00:00",
       "youtube_id": "pp8wtfKgid4",
       "facebook_id": "1170490472235928"
+    },
+    {
+      "title": "Devotional 2026-12-15 Why Devotees Offer Hair at Tirumala",
+      "video": "output/20261215-0743-devotional-2026-12-15-why-devotees-offer",
+      "media_id": "17936810250430591",
+      "at": "2026-12-15T02:16:59+00:00",
+      "slot": "2026-12-15 08:00",
+      "youtube_id": "noOOXNmu8Rs",
+      "facebook_id": "1690761952543283"
     }
   ],
   "series": {
@@ -709,6 +718,7 @@
     }
   },
   "devotional_used": [
-    "ayyappa-tiger"
+    "ayyappa-tiger",
+    "tirumala-hair"
   ]
 }
