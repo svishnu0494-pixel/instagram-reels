@@ -205,11 +205,12 @@ crosspost:
     "@vishnus_talks ని Follow అవ్వండి": "మా Page ని Follow అవ్వండి"
 # ---- Full story on YouTube (Vishnu, 15 Dec) ----
 # When the LAST part of a story series posts, all its parts are joined into one video (the
-# "wait for Part N+1" endings cut, each part's title card kept as a chapter) and uploaded to YouTube
+# "wait for Part N+1" endings cut, NO on-screen captions or text) and uploaded to YouTube
 # as a normal long video with chapter timestamps. Not posted to Instagram or Facebook.
 full_story:
   enabled: true
   trim_part_endings: true
+  require_clean: true     # Vishnu (15 Dec): no Telugu captions in the full video; parts come from full_story_cache/
   max_attempts: 4          # failed uploads are retried on the next scheduled runs, then a GitHub issue opens
   title: "{title} | పూర్తి కథ | {title_en} Full Story"
   privacy: ""              # empty = same as youtube.privacy below

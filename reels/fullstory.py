@@ -27,6 +27,27 @@ from .config import ROOT, env
 from .render import duration, run
 
 W, H, FPS = 720, 1280, 30  # long story parts are 720p already; Shorts-style vertical full video
+CACHE = ROOT / "full_story_cache"
+
+
+def _slug(story: dict) -> str:
+    t = story["plan"].get("title_en") or story["plan"]["title"]
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:60] or "story"
+
+
+def clean_path(story: dict, part: int) -> Path:
+    return CACHE / _slug(story) / f"part-{part}.mp4"
+
+
+def save_clean(story: dict, part: int, video: Path, cta_seconds: float | None) -> None:
+    """Keeps a part's caption-free copy (committed with the state) until the full video is uploaded."""
+    if not story or not video.exists():
+        return
+    dst = clean_path(story, part)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(video, dst)
+    dst.with_suffix(".json").write_text(json.dumps({"cta_seconds": cta_seconds}), encoding="utf-8")
+    print(f"Full story: saved caption-free Part {part} ({dst.stat().st_size / 1e6:.1f} MB)")
 
 
 def _settings(cfg: dict) -> dict:
@@ -108,8 +129,17 @@ def build(cfg: dict, story: dict, out_dir: Path, allow_missing: bool = False) ->
     pieces, starts, t = [], [], 0.0
     for s in sources:
         n = s["part"]
+        clean = clean_path(story, n)
         local = ROOT / s["video"] / "reel.mp4" if s.get("video") else None
-        if local and local.exists():
+        if clean.exists():  # caption-free copy (Vishnu: no Telugu captions in the YouTube video)
+            src = clean
+            meta = json.loads(clean.with_suffix(".json").read_text(encoding="utf-8")) if clean.with_suffix(".json").exists() else {}
+            if meta.get("cta_seconds"):
+                s["cta_seconds"] = meta["cta_seconds"]
+        elif st.get("require_clean", True) and not allow_missing:
+            raise RuntimeError(f"Part {n} has no caption-free copy ({clean.relative_to(ROOT)}); "
+                               "run workflow kind story-clean while the series is still running")
+        elif local and local.exists():
             src = local
         elif s.get("media_id"):
             print(f"Full story: downloading Part {n} from Instagram (media {s['media_id']})")
@@ -187,6 +217,7 @@ def publish_pending(cfg: dict) -> None:
                 "youtube_id": yt, "status": "posted",
                 "posted_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
             print(f"Full story on YouTube: https://youtu.be/{yt}")
+            shutil.rmtree(CACHE / _slug(story), ignore_errors=True)  # the saved copies aren't needed any more
         except Exception as e:  # noqa: BLE001 - never break the Reel post
             print(f"WARNING: full-story video for '{title}' failed: {e}")
             if story.get("attempts", 0) + 1 >= int(st.get("max_attempts", 4)):

@@ -25,7 +25,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, full-story, scheduled]
+        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, story-clean, full-story, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -95,6 +95,8 @@ jobs:
             git fetch --depth=1 origin to-post && mkdir -p ready
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
             if [ "${{ inputs.dry_run }}" = "true" ]; then ls -la ready; else python main.py post-file ready/reel.mp4 ready/caption.txt --title "Approved reel"; fi
+          elif [ "${{ inputs.kind }}" = "story-clean" ]; then
+            python main.py story-clean
           elif [ "${{ inputs.kind }}" = "full-story" ]; then
             # dry run: join the parts posted so far (preview branch); otherwise upload finished stories waiting
             if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py full-story --dry-run; else python main.py full-story; fi
@@ -142,13 +144,14 @@ jobs:
           git add . && git commit -qm "Preview ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" preview
       - name: Save posting history and story progress
-        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text' || inputs.kind == 'story-images' || inputs.kind == 'devotional-prep')
+        if: always() && github.event_name != 'pull_request' && (inputs.dry_run != true || inputs.kind == 'story-text' || inputs.kind == 'story-images' || inputs.kind == 'devotional-prep' || inputs.kind == 'story-clean')
         run: |
           git config user.name "reel-bot"
           git config user.email "reel-bot@users.noreply.github.com"
           git add state/
           if [ -d story_cache ]; then git add story_cache/; fi
           if [ -d devotional_cache ]; then git add devotional_cache/; fi
+          if [ -d full_story_cache ] || git ls-files --error-unmatch full_story_cache >/dev/null 2>&1; then git add -A full_story_cache/; fi
           git diff --cached --quiet && exit 0
           git commit -m "Update reel state"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
