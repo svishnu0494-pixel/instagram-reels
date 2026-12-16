@@ -90,7 +90,9 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: |
-          if [ "${{ inputs.kind }}" = "post-ready" ]; then
+          if [ -f custom/script.json ] && [ "${{ inputs.kind }}" = "mixed" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            python main.py make --script custom/script.json   # one-off Reel (scratch branch only)
+          elif [ "${{ inputs.kind }}" = "post-ready" ]; then
             # posts reel.mp4 + caption.txt from the "to-post" branch (a reel already built and approved)
             git fetch --depth=1 origin to-post && mkdir -p ready
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt

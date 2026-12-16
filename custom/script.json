@@ -1,0 +1,117 @@
+{
+ "title": "India beat Sri Lanka 2nd ODI",
+ "cover_title": "రోహిత్ 179! భారత్ ఘన విజయం",
+ "hook": "రోహిత్ శర్మ విధ్వంసం! శ్రీలంకపై భారత్ ఘన విజయం!",
+ "lines": [
+  {
+   "text": "రోహిత్ శర్మ విధ్వంసం! శ్రీలంకపై భారత్ ఘన విజయం!",
+   "highlight": "ఘన విజయం",
+   "footage_query": "cricket stadium night",
+   "card": "scoreboard"
+  },
+  {
+   "text": "బెంగళూరులో జరిగిన రెండో వన్డేలో, భారత్ తొంభై ఆరు పరుగుల తేడాతో గెలిచింది.",
+   "highlight": "తొంభై ఆరు పరుగుల",
+   "footage_query": "cricket stadium crowd",
+   "card": "none"
+  },
+  {
+   "text": "మొదట బ్యాటింగ్ చేసిన భారత్, యాభై ఓవర్లలో మూడు వందల తొంభై ఏడు పరుగులు చేసింది.",
+   "highlight": "మూడు వందల తొంభై ఏడు",
+   "footage_query": "cricket batsman",
+   "card": "scoreboard"
+  },
+  {
+   "text": "రోహిత్ శర్మ నూట ఇరవై రెండు బంతుల్లో నూట డెబ్భై తొమ్మిది పరుగులు బాదాడు.",
+   "highlight": "నూట డెబ్భై తొమ్మిది",
+   "footage_query": "cricket bat ball",
+   "card": "batters"
+  },
+  {
+   "text": "అందులో పదహారు ఫోర్లు, పదకొండు సిక్సర్లు ఉన్నాయి!",
+   "highlight": "పదకొండు సిక్సర్లు",
+   "footage_query": "cricket shot",
+   "card": "none"
+  },
+  {
+   "text": "ఇషాన్ కిషన్ అరవై నాలుగు, శుభ్‌మన్ గిల్ యాభై రెండు పరుగులు చేశారు.",
+   "highlight": "అరవై నాలుగు",
+   "footage_query": "cricket match",
+   "card": "batters"
+  },
+  {
+   "text": "ఛేజింగ్‌లో శ్రీలంక మూడు వందల ఒక్క పరుగులకే ఆలౌట్ అయింది.",
+   "highlight": "ఆలౌట్",
+   "footage_query": "cricket bowler",
+   "card": "scoreboard"
+  },
+  {
+   "text": "వెల్లలాగే తొంభై నాలుగు పరుగులతో పోరాడినా, సిరాజ్ మూడు వికెట్లు తీశాడు.",
+   "highlight": "మూడు వికెట్లు",
+   "footage_query": "cricket ball stumps",
+   "card": "none"
+  },
+  {
+   "text": "ఈ గెలుపుతో సిరీస్ ఒకటి ఒకటితో సమం అయింది. ఇక మూడో వన్డే నిర్ణాయకం!",
+   "highlight": "ఒకటి ఒకటి",
+   "footage_query": "cricket trophy celebration",
+   "card": "scoreboard"
+  }
+ ],
+ "caption": "🏏 రోహిత్ శర్మ 179 (122 బంతులు, 16 ఫోర్లు, 11 సిక్సర్లు)! బెంగళూరు రెండో వన్డేలో శ్రీలంకపై భారత్ 96 పరుగుల తేడాతో విజయం.\nభారత్ 397/8 (50 ఓవర్లు) • శ్రీలంక 301 ఆలౌట్ (39.4 ఓవర్లు)\nఇషాన్ కిషన్ 64, శుభ్‌మన్ గిల్ 52 • సిరాజ్ 3 వికెట్లు\nసిరీస్ 1-1. మూడో వన్డేలో ఎవరు గెలుస్తారు? కామెంట్ చేయండి 👇",
+ "hashtags": [
+  "indvssl",
+  "rohitsharma",
+  "teamindia",
+  "cricket",
+  "telugu",
+  "teluguvideos"
+ ],
+ "sources": [
+  "ESPN",
+  "IANS",
+  "ANI",
+  "Free Press Journal",
+  "Outlook India",
+  "VAVEL"
+ ],
+ "market": {
+  "cricket": {
+   "title": "భారత్ vs శ్రీలంక • 2వ వన్డే",
+   "teams": [
+    [
+     "భారత్",
+     "397/8",
+     "50 ఓవర్లు",
+     true
+    ],
+    [
+     "శ్రీలంక",
+     "301",
+     "39.4 ఓవర్లు (ఆలౌట్)",
+     false
+    ]
+   ],
+   "result": "భారత్ 96 పరుగుల తేడాతో గెలుపు",
+   "batters_title": "భారత్ టాప్ స్కోరర్లు",
+   "batters": [
+    [
+     "రోహిత్",
+     179,
+     122
+    ],
+    [
+     "ఇషాన్ కిషన్",
+     64,
+     46
+    ],
+    [
+     "శుభ్‌మన్ గిల్",
+     52,
+     50
+    ]
+   ],
+   "result2": "సిరీస్ 1-1"
+  }
+ }
+}

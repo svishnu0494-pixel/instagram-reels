@@ -137,6 +137,37 @@ def _sectors_chart(m: dict) -> str:
     return _panel(w, h, "#a78bfa", body)
 
 
+def _scoreboard(m: dict) -> str:
+    c = m["cricket"]
+    w, h = 940, 700
+    body = _text(w / 2, 105, c["title"], 54, "#38bdf8")
+    y = 250
+    for name, score, overs, win in c["teams"]:
+        body += _text(70, y, name, 58, "#fff" if win else "#cbd5e1", "bold", "start")
+        body += _text(w - 70, y, score, 76, UP if win else "#fff", "bold", "end")
+        body += _text(w - 70, y + 56, overs, 38, "#94a3b8", "bold", "end")
+        y += 160
+    body += _text(w / 2, y + 10, c["result"], 50, "#facc15")
+    body += _text(w / 2, y + 80, c.get("result2", ""), 46, "#e5e7eb")
+    return _panel(w, h, "#38bdf8", body)
+
+
+def _batters(m: dict) -> str:
+    rows = m["cricket"]["batters"]
+    w, row = 940, 120
+    h = 190 + row * len(rows)
+    biggest = max(r[1] for r in rows)
+    body = _text(w / 2, 100, m["cricket"]["batters_title"], 56, "#facc15")
+    y = 170
+    for label, runs, balls in rows:
+        length = max(8, 330 * runs / biggest)
+        body += _text(50, y + 62, label, 46, "#fff", "bold", "start")
+        body += f'<rect x="330" y="{y + 20}" width="{length:.0f}" height="64" rx="12" fill="{UP}"/>'
+        body += _text(330 + length + 14, y + 66, f"{runs} ({balls})", 40, UP, "bold", "start")
+        y += row
+    return _panel(w, h, "#facc15", body)
+
+
 def card_svg(kind: str, m: dict) -> str:
     if kind == "gold":
         if m.get("mcx_gold_10g_inr") is not None:  # live MCX price + its change; retail rates as price only
@@ -157,6 +188,10 @@ def card_svg(kind: str, m: dict) -> str:
         return _indices_card(m)
     if kind == "summary":
         return _summary_chart(m)
+    if kind == "scoreboard":
+        return _scoreboard(m)
+    if kind == "batters":
+        return _batters(m)
     if kind == "sectors":
         return _sectors_chart(m)
     return ""
