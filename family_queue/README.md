@@ -15,4 +15,4 @@ Mix (Vishnu, 14 Dec): alternate family fun episodes and 90s nostalgia episodes (
 childhood: cassettes, Doordarshan, rotary phone, summer at ammamma's, school games). Flashback shots get
 `--vintage N,M`.
 
-Posted: 001 Chinni steals Thatha's glasses (14 Dec, by hand).
+Posted: 001 Chinni steals Thatha's glasses (14 Dec, by hand), 002 Nanna bindi (15 Dec).
