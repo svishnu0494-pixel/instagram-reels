@@ -108,6 +108,15 @@
       "at": "2026-12-15T15:08:02+00:00",
       "youtube_id": "A7xe95dKFso",
       "facebook_id": "1641109511035875"
+    },
+    {
+      "title": "Devotional 2026-12-16 Ayyappa birth legend reel",
+      "video": "output/20261216-0748-devotional-2026-12-16-ayyappa-birth-lege",
+      "media_id": "18149398849612506",
+      "at": "2026-12-16T02:20:40+00:00",
+      "slot": "2026-12-16 08:00",
+      "youtube_id": "CrDe3j9iQ1M",
+      "facebook_id": "1212975351401771"
     }
   ],
   "series": {
@@ -763,6 +772,7 @@
   },
   "devotional_used": [
     "ayyappa-tiger",
-    "tirumala-hair"
+    "tirumala-hair",
+    "ayyappa-birth"
   ]
 }
