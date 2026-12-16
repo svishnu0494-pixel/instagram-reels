@@ -144,6 +144,15 @@
       "slot": "2026-12-16 17:00",
       "youtube_id": "S7kMVLVvKQo",
       "facebook_id": "1187698290269883"
+    },
+    {
+      "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 3",
+      "video": "output/20261216-2000-part-3",
+      "media_id": "18084835823733465",
+      "at": "2026-12-16T14:34:22+00:00",
+      "slot": "2026-12-16 20:00",
+      "youtube_id": "KWtXaPugeuo",
+      "facebook_id": "2033799493955107"
     }
   ],
   "series": {
@@ -179,7 +188,7 @@
         }
       ]
     },
-    "next_part": 3,
+    "next_part": 4,
     "scripts": {
       "1": {
         "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 1",
@@ -794,6 +803,13 @@
           "total": 6
         },
         "target_seconds": 80
+      }
+    },
+    "posted": {
+      "3": {
+        "media_id": "18084835823733465",
+        "video": "output/20261216-2000-part-3",
+        "cta_seconds": 4.581
       }
     }
   },
