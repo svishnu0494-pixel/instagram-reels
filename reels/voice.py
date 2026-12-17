@@ -117,7 +117,50 @@ def _best_cuts(gaps: list[tuple[float, float]], weights: list[int], total: float
     return cuts[::-1]
 
 
+def _split_spread(rates: list[float]) -> float:
+    """How uneven the speaking speed of the split lines is: the worst line's ratio to the median speed
+    (1.0 = every line at the same speed). A line far faster or slower than the rest means a cut landed
+    inside a sentence, so the caption and shot change before or after the voice does."""
+    if not rates:
+        return float("inf")
+    med = sorted(rates)[len(rates) // 2]
+    return max(max(r / med, med / r) for r in rates if r > 0)
+
+
 def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
+    """Gemini TTS for the whole reel, split into lines. If the split is uneven (some line far faster or
+    slower than the rest, as on the 19 Dec devotional test: 29 and 7 characters a second against ~16),
+    the voice is recorded again, up to gemini_tts_retakes more times, and the most even take is kept."""
+    import shutil
+    limit = float(cfg.get("gemini_tts_max_spread", 1.6))
+    best = None
+    for n in range(1 + int(cfg.get("gemini_tts_retakes", 2))):
+        d = work / f"take{n}"
+        d.mkdir(parents=True, exist_ok=True)
+        try:
+            out, rates = _gemini_take(lines, d, cfg)
+        except Exception as e:
+            if best is None:  # the first take failing goes to the fallback voice, as before
+                raise
+            print(f"WARNING: voice retake failed ({e}); keeping the best take so far")
+            break
+        spread = _split_spread(rates)
+        print(f"Voice take {n + 1}: speed spread {spread:.2f}")
+        if best is None or spread < best[0]:
+            best = (spread, out)
+        if spread <= limit:
+            break
+    if best[0] > limit:
+        print(f"WARNING: no voice take split evenly (best spread {best[0]:.2f}); using the best one")
+    final = []
+    for i, o in enumerate(best[1]):
+        f = work / f"voice{i:02d}{o.suffix}"
+        shutil.copy(o, f)
+        final.append(f)
+    return final
+
+
+def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], list[float]]:
     """Gemini TTS for the whole reel in ONE request (free-tier limits are per request), then split into
     lines at the pauses. Falls back to splitting by text length if the pauses can't be found."""
     import re
@@ -177,16 +220,15 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
         return out
 
     out = split([0.0] + cuts + [total]) or split([0.0] + expected + [total])
-    if out:  # log speaking rate per line, so a mis-split line stands out in the run log
-        rates = []
-        for o, l in zip(out, lines):
-            d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(o)],
-                               capture_output=True, text=True).stdout.strip()
-            rates.append(f"{len(l) / max(float(d), 0.1):.0f}")
-        print("Voice split, characters per second by line: " + " ".join(rates))
     if not out:
         raise RuntimeError("could not split the Gemini voice into lines")
-    return out
+    rates = []  # speaking rate per line, so a mis-split line stands out in the run log
+    for o, l in zip(out, lines):
+        d = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(o)],
+                           capture_output=True, text=True).stdout.strip()
+        rates.append(len(l) / max(float(d), 0.1))
+    print("Voice split, characters per second by line: " + " ".join(f"{r:.0f}" for r in rates))
+    return out, rates
 
 
 def synthesize_all(lines: list[str], work: Path, cfg: dict) -> list[Path]:
