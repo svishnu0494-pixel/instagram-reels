@@ -291,7 +291,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script = generate_market_script(cfg, f"{datetime.now():%A %d %B %Y}")
     elif devotional:
         from reels.devotional import generate_devotional_script
-        script = generate_devotional_script(cfg)
+        script = generate_devotional_script(cfg, __import__("datetime").date.fromisoformat(cfg["devotional_prep_date"]) if cfg.get("devotional_prep_date") else None)  # TEMP branch-only
         print(f"Devotional topic: {script['devotional']['topic']}")
     elif script_file:
         script = json.loads(script_file.read_text(encoding="utf-8"))
