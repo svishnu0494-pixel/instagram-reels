@@ -61,7 +61,7 @@ def _lang(cfg: dict) -> str:
 
 
 def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
-    """Free Gemini first; Claude (cheapest model) only if Gemini fails and Anthropic credits remain."""
+    """Free Gemini first, then free FreeLLMAPI (if running), then Claude (cheapest model) if credits remain."""
     if cfg.get("script_provider", "gemini") == "gemini":
         from .config import env
         from .gemini import ask_json
@@ -69,9 +69,15 @@ def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
             try:
                 return ask_json(cfg.get("gemini_model", "gemini-3.8-flash"), system, prompt, schema)
             except Exception as e:
-                print(f"WARNING: Gemini failed ({e}); trying Claude.")
+                print(f"WARNING: Gemini failed ({e}); trying the free backup.")
         else:
-            print("WARNING: GEMINI_API_KEY not set; using Claude.")
+            print("WARNING: GEMINI_API_KEY not set; trying the free backup.")
+    from . import freellm
+    if freellm.available():
+        try:
+            return freellm.ask_json(cfg.get("freellm_model", "auto:smart"), system, prompt, schema)
+        except Exception as e:
+            print(f"WARNING: FreeLLMAPI failed ({e}); trying Claude.")
     return _ask_claude(cfg, system, prompt, schema)
 
 
