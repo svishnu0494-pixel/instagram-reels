@@ -161,6 +161,15 @@
       "at": "2026-12-16T17:06:54+00:00",
       "youtube_id": "iIUaULwenyc",
       "facebook_id": "1901575431284719"
+    },
+    {
+      "title": "Devotional 2026-12-17 Ganesha wins the race around the world",
+      "video": "output/20261217-0750-devotional-2026-12-17-ganesha-wins-the-r",
+      "media_id": "17898304947685850",
+      "at": "2026-12-17T02:22:26+00:00",
+      "slot": "2026-12-17 08:00",
+      "youtube_id": "knJpAtppLlI",
+      "facebook_id": "1150000791351744"
     }
   ],
   "series": {
@@ -824,6 +833,7 @@
   "devotional_used": [
     "ayyappa-tiger",
     "tirumala-hair",
-    "ayyappa-birth"
+    "ayyappa-birth",
+    "ganesha-race"
   ]
 }
