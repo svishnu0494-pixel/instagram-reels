@@ -206,6 +206,15 @@
       "slot": "2026-12-17 20:00",
       "youtube_id": "bYkuLwG3Kmk",
       "facebook_id": "1854977509061284"
+    },
+    {
+      "title": "Devotional 2026-12-18 Silathoranam Natural Arch of Tirumala",
+      "video": "output/20261218-0750-devotional-2026-12-18-silathoranam-natur",
+      "media_id": "18101551364669381",
+      "at": "2026-12-18T02:22:24+00:00",
+      "slot": "2026-12-18 08:00",
+      "youtube_id": "ZoTbgYeBclU",
+      "facebook_id": "2476213749786770"
     }
   ],
   "series": {
@@ -875,6 +884,7 @@
     "ayyappa-tiger",
     "tirumala-hair",
     "ayyappa-birth",
-    "ganesha-race"
+    "ganesha-race",
+    "tirumala-silathoranam"
   ]
 }
