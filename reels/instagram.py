@@ -63,6 +63,17 @@ class InstagramPublisher:
         raise AssertionError("unreachable")
 
     def _publish_once(self, video: Path, caption: str, timeout_s: int) -> str:
+        import os
+        video_url = os.environ.get("IG_VIDEO_URL")  # Instagram fetches a public URL instead of our upload
+        if video_url:
+            print(f"Asking Instagram to fetch {video_url}")
+            r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
+                "media_type": "REELS", "video_url": video_url, "caption": caption,
+                "share_to_feed": "true" if self.share_to_feed else "false", "access_token": self.token,
+                **({"thumb_offset": str(self.thumb_offset)} if self.thumb_offset is not None else {}),
+            })
+            container_id = self._check(r)["id"]
+            return self._wait_and_publish(container_id, timeout_s)
         # 1) create a resumable Reel container
         r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
             "media_type": "REELS",
@@ -88,6 +99,9 @@ class InstagramPublisher:
         print(f"Upload response {r.status_code}: {r.text[:300]}")
         self._check(r)
 
+        return self._wait_and_publish(container_id, timeout_s)
+
+    def _wait_and_publish(self, container_id: str, timeout_s: int) -> str:
         # 3) wait for Instagram to process the video
         deadline = time.time() + timeout_s
         while True:
