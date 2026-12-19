@@ -242,6 +242,15 @@
       "slot": "2026-12-18 17:00",
       "youtube_id": "Jgt9lqIfQ6U",
       "facebook_id": "1199759819062462"
+    },
+    {
+      "title": "Devotional 2026-12-19 Vaikunta Ekadasi tomorrow: the story of the Uttara Dwaram",
+      "video": "output/20261219-0750-devotional-2026-12-19-vaikunta-ekadasi-t",
+      "media_id": "18129603418928566",
+      "at": "2026-12-19T02:23:58+00:00",
+      "slot": "2026-12-19 08:00",
+      "youtube_id": "0EgmEL42Q8s",
+      "facebook_id": "1167332136013034"
     }
   ],
   "series": {
@@ -912,6 +921,7 @@
     "tirumala-hair",
     "ayyappa-birth",
     "ganesha-race",
-    "tirumala-silathoranam"
+    "tirumala-silathoranam",
+    "vaikunta-ekadasi"
   ]
 }
