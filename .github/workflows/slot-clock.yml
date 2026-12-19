@@ -1,0 +1,111 @@
+name: Slot clock
+
+# Starts each Reel slot on time without Claude and without GitHub's cron (which runs late, and some
+# mornings not at all). One run of this workflow is always waiting: it sleeps until 13 minutes before
+# the next slot in config.yaml `enabled_slots` (IST), dispatches "Post a Reel" with kind=scheduled,
+# then dispatches itself again for the next slot. A run may last at most ~5.5 h, so on the long
+# night gap it just wakes up, re-arms and sleeps again.
+#
+# "Post a Reel" still decides everything else (pause, weekdays-only market, per-slot dedupe), so an
+# extra start is harmless. The cron below only restarts the chain if it ever breaks: a cron run exits
+# at once when a clock run is already waiting.
+
+on:
+  workflow_dispatch:
+    inputs:
+      after:
+        description: "Only start slots after this time (ISO, set by the previous clock run)"
+        default: ""
+  schedule:
+    - cron: "41 */2 * * *"
+
+permissions:
+  actions: write    # to dispatch "Post a Reel" and the next clock run
+  contents: read
+
+jobs:
+  tick:
+    if: github.repository == 'svishnu0494-pixel/instagram-reels'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: config.yaml
+          sparse-checkout-cone-mode: false
+      - name: Wait for the next slot and start it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+          AFTER: ${{ inputs.after }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os, re, subprocess, time
+
+          REPO = os.environ["REPO"]
+          if os.environ["EVENT"] == "schedule":
+              # Restart only: leave it to the chain if a dispatched clock run is already going.
+              runs = []
+              for status in ("in_progress", "queued"):
+                  out = subprocess.run(["gh", "api", f"repos/{REPO}/actions/workflows/slot-clock.yml/runs?status={status}&per_page=20"],
+                                       capture_output=True, text=True).stdout or "{}"
+                  runs += json.loads(out).get("workflow_runs", [])
+              if any(r["event"] == "workflow_dispatch" and str(r["id"]) != os.environ["RUN_ID"] for r in runs):
+                  print("clock already running; nothing to do")
+                  raise SystemExit(0)
+
+          LEAD_MIN = 13            # start at HH:47 for an HH:00 slot, like the old Claude starter
+          MAX_SLEEP = 5 * 3600     # stay well under the job's time limit
+          IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+          text = open("config.yaml", encoding="utf-8").read()
+          m = re.search(r"^enabled_slots:\s*\[([^\]]*)\]", text, re.M)
+          slots = sorted(int(s) for s in re.findall(r"\d+", m.group(1))) if m else []
+          print("enabled_slots:", slots)
+
+          def next_start(now):
+              for day in range(3):
+                  d = (now + dt.timedelta(days=day)).date()
+                  for h in slots:
+                      t = dt.datetime(d.year, d.month, d.day, h, tzinfo=IST) - dt.timedelta(minutes=LEAD_MIN)
+                      if t > now:
+                          return t
+              return None
+
+          now = dt.datetime.now(IST)
+          # A run that started a little late still fires a start it just missed, but never one the
+          # previous clock run already fired.
+          since = now - dt.timedelta(minutes=10)
+          if os.environ.get("AFTER"):
+              since = max(since, dt.datetime.fromisoformat(os.environ["AFTER"]))
+          target = next_start(since)
+          fire = False
+          if target is not None:
+              wait = (target - now).total_seconds()
+              print(f"now {now:%d %b %H:%M} IST, next start {target:%d %b %H:%M} IST, wait {wait/60:.0f} min")
+              if wait <= MAX_SLEEP:
+                  time.sleep(max(0, wait))
+                  fire = True
+              else:
+                  time.sleep(MAX_SLEEP)
+
+          def gh(*args):
+              for attempt in range(4):
+                  r = subprocess.run(["gh", "api", "-X", "POST", *args])
+                  if r.returncode == 0:
+                      return True
+                  time.sleep(20 * (attempt + 1))
+              return False
+
+          ok = True
+          after = (target if fire else since).isoformat()
+          if fire:
+              ok = gh(f"repos/{REPO}/actions/workflows/post-reel.yml/dispatches",
+                      "-f", "ref=main", "-f", "inputs[kind]=scheduled", "-f", "inputs[dry_run]=false")
+              print("dispatched Post a Reel" if ok else "could not dispatch Post a Reel")
+          rearmed = gh(f"repos/{REPO}/actions/workflows/slot-clock.yml/dispatches", "-f", "ref=main", "-f", f"inputs[after]={after}")
+          print("re-armed clock" if rearmed else "could not re-arm; the cron will restart it")
+          raise SystemExit(0 if ok else 1)
+          PY
