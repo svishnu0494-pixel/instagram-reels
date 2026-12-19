@@ -69,6 +69,14 @@ jobs:
             *)      echo "flag=" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "Making: ${KIND:-mixed}"
+      - name: Start FreeLLMAPI (free backup script writer)
+        if: ${{ !contains(fromJSON('["post-ready","cross-check","devotional-prep","story-images","voices","story-clean","full-story"]'), inputs.kind) }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: bash scripts/freellmapi_start.sh
       - name: Build (and post) reel
         env:
           TZ: Asia/Kolkata
