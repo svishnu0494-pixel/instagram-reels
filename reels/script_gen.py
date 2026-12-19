@@ -3,6 +3,8 @@ import json
 
 import anthropic
 
+from .hooks import hook_guide
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -112,6 +114,7 @@ def generate_script(cfg: dict, pillar: str, avoid_titles: list[str]) -> dict:
            f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 8-12 lines. Hard limit: {cfg.get('max_seconds', 85) - 15} seconds spoken.\n")
         + f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
         f"Do not repeat any of these recent topics:\n{avoid}\n\n"
+        f"{hook_guide('fact')}\n\n"
         "Write one Reel script."
     )
     script = _ask(cfg, SYSTEM, prompt, SCHEMA)
@@ -185,6 +188,7 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         f"Write the Reel script for PART {part} of {total} only.\n"
         f"- The first spoken line starts with \"Part {part}.\" (in the reel's language) and is a strong hook"
         + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
+        + f"- {hook_guide('story', 3)}\n"
         + ("- End by stating the moral in one memorable line.\n" if last else
            "- End on a cliffhanger: the last line is a sudden twist or an unanswered question that makes viewers "
            "need the next part (the 'follow for the next part' line is added automatically).\n")
