@@ -1,0 +1,98 @@
+name: Start Reel slots on time
+
+# GitHub's own cron can start a run hours late, worst in the early UTC hours (the 8 AM and 10 AM IST
+# slots). So this job is started 2-4 hours BEFORE each slot, sleeps on the runner until ~13 minutes
+# before the slot, then starts "Post a Reel" (kind scheduled). It then watches that the slot really
+# posted: one retry inside the slot window, and an issue (email to the owner) if it still did not.
+# Free on a public repo. Each slot has two start times, in case GitHub skips one; the second one sees
+# the slot already posted (or a run going) and does nothing.
+on:
+  schedule:
+    - cron: "17 22 * * *"   # 08:00 IST slot (started 02:17 UTC)
+    - cron: "47 23 * * *"
+    - cron: "27 23 * * *"   # 10:00 IST slot (04:17 UTC)
+    - cron: "13 1 * * *"
+    - cron: "13 4 * * *"    # 14:00 IST slot (08:17 UTC)
+    - cron: "43 5 * * *"
+    - cron: "13 7 * * *"    # 17:00 IST slot (11:17 UTC)
+    - cron: "43 8 * * *"
+    - cron: "13 10 * * *"   # 20:00 IST slot (14:17 UTC)
+    - cron: "43 11 * * *"
+  workflow_dispatch:
+    inputs:
+      at:
+        description: "UTC time HH:MM to start the slot (empty = now)"
+        default: ""
+
+permissions:
+  actions: write   # start "Post a Reel" and read its runs
+  issues: write    # open an alert issue when a slot did not post
+  contents: read
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Wait for the slot, start it, check it posted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CRON: ${{ github.event.schedule }}
+          AT: ${{ inputs.at }}
+        run: |
+          case "$CRON" in
+            "17 22 * * *"|"47 23 * * *") AT="02:17" ;;
+            "27 23 * * *"|"13 1 * * *")  AT="04:17" ;;
+            "13 4 * * *"|"43 5 * * *")   AT="08:17" ;;
+            "13 7 * * *"|"43 8 * * *")   AT="11:17" ;;
+            "13 10 * * *"|"43 11 * * *") AT="14:17" ;;
+          esac
+          now=$(date -u +%s)
+          if [ -n "$AT" ]; then
+            target=$(date -u -d "today $AT" +%s)
+            [ "$target" -lt $((now - 3600)) ] && target=$((target + 86400))
+          else
+            target=$now
+          fi
+          # the slot this start belongs to, as main.py records it (IST hour, :00)
+          KEY=$(TZ=Asia/Kolkata date -d "@$((target + 13 * 60))" "+%Y-%m-%d %H:00")
+          wait=$((target - now))
+          echo "Slot $KEY IST: starting at $(date -u -d "@$target" +%H:%M) UTC (in $((wait / 60)) min)"
+          [ "$wait" -gt 0 ] && sleep "$wait"
+
+          api() { for i in 1 2 3 4; do gh api "$@" && return 0; sleep 15; done; return 1; }
+          posted() {
+            api "repos/$REPO/contents/state/history.json?ref=main" -H "Accept: application/vnd.github.raw" \
+              | jq -e --arg k "$KEY" 'any(.posts[]; .slot == $k)' >/dev/null
+          }
+          runs() { api "repos/$REPO/actions/workflows/post-reel.yml/runs?per_page=15" --jq "$1"; }
+          busy() { [ "$(runs '[.workflow_runs[] | select(.status != "completed" and .event != "pull_request")] | length')" != "0" ]; }
+          last_ok() { [ "$(runs '[.workflow_runs[] | select(.status == "completed" and .event != "pull_request")][0].conclusion')" = "success" ]; }
+
+          for attempt in 1 2; do
+            if posted; then echo "Slot $KEY is posted."; exit 0; fi
+            if busy; then
+              echo "A Reel run is already going; watching it instead of starting another."
+            else
+              echo "Starting Post a Reel (try $attempt)"
+              api -X POST "repos/$REPO/actions/workflows/post-reel.yml/dispatches" \
+                -f ref=main -f 'inputs[kind]=scheduled' -f 'inputs[dry_run]=false' || echo "Could not start the run."
+              sleep 90
+            fi
+            for i in $(seq 1 50); do   # up to ~50 min per try
+              posted && { echo "Slot $KEY is posted."; exit 0; }
+              busy || break
+              sleep 60
+            done
+            posted && { echo "Slot $KEY is posted."; exit 0; }
+            if last_ok; then
+              echo "The run finished fine without posting (slot switched off, weekend market, paused or already done). Nothing to do."
+              exit 0
+            fi
+            echo "The run failed and slot $KEY is not posted."
+          done
+          api -X POST "repos/$REPO/issues" -f title="Reel for $KEY IST did not post" \
+            -f body="The on-time slot start ran \"Post a Reel\" twice and slot $KEY IST is still not in state/history.json, and the last run failed. See the Actions tab: https://github.com/$REPO/actions/workflows/post-reel.yml" \
+            >/dev/null || true
+          exit 1
