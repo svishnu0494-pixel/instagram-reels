@@ -244,6 +244,15 @@
       "facebook_id": "1199759819062462"
     },
     {
+      "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 5",
+      "video": "output/20261218-2039-part-5",
+      "media_id": "17936366667161836",
+      "at": "2026-12-18T15:32:15+00:00",
+      "slot": "2026-12-18 20:00",
+      "youtube_id": "mk70OQnJuzk",
+      "facebook_id": "1658698761877894"
+    },
+    {
       "title": "Devotional 2026-12-19 Vaikunta Ekadasi tomorrow: the story of the Uttara Dwaram",
       "video": "output/20261219-0750-devotional-2026-12-19-vaikunta-ekadasi-t",
       "media_id": "18129603418928566",
@@ -295,7 +304,7 @@
         }
       ]
     },
-    "next_part": 5,
+    "next_part": 6,
     "scripts": {
       "1": {
         "title": "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు part 1",
@@ -922,6 +931,11 @@
         "media_id": "17923776285535076",
         "video": "output/20261217-2012-part-4",
         "cta_seconds": 7.685
+      },
+      "5": {
+        "media_id": "17936366667161836",
+        "video": "output/20261218-2039-part-5",
+        "cta_seconds": null
       }
     }
   },
