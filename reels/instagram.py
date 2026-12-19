@@ -56,11 +56,30 @@ class InstagramPublisher:
             try:
                 return self._publish_once(video, caption, timeout_s)
             except (RuntimeError, requests.RequestException) as e:
-                if attempt == attempts or "media_publish" in str(e):
+                if "media_publish" in str(e):
                     raise
+                if attempt == attempts:
+                    # 18 Dec: rupload kept refusing a fine video (ProcessingFailedError x7) while letting
+                    # Instagram fetch the same file from a public URL worked first time.
+                    url = _public_url(video)
+                    if not url:
+                        raise
+                    print(f"Upload failed {attempts}x; asking Instagram to fetch {url} instead")
+                    return self._publish_from_url(url, caption, timeout_s)
                 print(f"Upload attempt {attempt} failed ({e}); retrying in {30 * attempt}s with a new upload...")
                 time.sleep(30 * attempt)
         raise AssertionError("unreachable")
+
+    def _publish_from_url(self, url: str, caption: str, timeout_s: int) -> str:
+        r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
+            "media_type": "REELS",
+            "video_url": url,
+            "caption": caption,
+            "share_to_feed": "true" if self.share_to_feed else "false",
+            "access_token": self.token,
+            **({"thumb_offset": str(self.thumb_offset)} if self.thumb_offset is not None else {}),
+        })
+        return self._wait_and_publish(self._check(r)["id"], timeout_s)
 
     def _publish_once(self, video: Path, caption: str, timeout_s: int) -> str:
         # 1) create a resumable Reel container
@@ -88,6 +107,9 @@ class InstagramPublisher:
         print(f"Upload response {r.status_code}: {r.text[:300]}")
         self._check(r)
 
+        return self._wait_and_publish(container_id, timeout_s)
+
+    def _wait_and_publish(self, container_id: str, timeout_s: int) -> str:
         # 3) wait for Instagram to process the video
         deadline = time.time() + timeout_s
         while True:
@@ -110,3 +132,37 @@ class InstagramPublisher:
             return self._check(r)["id"]
         except RuntimeError as e:  # never retry a publish call: it might have gone through
             raise RuntimeError(f"media_publish failed: {e}") from e
+
+
+def _public_url(video: Path) -> str | None:
+    """On GitHub Actions only: pushes the video to the `ig-upload` branch (the repo is public) and
+    returns its raw.githubusercontent.com address, pinned to the commit so no stale cache is served."""
+    import os
+    import subprocess
+    import tempfile
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not os.environ.get("GITHUB_ACTIONS") or not repo:
+        return None
+    try:
+        root = Path(__file__).resolve().parent.parent
+        # reuse the token actions/checkout saved in the repo's git config
+        header = subprocess.run(["git", "-C", str(root), "config", "--get",
+                                 "http.https://github.com/.extraheader"],
+                                capture_output=True, text=True).stdout.strip()
+        with tempfile.TemporaryDirectory() as tmp:
+            def git(*args):
+                return subprocess.run(["git", *(["-c", f"http.https://github.com/.extraheader={header}"]
+                                                 if header else []), *args],
+                                      cwd=tmp, check=True, capture_output=True, text=True).stdout.strip()
+            (Path(tmp) / "reel.mp4").write_bytes(video.read_bytes())
+            git("init", "-q")
+            git("checkout", "-q", "-b", "ig-upload")
+            git("add", "reel.mp4")
+            git("-c", "user.name=reel-bot", "-c", "user.email=reel-bot@users.noreply.github.com",
+                "commit", "-qm", "Reel for Instagram to fetch")
+            git("push", "-q", "-f", f"https://github.com/{repo}", "ig-upload")
+            sha = git("rev-parse", "HEAD")
+        return f"https://raw.githubusercontent.com/{repo}/{sha}/reel.mp4"
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: could not put the video online for the URL upload: {e}")
+        return None
