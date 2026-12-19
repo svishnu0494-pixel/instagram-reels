@@ -1,19 +1,22 @@
-# Devotional Reel 2026-12-19: Devotional 2026-12-19 Meaning of Ayyappa Mandala Deeksha
+# Devotional Reel 2026-12-21: Devotional 2026-12-21 Vaikunta Ekadasi series: Ambarisha, Durvasa and Dwadasi parana
 
-Make these in the Gemini app (Videos, Portrait 9:16) and save each as the named file in this folder.
+Vaikunta Ekadasi 10-day series (Vishnu, 19 Dec). Make these in the Gemini app (Videos, Portrait 9:16), one per NEW chat. A clip covers the lines after it until the next clip.
 
-## anim00.mp4 (line 1: అయ్యప్ప దీక్షలో అందరినీ స్వామి అని ఎందుకు పిలుస్తారు?)
+anim01.mp4 = copy of devotional_cache/2026-12-19/anim01.mp4 (Tirumala sunrise, panchangam line).
+anim08.mp4 = copy of devotional_cache/2026-12-20/anim08.mp4 (vishnu blessing).
 
-A serene devotee in black traditional clothes with tulasi mala, folding hands respectfully in a misty Sabarimala forest setting, glowing morning light.. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
+## anim00.mp4 (line 1: ఏకాదశి ఉపవాసం తర్వాత, ద్వాదశి రోజు ఒక మహారాజుకు ఏం జరిగిందో తెలుసా?)
 
-## anim01.mp4 (line 2: శుభోదయం! ఈరోజు శనివారం, మార్గశిర శుద్ధ దశమి. ధనుర్మాసం 4వ రోజు.)
+A humble king in simple white clothes praying before a small Vishnu shrine at dawn, oil lamps glowing, a tulasi plant beside him. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
 
-golden temple gopuram at sunrise with oil lamps and marigold garlands, devotees with folded hands. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
+## anim02.mp4 (line 3: భాగవతం ప్రకారం, అంబరీష మహారాజు గొప్ప విష్ణు భక్తుడు, ఏకాదశి వ్రతాన్ని నిష్ఠగా పాటించేవాడు.)
 
-## anim03.mp4 (line 4: పాదరక్షలు లేని నడక మనసులో నిండైన వినయాన్ని నేర్పుతుంది.)
+King Ambarisha with a golden crown and folded hands offering flowers to a Vishnu idol in a lamp-lit palace temple. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
 
-Devotees walking barefoot gently on green forest soil illuminated by soft golden morning sunbeams filtering through tall trees.. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
+## anim04.mp4 (line 5: మహర్షి స్నానానికి వెళ్ళి ఆలస్యం చేయడంతో, రాజు తులసి నీళ్ళు మాత్రమే తాగి వ్రతం పూర్తి చేశాడు.)
 
-## anim05.mp4 (line 6: ప్రతి ప్రాణిలో భగవంతుడిని దర్శించడమే ఈ దీక్ష అసలైన పరమార్థం!)
+King Ambarisha sipping a little water from a copper vessel with tulasi leaves on a riverbank at sunrise, an old sage bathing in the river far away. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
 
-Lord Ayyappa, a youthful celibate yogi with warm golden-brown skin, seated cross-legged with yogapatta around raised knees, right hand in chin mudra, golden shrine at Sabarimala.. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
+## anim06.mp4 (line 7: చివరికి స్వామి, నా భక్తుడినే శరణు వేడు అని మహర్షికి చెప్పాడు.)
+
+Calm King Ambarisha with folded hands respectfully welcoming an old sage, a glowing golden discus floating peacefully in the sky behind them, soft light. Cinematic devotional 3D animation, vertical 9:16, warm golden divine light, slow smooth camera move, gentle natural motion (lamp flames, incense smoke, cloth and flowers moving), reverent and peaceful. No text, no music, no ropes, no weapons, no violence.
