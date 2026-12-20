@@ -25,12 +25,16 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, story-clean, full-story, scheduled]
+        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, story-clean, full-story, scheduled, share-run]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
         type: boolean
         default: true
+      run_id:
+        description: "share-run only: id of an earlier run whose posted Reel goes on the phone download page"
+        type: string
+        default: ""
 
 permissions:
   contents: write   # to save state/history.json (topic rotation, story part counter)
@@ -90,7 +94,13 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: |
-          if [ "${{ inputs.kind }}" = "post-ready" ]; then
+          if [ "${{ inputs.kind }}" = "share-run" ]; then
+            # put an earlier run's Reel on the phone download page (posts nothing)
+            gh run download "${{ inputs.run_id }}" -n "reel-${{ inputs.run_id }}" -D /tmp/old
+            f=$(ls -t /tmp/old/*/reel.mp4 /tmp/old/reel.mp4 2>/dev/null | head -1)
+            [ -n "$f" ] || { echo "No reel.mp4 in run ${{ inputs.run_id }}"; exit 1; }
+            python -c "import sys; from pathlib import Path; import main; main.keep_for_phone(Path(sys.argv[1]))" "$f"
+          elif [ "${{ inputs.kind }}" = "post-ready" ]; then
             # posts reel.mp4 + caption.txt from the "to-post" branch (a reel already built and approved)
             git fetch --depth=1 origin to-post && mkdir -p ready
             git show FETCH_HEAD:reel.mp4 > ready/reel.mp4 && git show FETCH_HEAD:caption.txt > ready/caption.txt
@@ -129,6 +139,29 @@ jobs:
           path: output/
           retention-days: 7
           if-no-files-found: ignore
+      - name: Put the posted Reel on the phone download page (GitHub Release "reels")
+        # Instagram doesn't let anyone download Reels posted through the API, so each posted Reel
+        # also goes here: github.com/<repo>/releases/tag/reels (opens and downloads on a phone,
+        # no sign-in). latest.mp4 is always the newest one. Files older than 14 days are removed.
+        if: always() && github.event_name != 'pull_request' && hashFiles('output/posted/*.mp4') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view reels >/dev/null 2>&1 || gh release create reels --target main --latest \
+            --title "Reels for WhatsApp Status" \
+            --notes "Every posted Reel, ready to download on your phone. Tap a file to download it. latest.mp4 is always the newest Reel. Files older than 14 days are removed."
+          for f in output/posted/*.mp4; do
+            gh release upload reels "$f" --clobber && cp "$f" /tmp/latest.mp4
+          done
+          [ -f /tmp/latest.mp4 ] && gh release upload reels /tmp/latest.mp4 --clobber
+          cutoff=$(date -u -d '14 days ago' +%Y-%m-%d)
+          gh api "repos/${{ github.repository }}/releases/tags/reels" --jq '.assets[] | "\(.id) \(.name)"' |
+            while read -r id name; do
+              d=${name:0:10}
+              if [[ "$d" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$d" < "$cutoff" ]]; then
+                gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id" && echo "removed $name"
+              fi
+            done
       - name: Share dry-run preview on the "preview" branch
         if: always() && github.event_name == 'workflow_dispatch' && (inputs.dry_run == true || inputs.kind == 'story-text' || inputs.kind == 'story-images')
         run: |

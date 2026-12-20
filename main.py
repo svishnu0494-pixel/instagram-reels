@@ -593,8 +593,22 @@ def full_story(cfg: dict) -> None:
         print(f"WARNING: full-story video failed: {e}")
 
 
+def keep_for_phone(video: Path) -> None:
+    """Copies the posted Reel to output/posted/ so the workflow can put it on the "reels" GitHub
+    Release, where it downloads on a phone (Instagram won't let API-posted Reels be saved)."""
+    try:
+        out = ROOT / "output" / "posted"
+        out.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d_%H%M")
+        name = re.sub(r"[^A-Za-z0-9-]+", "-", video.parent.name).strip("-")[:40] or "reel"
+        shutil.copy2(video, out / f"{stamp}_{name}.mp4")
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: could not keep a phone copy: {e}")
+
+
 def share_elsewhere(cfg: dict, video: Path, caption: str) -> None:
     """Same Reel to YouTube Shorts + Facebook Page. Runs after Instagram; never raises."""
+    keep_for_phone(video)
     try:
         from reels.crosspost import crosspost
         extra = crosspost(cfg, video, caption)
