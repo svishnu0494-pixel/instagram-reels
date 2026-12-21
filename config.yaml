@@ -54,7 +54,8 @@ story_vintage_grade: true   # warm, aged colour on story photos
 cta_series_footage_query: "ancient temple oil lamp"
 story_particles: true        # floating lights, twinkling sparkles, warm glow
 story_caption_y: 0.72
-# Hand-made animated clips (Google Flow) for a story part: story_clips/part-N/shot-01.mp4 ... one per line.
+# Hand-made animated clips (Google Flow) for a story part: story_clips/<story-slug>/part-N/shot-01.mp4 ... one per line.
+# <story-slug> = same folder name as story_cache/ for that story, so clips only go with their own story.
 # When a part has them, they replace the photos and the presenter. Otherwise photos as usual.
 story_clips_dir: "story_clips"
 story_hashtags: ["telugustories", "telugukathalu", "foryoupage", "trendingreels"]
