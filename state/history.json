@@ -363,7 +363,8 @@
       "media_id": "17921120577519620",
       "at": "2026-12-21T14:23:57+00:00",
       "slot": "2026-12-21 20:00",
-      "facebook_id": "1736322968152127"
+      "facebook_id": "1736322968152127",
+      "note": "Deleted by Vishnu 21 Dec: photos only, he wants real video. Part 1 to be re-posted with Flow clips after he approves a preview."
     }
   ],
   "series": {
@@ -407,7 +408,7 @@
         }
       ]
     },
-    "next_part": 2,
+    "next_part": 1,
     "target_seconds": 40,
     "scripts": {
       "1": {
@@ -954,13 +955,6 @@
           "total": 8
         },
         "target_seconds": 40
-      }
-    },
-    "posted": {
-      "1": {
-        "media_id": "17921120577519620",
-        "video": "output/20261221-1948-part-1",
-        "cta_seconds": 4.445
       }
     }
   },
