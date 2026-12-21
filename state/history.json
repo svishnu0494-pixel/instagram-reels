@@ -322,7 +322,8 @@
       "at": "2026-12-20T14:27:41+00:00",
       "slot": "2026-12-20 20:00",
       "youtube_id": "IdgTbFB_yFk",
-      "facebook_id": "1150542141111623"
+      "facebook_id": "1150542141111623",
+      "note": "Deleted by Vishnu 21 Dec: Midnight Heist clips with Paramanandayya voice. Part 1 re-posted 21 Dec 8 PM."
     }
   ],
   "series": {
@@ -366,15 +367,8 @@
         }
       ]
     },
-    "next_part": 2,
-    "target_seconds": 40,
-    "posted": {
-      "1": {
-        "media_id": "18144060037754155",
-        "video": "output/20261220-1955-part-1",
-        "cta_seconds": 5.071
-      }
-    }
+    "next_part": 1,
+    "target_seconds": 40
   },
   "devotional_used": [
     "ayyappa-tiger",

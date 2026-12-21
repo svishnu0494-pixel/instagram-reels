@@ -174,13 +174,21 @@ def story_text(cfg: dict) -> Path:
 
 
 def _flow_clips(cfg: dict, script: dict) -> list[Path] | None:
-    """Animated clips made by hand (e.g. Google Flow) for this story part: story_clips/part-N/shot-01.mp4 ...
+    """Animated clips made by hand (e.g. Google Flow) for this story part:
+    story_clips/<story-slug>/part-N/shot-01.mp4 ... The folder is named after the running story (same slug
+    as story_cache), so one story's clips can never be used with another story's voice.
     One clip per script line, in order. Missing or too few clips = None (photos as usual)."""
+    from reels.illustrate import cache_dir
     se = script.get("series")
     base = cfg.get("story_clips_dir")
-    if not se or not base:
+    cur = state.series()
+    if not se or not base or not cur:
         return None
-    d = ROOT / base / f"part-{se['part']}"
+    slug = cache_dir(cur).parent.name
+    d = ROOT / base / slug / f"part-{se['part']}"
+    if not d.is_dir():
+        print(f"No hand-made clips in {d}; using pictures.")
+        return None
     shots = sorted(d.glob("shot-*.mp4")) if d.is_dir() else []
     n = len(script["lines"])
     if len(shots) < n - (1 if script.get("cta_added") else 0):
