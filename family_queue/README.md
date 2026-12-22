@@ -19,6 +19,9 @@ What works (stats of 22 Dec): episode 002, Chinni pranking sleeping Nanna, got 1
 the other episodes got 181 to 1,459. So prefer pranks and mischief on a family member. Shot 1 is the funniest moment already
 happening (no walking in, no empty room), and the last shot is the family member's reaction. The on-screen end line names
 who to send it to (e.g. "మీ నాన్నకి పంపండి"). Captions carry at most 5 hashtags.
+Add to the shot 1 prompt: "The first frame already shows the funny moment happening, faces large and close, a clear movement
+within the first second, no slow reveal, no fade in." Every shot has one clear action and changes angle or distance from the
+shot before it. If a shot drags, trim it: shorter is better than slow.
 
 Mix (Vishnu, 14 Dec): alternate family fun episodes and 90s nostalgia episodes (Nanna/Thatha remember their
 childhood: cassettes, Doordarshan, rotary phone, summer at ammamma's, school games). Flashback shots get

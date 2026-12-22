@@ -83,7 +83,7 @@ def add_cta(script: dict, cfg: dict) -> dict:
         line = script.get("cta_line") or cfg.get("cta_line")  # devotional Reels bring their own (mantra in comments)
         if script.get("devotional") and line:  # scripts prepared before 22 Dec still have the old general ask
             line = line.replace("షేర్ చేయండి, ఫాలో అవ్వండి!", "ఈ వీడియో మీ అమ్మానాన్నలకు పంపండి!")
-            script["cta_screen"] = "మీ అమ్మానాన్నలకు పంపండి • ఫాలో"
+            script["cta_screen"] = "అమ్మానాన్నలకు పంపండి"
     if s and s["part"] > 1 and cfg.get("cta_series_back_line"):  # Part 2+: point new viewers to the earlier parts
         earlier = f"పార్ట్ 1" if s["part"] == 2 else f"పార్ట్ 1 నుంచి {s['part'] - 1}"
         if line:
@@ -442,6 +442,13 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
             rcfg["cover_part"] = f"{pc['weekday']} • {pc['paksha']} {pc['tithi']}"
         else:
             rcfg.pop("cover_part", None)
+    if script.get("series"):
+        rcfg["cover_seconds"] = cfg.get("story_cover_seconds", cfg.get("cover_seconds", 1.4))
+        rcfg["punch_in_after_seconds"] = 0
+    if facts and cfg.get("facts_music_volume"):
+        from reels.music_gen import make_track
+        rcfg["music_track"] = str(make_track(work / "facts_music.wav", seconds=120))
+        rcfg["music_volume"] = cfg["facts_music_volume"]
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])
     if flow:  # animated clips (Google Flow): the scene is the star, no presenter, captions low

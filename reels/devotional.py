@@ -213,15 +213,15 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
               f"Give exactly {cfg.get('hashtag_count', 6)} hashtags (mix telugu devotional and broad ones).")
     script = _ask(cfg, SYSTEM, prompt, SCHEMA)
     body = script["lines"]
-    # Opening greeting + computed panchangam (never from the model)
+    # Computed panchangam (never from the model). It comes after the story: a date in the first seconds loses viewers.
     special = ""
     if p["observances"]:
         special = f" ఈరోజు {p['observances'][-1]}."
-    opening = f"శుభోదయం! ఈరోజు {p['weekday']}, {p['month']} {p['paksha']} {p['tithi']}.{special}"  # nakshatram is in the caption
+    opening = f"ఈరోజు {p['weekday']}, {p['month']} {p['paksha']} {p['tithi']}.{special}"  # nakshatram is in the caption
     if p.get("dhanurmasam_day"):
         opening += f" ధనుర్మాసం {p['dhanurmasam_day']}వ రోజు."
     temple = "golden temple gopuram at sunrise with oil lamps and marigold garlands, devotees with folded hands"
-    lines = [body[0], _lines_for(opening, temple)] + body[1:]
+    lines = body + [_lines_for(opening, temple)]
     closing_deity = deity if kind == "season" or deity_key == WEEKDAY_DEITY[p["weekday_index"]] else day_deity
     of = closing_deity["of"]
     lines.append({"text": f"{closing_deity['mantra']}! {of} కృప మీ కుటుంబంపై ఉండాలి!",
@@ -244,7 +244,7 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
         "cta_line": f"కామెంట్‌లో {closing_deity['mantra']} అని రాసి, ఈ వీడియో మీ అమ్మానాన్నలకు పంపండి!",
         "cta_caption": (f"🙏 కామెంట్‌లో \"{closing_deity['mantra']}\" అని రాయండి. మీ ఆత్మీయులకు Share చేయండి, "
                         "రోజూ ఉదయం భక్తి వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"),
-        "cta_screen": "మీ అమ్మానాన్నలకు పంపండి • ఫాలో",
+        "cta_screen": "అమ్మానాన్నలకు పంపండి",
         "cta_scene": f"{closing_deity['look']}. {STYLE}",
     })
     return script
@@ -267,6 +267,11 @@ VIDEO_NOTE = ("Cinematic devotional 3D animation, vertical 9:16, warm golden div
               "No text, no music, no ropes, no weapons, no violence.")
 
 
+HOOK_NOTE = ("This is the opening shot of a Reel: the very first frame already shows the most dramatic moment happening, "
+             "main figure large and close with a clear expression, one strong movement within the first second, camera "
+             "pushing in. No slow reveal, no empty scenery, no fade from black. ")
+
+
 def prepare(cfg: dict, day: date, topic: str | None = None) -> "Path":
     """Evening job: writes the Reel for `day` now and lists 1-2 video prompts for Gemini (Veo) clips.
     Clips saved as devotional_cache/<day>/animNN.mp4 replace the paintings for those lines at 8 AM."""
@@ -282,7 +287,7 @@ def prepare(cfg: dict, day: date, topic: str | None = None) -> "Path":
           "Make these in the Gemini app (Videos, Portrait 9:16) and save each as the named file in this folder.", ""]
     for i in picks:
         scene = lines[i]["scene"].split(". divine 3D", 1)[0]
-        md += [f"## anim{i:02d}.mp4 (line {i + 1}: {lines[i]['text']})", "", f"{scene}. {VIDEO_NOTE}", ""]
+        md += [f"## anim{i:02d}.mp4 (line {i + 1}: {lines[i]['text']})", "", f"{scene}. {HOOK_NOTE if i == 0 else ''}{VIDEO_NOTE}", ""]
     (d / "video_prompts.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
     return d

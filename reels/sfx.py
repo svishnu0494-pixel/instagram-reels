@@ -48,7 +48,7 @@ def add_effects(audio: Path, out: Path, lines: list[str], durations: list[float]
         whooshes = sorted(SFX_DIR.glob("whoosh_*.wav"))
         events: list[tuple[Path, float, float]] = []  # (file, start seconds, volume)
         if (SFX_DIR / "hit.wav").exists():
-            events.append((SFX_DIR / "hit.wav", 0.0, vol * 0.8))
+            events.append((SFX_DIR / "hit.wav", 0.0, vol * 1.2))
         bounds, t = [], 0.0
         for d in durations[:-1]:
             t += d

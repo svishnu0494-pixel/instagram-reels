@@ -128,6 +128,10 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         if cfg.get("fit_clips") and src_len < d:  # short animated clip: slow it to fill the line, no looping jump
             start = 0
             base = f"setpts=PTS*{d / src_len:.4f}," + base.replace("eq=contrast=1.05:saturation=1.12", "eq=contrast=1.02")
+        punch = float(cfg.get("punch_in_after_seconds") or 0)
+        if punch and d > punch and not cfg.get("fit_clips"):  # second, closer cut halfway through a long line
+            base += (f",split[wide][near];[near]scale={int(w * 1.2) // 2 * 2}:-2,crop={w}:{h}[close];"
+                     f"[wide][close]overlay=0:0:enable='gte(t,{d / 2:.3f})'")
         card = cards[i] if cards and i < len(cards) else None
         if card:  # info card slides in from the top and stays for the line
             cy = int(h * cfg.get("card_y", 0.1))

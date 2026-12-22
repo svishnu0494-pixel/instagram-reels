@@ -27,6 +27,7 @@ max_speedup: 1.25
 # ---- 5 PM "did you know?" facts Reel (Vishnu picked the viral plan, 14 Dec) ----
 facts_target_seconds: 28    # short: shocking first line, 3-5 proof lines, a comment question
 facts_max_seconds: 40
+facts_music_volume: 0.12     # soft flute bed under the voice (0 = voice only)
 
 # ---- 10 AM market Reel ----
 market_weekdays_only: true  # no market Reel on Saturday/Sunday
@@ -73,7 +74,7 @@ series_sources:
 
 # ---- 8 AM devotional Reel (reels/devotional.py) ----
 # Rotates a mythology story, a Telugu-region temple fact and a seasonal special (Ayyappa Mandala season,
-# Dhanurmasam, Vaikunta Ekadasi), opens with today's computed panchangam, closes with the day's mantra.
+# Dhanurmasam, Vaikunta Ekadasi), opens on the story's strongest moment, then today's computed panchangam and mantra.
 devotional_target_seconds: 18     # story body; with the panchangam, mantra and closing line ~30-35 s (viral length)
 devotional_caption_words: 4
 devotional_music_volume: 0.22
@@ -181,9 +182,12 @@ comment_models: ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 hashtag_count: 5             # Instagram allows 5 per post (Dec 2025); extra ones are dropped before posting
 
 # ---- Cover (thumbnail) ----
-# The first ~1.4 s show a big title (+ "Part N" for stories); Instagram's cover is taken from that frame.
-cover_thumb_offset_ms: 700
-cover_seconds: 1.4
+# The first moment shows a big title (+ "Part N" for stories); Instagram's cover is taken from that frame.
+cover_thumb_offset_ms: 300
+cover_seconds: 0.6           # short, so the first picture is seen at once (22 Dec stats: half the viewers leave at the start)
+story_cover_seconds: 1.4     # stories keep the longer title (name + part)
+# Photo Reels: a line longer than this gets a second, closer cut halfway, so no picture sits still (0 = off)
+punch_in_after_seconds: 2.4
 cover_part: "పార్ట్ {part}"
 market_cover_title: "నేటి మార్కెట్ • బంగారం • వెండి ధరలు"
 
