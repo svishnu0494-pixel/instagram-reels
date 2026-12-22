@@ -39,6 +39,20 @@ def start_series(plan: dict, target_seconds: int | None = None) -> None:
     _save(data)
 
 
+def start_queued_series() -> bool:
+    """Starts the hand-written story waiting in "next_series" (plan + scripts, clips made ahead), if any."""
+    data = load()
+    q = data.get("next_series")
+    if data.get("series") or not q:
+        return False
+    data["series"] = {"plan": q["plan"], "next_part": 1, "scripts": q.get("scripts") or {}}
+    if q.get("target_seconds"):
+        data["series"]["target_seconds"] = q["target_seconds"]
+    data["next_series"] = None
+    _save(data)
+    return True
+
+
 def save_series_scripts(scripts: dict) -> None:
     data = load()
     if data.get("series"):
