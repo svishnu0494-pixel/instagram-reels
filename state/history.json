@@ -1667,5 +1667,314 @@
       "youtube_id": "1JWqBSJ2OFc",
       "posted_at": "2026-12-19T14:25:52+00:00"
     }
-  ]
+  ],
+  "next_series": {
+    "plan": {
+      "title": "రాయల సభలో ఉంగరం సవాలు",
+      "title_en": "Rayala Sabha: The Ring in the Glass",
+      "moral": "కష్టమైన సమస్యను బలంతో కాదు, దాన్ని చూసే తీరు మార్చి గెలవాలి.",
+      "characters": "శ్రీకృష్ణదేవరాయలు: విజయనగర మహారాజు. తెనాలి రామకృష్ణుడు: రాయల సభలో తెలివైన కవి. రాజదూత: పొరుగు రాజ్యం నుంచి వచ్చిన అహంకారి. పండితులు: రాయల సభలోని పెద్దలు.",
+      "parts": [
+        {
+          "summary": "అహంకారి రాజదూత గాజు గ్లాసులో ఉంగరం వేసి రాయల సభకు సవాలు విసిరాడు.",
+          "summary_en": "An arrogant envoy drops a ring in a glass of water and challenges the court."
+        },
+        {
+          "summary": "పండితులు ఓడిపోతుంటే, రాజు తెనాలి రామకృష్ణుడి వైపు చూశాడు.",
+          "summary_en": "The scholars fail for hours; the king turns to Tenali."
+        },
+        {
+          "summary": "రామకృష్ణుడు సవాలు స్వీకరించి గ్లాసు చుట్టూ నిప్పుల కుంపట్లు పెట్టించాడు.",
+          "summary_en": "Tenali accepts and has burning coals placed around the glass."
+        },
+        {
+          "summary": "నీళ్లు ఆవిరై, గ్లాసు పగిలి, ఉంగరం బయటపడింది. సభ గెలిచింది.",
+          "summary_en": "The water boils away, the glass cracks and the ring comes out. The court wins."
+        }
+      ]
+    },
+    "scripts": {
+      "1": {
+        "title": "రాయల సభలో ఉంగరం సవాలు part 1",
+        "hook": "పార్ట్ వన్. ఒక గ్లాసు నీళ్లు, ఒక బంగారు ఉంగరం, విజయనగర గౌరవానికే పెద్ద సవాలు!",
+        "lines": [
+          {
+            "text": "పార్ట్ వన్. ఒక గ్లాసు నీళ్లు, ఒక బంగారు ఉంగరం, విజయనగర గౌరవానికే పెద్ద సవాలు!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఐదు వందల ఏళ్ల క్రితం, శ్రీకృష్ణదేవరాయల సభ కవులు, పండితులతో కళకళలాడుతోంది.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఒకరోజు పొరుగు రాజ్యం నుంచి అహంకారంతో నిండిన ఒక రాజదూత సభలోకి అడుగుపెట్టాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "అతను ఒక గాజు గ్లాసును సూర్యకాంతి పడే చోట సభ మధ్యలో పెట్టాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "గ్లాసు నిండా నీళ్లు పోసి, తన బంగారు ఉంగరాన్ని అందులో వేశాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "మహారాజా, మీ పండితులు ఈ ఉంగరాన్ని బయటకు తీయగలరా? అని సవాలు చేశాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "కానీ గ్లాసును తాకకూడదు, నీళ్లు చిందకూడదు, ఏ పరికరమూ వాడకూడదు!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "గెలిస్తే మా రాజ్యం మీకు తలవంచుతుంది, ఓడితే మీ గొప్పతనం మాటలకే పరిమితం!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఈ అసాధ్యమైన సవాలుకు రాయల సభలో ఎవరైనా జవాబు చెప్పగలరా?",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          }
+        ],
+        "cover_title": "రాయల సభకు సవాలు!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 1/4) అహంకారి రాజదూత గ్లాసులో ఉంగరం వేసి సవాలు విసిరాడు. మీరైతే ఎలా తీస్తారు? కామెంట్ చేయండి!",
+        "hashtags": [
+          "telugustories",
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
+          "telugureels",
+          "krishnadevaraya"
+        ],
+        "sources": [
+          "Story idea shared by Vishnu"
+        ],
+        "series": {
+          "title": "రాయల సభలో ఉంగరం సవాలు",
+          "part": 1,
+          "total": 4
+        },
+        "target_seconds": 40
+      },
+      "2": {
+        "title": "రాయల సభలో ఉంగరం సవాలు part 2",
+        "hook": "పార్ట్ 2. రాజదూత సవాలుతో రాయల సభ మొత్తం మౌనంగా మారిపోయింది!",
+        "lines": [
+          {
+            "text": "పార్ట్ 2. రాజదూత సవాలుతో రాయల సభ మొత్తం మౌనంగా మారిపోయింది!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "గ్లాసు తాకకుండా ఉంగరం ఎలా తీయాలి అని పండితులు తలలు పట్టుకున్నారు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఒక పండితుడు చేయి చాచబోయి, నిబంధన గుర్తొచ్చి ఆగిపోయాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఒక గంట గడిచింది, రెండు గంటలు గడిచాయి, ఎవరికీ దారి తోచలేదు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రాజదూత వెక్కిరిస్తూ, ఇంతమంది పండితులు ఒక ఉంగరం తీయలేరా? అని నవ్వాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "శ్రీకృష్ణదేవరాయల ముఖంలో ఆందోళన, సామ్రాజ్య గౌరవం ప్రమాదంలో పడింది.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "అప్పుడే సభ మూలలో చిరునవ్వుతో కూర్చున్న తెనాలి రామకృష్ణుడు రాజుకు కనిపించాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రాజు కళ్లతోనే సైగ చేశాడు, రామకృష్ణుడు నెమ్మదిగా లేచి నిలబడ్డాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఈ అసాధ్యమైన సవాలును తెనాలి రామకృష్ణుడు ఎలా ఎదుర్కొంటాడు?",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          }
+        ],
+        "cover_title": "సభలో నిశ్శబ్దం!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 2/4) పండితులంతా ఓడిపోతుంటే రాజు చూపు తెనాలి రామకృష్ణుడిపై పడింది. తర్వాత ఏం జరిగింది?",
+        "hashtags": [
+          "telugustories",
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
+          "telugureels",
+          "krishnadevaraya"
+        ],
+        "sources": [
+          "Story idea shared by Vishnu"
+        ],
+        "series": {
+          "title": "రాయల సభలో ఉంగరం సవాలు",
+          "part": 2,
+          "total": 4
+        },
+        "target_seconds": 40
+      },
+      "3": {
+        "title": "రాయల సభలో ఉంగరం సవాలు part 3",
+        "hook": "పార్ట్ 3. తెనాలి రామకృష్ణుడు సభ మధ్యలోకి వచ్చాడు, అందరి చూపు అతనిపైనే!",
+        "lines": [
+          {
+            "text": "పార్ట్ 3. తెనాలి రామకృష్ణుడు సభ మధ్యలోకి వచ్చాడు, అందరి చూపు అతనిపైనే!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "పండితులంతా ఓడిపోయిన వేళ, రామకృష్ణుడు ధైర్యంగా ముందుకొచ్చాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "అతను గ్లాసును తాకకుండా చుట్టూ తిరిగి జాగ్రత్తగా పరిశీలించాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రాజదూతా, ఈ సవాలు నేను గెలుస్తాను, కానీ మీరు మాట నిలబెట్టుకోవాలి అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రాజదూత వ్యంగ్యంగా నవ్వుతూ, సరే, నీ తెలివేంటో చూద్దాం అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రామకృష్ణుడు సేవకులను పిలిచి, గ్లాసు చుట్టూ మండే నిప్పుల కుంపట్లు పెట్టించాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "పండితులు ఆశ్చర్యంగా, నీళ్లు ఆవిరైనా ఉంగరం ఎలా బయటకొస్తుంది? అని గుసగుసలాడారు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రామకృష్ణుడు మాత్రం ప్రశాంతంగా నవ్వి, కాస్త ఓపిక పట్టండి అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "నిప్పుల వేడిలో ఆ గాజు గ్లాసుకు ఏం జరగబోతోంది?",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          }
+        ],
+        "cover_title": "రామకృష్ణుడి ప్లాన్!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 3/4) గ్లాసు చుట్టూ నిప్పుల కుంపట్లు! రామకృష్ణుడి ప్లాన్ ఏంటో ఊహించగలరా?",
+        "hashtags": [
+          "telugustories",
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
+          "telugureels",
+          "krishnadevaraya"
+        ],
+        "sources": [
+          "Story idea shared by Vishnu"
+        ],
+        "series": {
+          "title": "రాయల సభలో ఉంగరం సవాలు",
+          "part": 3,
+          "total": 4
+        },
+        "target_seconds": 40
+      },
+      "4": {
+        "title": "రాయల సభలో ఉంగరం సవాలు part 4",
+        "hook": "పార్ట్ 4. నిప్పుల మధ్య గాజు గ్లాసు, సభ మొత్తం ఊపిరి బిగబట్టి చూస్తోంది!",
+        "lines": [
+          {
+            "text": "పార్ట్ 4. నిప్పుల మధ్య గాజు గ్లాసు, సభ మొత్తం ఊపిరి బిగబట్టి చూస్తోంది!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రామకృష్ణుడు చేతులు కట్టుకుని ప్రశాంతంగా ఎదురుచూస్తున్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "ఎండ, నిప్పుల వేడికి గ్లాసులోని నీళ్లు నెమ్మదిగా ఆవిరైపోయాయి.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "రాజదూత నవ్వుతూ, నీళ్లు పోయాయి సరే, ఇప్పుడు ఉంగరం ఎలా తీస్తావు? అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "అంతలోనే ఆ వేడికి గాజు గ్లాసు టప్‌మని పగిలిపోయింది!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "బంగారు ఉంగరం మెరుస్తూ బయటపడింది, గ్లాసును ఎవరూ తాకలేదు!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "సభ మొత్తం చప్పట్లతో మారుమోగింది, రాజదూత సిగ్గుతో తలదించుకున్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "శ్రీకృష్ణదేవరాయలు ఆనందంగా రామకృష్ణుడిని కౌగిలించుకుని ముత్యాల హారం వేశారు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "కష్టమైన సమస్యను బలంతో కాదు, దాన్ని చూసే తీరు మార్చి గెలవాలి!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          }
+        ],
+        "cover_title": "ఉంగరం బయటకొచ్చింది!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 4/4) గ్లాసు తాకకుండానే ఉంగరం బయటకొచ్చింది! మీకు నచ్చిన పాఠం ఏంటి? కామెంట్ చేయండి.",
+        "hashtags": [
+          "telugustories",
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
+          "telugureels",
+          "krishnadevaraya"
+        ],
+        "sources": [
+          "Story idea shared by Vishnu"
+        ],
+        "series": {
+          "title": "రాయల సభలో ఉంగరం సవాలు",
+          "part": 4,
+          "total": 4
+        },
+        "target_seconds": 40
+      }
+    },
+    "target_seconds": 40
+  }
 }

@@ -113,6 +113,9 @@ def demo_clip(i: int, out: Path) -> Path:
 def current_series(cfg: dict) -> dict:
     from reels.script_gen import generate_series_plan
     cur = state.series()
+    if not cur and state.start_queued_series():
+        cur = state.series()
+        print(f"Starting the queued story: {cur['plan']['title']}")
     if not cur:
         print("Planning a new story series...")
         plan = generate_series_plan(cfg, cfg.get("series_min_parts", 6), cfg.get("series_max_parts", 10),
