@@ -324,6 +324,55 @@
       "youtube_id": "IdgTbFB_yFk",
       "facebook_id": "1150542141111623",
       "note": "Deleted by Vishnu 21 Dec: Midnight Heist clips with Paramanandayya voice. Part 1 re-posted 21 Dec 8 PM."
+    },
+    {
+      "title": "Devotional 2026-12-21 Vaikunta Ekadasi series: Ambarisha, Durvasa and Dwadasi parana",
+      "video": "output/20261221-0747-devotional-2026-12-21-vaikunta-ekadasi-s",
+      "media_id": "18089241833333013",
+      "at": "2026-12-21T02:23:53+00:00",
+      "slot": "2026-12-21 08:00",
+      "facebook_id": "2079849619301980"
+    },
+    {
+      "title": "Market update Monday 21 December 2026",
+      "video": "output/20261221-1005-market-update-monday-21-december-2026",
+      "media_id": "18121489046591011",
+      "at": "2026-12-21T04:38:10+00:00",
+      "slot": "2026-12-21 10:00",
+      "facebook_id": "1193681259804272"
+    },
+    {
+      "title": "Family: 008-nanna-90s-kite",
+      "video": "family_queue/008-nanna-90s-kite/reel.mp4",
+      "media_id": "18121590911118883",
+      "at": "2026-12-21T08:18:33+00:00",
+      "slot": "2026-12-21 14:00",
+      "facebook_id": "1760989228931490"
+    },
+    {
+      "title": "Mystery of Lepakshi Hanging Pillar",
+      "video": "output/20261221-1650-mystery-of-lepakshi-hanging-pillar",
+      "media_id": "17986167240005398",
+      "at": "2026-12-21T11:23:24+00:00",
+      "slot": "2026-12-21 17:00",
+      "facebook_id": "1168288835808944"
+    },
+    {
+      "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 1",
+      "video": "output/20261221-1948-part-1",
+      "media_id": "17921120577519620",
+      "at": "2026-12-21T14:23:57+00:00",
+      "slot": "2026-12-21 20:00",
+      "facebook_id": "1736322968152127",
+      "note": "Deleted by Vishnu 21 Dec: photos only, he wants real video. Part 1 to be re-posted with Flow clips after he approves a preview."
+    },
+    {
+      "title": "Devotional 2026-12-22 Vaikunta Ekadasi series: Jaya and Vijaya, the gatekeepers of Vaikunta",
+      "video": "output/20261222-0748-devotional-2026-12-22-vaikunta-ekadasi-s",
+      "media_id": "18032894723700506",
+      "at": "2026-12-22T02:22:01+00:00",
+      "slot": "2026-12-22 08:00",
+      "facebook_id": "30495003810101960"
     }
   ],
   "series": {
@@ -368,7 +417,554 @@
       ]
     },
     "next_part": 1,
-    "target_seconds": 40
+    "target_seconds": 40,
+    "scripts": {
+      "1": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 1",
+        "hook": "పార్ట్ వన్. గురువుగారి ఒకే మాట నలుగురు శిష్యుల జీవితాలను ఎలా మార్చేసిందో తెలుసా?",
+        "lines": [
+          {
+            "text": "పార్ట్ వన్. గురువుగారి ఒకే మాట నలుగురు శిష్యుల జీవితాలను ఎలా మార్చేసిందో తెలుసా?",
+            "highlight": "జీవితాలను",
+            "footage_query": "ancient indian hermitage"
+          },
+          {
+            "text": "పరమానందయ్య గారు శిష్యులను పిలిచి, ఊరికి వెళ్లి ఓ పాఠం నేర్చుకుని రండి అన్నారు.",
+            "highlight": "పాఠం",
+            "footage_query": "guru teaching ancient india"
+          },
+          {
+            "text": "పెద్ద శిష్యుడు సుబ్బు గర్వంగా, మనకంటే గొప్ప తెలివి ఎవరికుంది అని కాలర్ ఎగరేసాడు.",
+            "highlight": "గర్వంగా",
+            "footage_query": "ancient village path"
+          },
+          {
+            "text": "రంగ అమాయకంగా నవ్వుతూ, గురువుగారు చెప్పారుగా, వెళ్దాం పదండి అని తల ఊపాడు.",
+            "highlight": "అమాయకంగా",
+            "footage_query": "ancient rural pathway"
+          },
+          {
+            "text": "పండు బిల్డప్ ఇస్తూ, అసలు నాకు అన్నీ ముందే తెలుసులే అని బయల్దేరాడు.",
+            "highlight": "తెలుసులే",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "చిన్నవాడైన గోపి మాత్రం మౌనంగా ఆలోచిస్తూ వాళ్ల వెనకే నడిచాడు.",
+            "highlight": "గోపి",
+            "footage_query": "dusty village road"
+          },
+          {
+            "text": "సరిగ్గా ఊరి పొలిమేర చేరగానే, నలుగురి కాళ్లూ ఒక్కసారిగా ఆగిపోయాయి.",
+            "highlight": "ఆగిపోయాయి",
+            "footage_query": "mysterious stone well"
+          },
+          {
+            "text": "ఎదురుగా ఉన్న దృశ్యం చూసి నలుగురి గుండెల్లో గుబులు మొదలైంది!",
+            "highlight": "గుబులు",
+            "footage_query": "ancient well forest"
+          },
+          {
+            "text": "ఇంతకీ ఊరి పొలిమేరలో వాళ్ళు చూసిన ఆ భయంకరమైన దృశ్యం ఏంటి?",
+            "highlight": "దృశ్యం",
+            "footage_query": "ancient indian nature"
+          }
+        ],
+        "cover_title": "శిష్యుల వింత ప్రయాణం!",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 1/8). గురువుగారు ఇచ్చిన పనిని పూర్తి చేయడానికి బయల్దేరిన శిష్యులకు ఊరి పొలిమేరలోనే పెద్ద షాక్ తగిలింది. అసలు వాళ్ళు అక్కడ ఏం చూసి ఉంటారో ఊహించి కామెంట్ చేయండి!",
+        "hashtags": [
+          "paramanandayyastories",
+          "telugukathalu",
+          "telugustories",
+          "telugumoralstories",
+          "paramanandayyasishyulu",
+          "folktales"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 1,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "2": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 2",
+        "hook": "పార్ట్ 2. బావిలో నుంచి వింత శబ్దం, దగ్గరికి వెళ్లి చూస్తే ఊహించని దృశ్యం!",
+        "lines": [
+          {
+            "text": "పార్ట్ 2. బావిలో నుంచి వింత శబ్దం, దగ్గరికి వెళ్లి చూస్తే ఊహించని దృశ్యం!",
+            "highlight": "వింత శబ్దం",
+            "footage_query": "ancient stone well"
+          },
+          {
+            "text": "గురువుగారు చెప్పిన పాఠం కోసం బయల్దేరిన శిష్యులు పొలిమేర బావి దగ్గర ఆగారు.",
+            "highlight": "పాఠం",
+            "footage_query": "rural indian path"
+          },
+          {
+            "text": "అక్కడ బావిలో ఒక ఆవు పడిపోయి బిక్కుబిక్కుమంటూ గట్టిగా అరుస్తోంది!",
+            "highlight": "ఆవు",
+            "footage_query": "deep stone well"
+          },
+          {
+            "text": "సుబ్బు వెంటనే, 'ఇదే మన గురువుగారు చెప్పిన రహస్య పాఠం!' అని అరిచాడు.",
+            "highlight": "రహస్య పాఠం",
+            "footage_query": "ancient village men"
+          },
+          {
+            "text": "కానీ అది ఏ పాఠమో మాత్రం తల బద్దలు కొట్టుకున్నా వాడికి తట్టలేదు.",
+            "highlight": "తట్టలేదు",
+            "footage_query": "thinking expression indian"
+          },
+          {
+            "text": "రంగ ఆవేశంగా, 'నేను లోపలికి దూకి ఆవును కాపాడతా' అంటూ బావిలోకి దూకబోయాడు.",
+            "highlight": "దూకబోయాడు",
+            "footage_query": "running village stone"
+          },
+          {
+            "text": "పండు వాడిని ఆపి, 'ఆగు! గురువుగారి అనుమతి లేకుండా ఎలా దూకుతావు?' అన్నాడు.",
+            "highlight": "అనుమతి",
+            "footage_query": "village dispute ancient"
+          },
+          {
+            "text": "ఇంతలో గోపి దృష్టి బావి పక్కనే పడివున్న ఒక పెద్ద పాత తాడుపై పడింది.",
+            "highlight": "పాత తాడు",
+            "footage_query": "thick rope ground"
+          },
+          {
+            "text": "అందరూ గొడవపడుతుంటే, గోపి ఆ తాడుతో అసలు ఏం చేయాలని ప్లాన్ వేశాడు?",
+            "highlight": "ప్లాన్",
+            "footage_query": "clever village boy"
+          }
+        ],
+        "cover_title": "బావిలో పడ్డ ఆవు!",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 2/8). బావిలో పడ్డ ఆవును కాపాడటానికి శిష్యులు చేసిన వింత ఆలోచనలు మొదలయ్యాయి! గోపి ఆ తాడుతో ఆవును కాపాడగలడా?",
+        "hashtags": [
+          "telugustories",
+          "paramanandayyashishyulu",
+          "telugujokes",
+          "moralstoriesintelugu",
+          "telugufolktales",
+          "paramanandayya"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 2,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "3": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 3",
+        "hook": "పార్ట్ 3. బావిలో పడ్డ ఆవును గోపి పాత తాడుతో కాపాడగలడా?",
+        "lines": [
+          {
+            "text": "పార్ట్ 3. బావిలో పడ్డ ఆవును గోపి పాత తాడుతో కాపాడగలడా?",
+            "highlight": "కాపాడగలడా?",
+            "footage_query": "ancient indian well"
+          },
+          {
+            "text": "నిన్నటి భాగంలో రంగ బావిలోకి దూకబోతే శిష్యులు ఆపేశారు.",
+            "highlight": "రంగ",
+            "footage_query": "indian village temple"
+          },
+          {
+            "text": "గోపి తాడు ఒక చివర ఆవుకు, మరో చివర చెట్టుకు కట్టాడు.",
+            "highlight": "చెట్టుకు",
+            "footage_query": "banyan tree rope"
+          },
+          {
+            "text": "సుబ్బు నవ్వుతూ, \"తాడు కడితే ఆవు దానంతట అదే వచ్చేస్తుందా?\" అన్నాడు.",
+            "highlight": "సుబ్బు",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "రంగ, సుబ్బు అరుస్తూ వాదించుకోవడంతో, బెదిరిన ఆవు తాడు పట్టుకుని పైకొచ్చేసింది!",
+            "highlight": "పైకొచ్చేసింది!",
+            "footage_query": "indian holy cow"
+          },
+          {
+            "text": "సుబ్బు వెంటనే, \"చూశారా, ఇది ముమ్మాటికీ నా తెలివే!\" అని గర్వపడ్డాడు.",
+            "highlight": "తెలివే!",
+            "footage_query": "indian village elders"
+          },
+          {
+            "text": "అప్పుడే వచ్చిన ఊరి పెద్దలు, \"ఆవును నిజంగా కాపాడింది ఎవరు?\" అని నిలదీశారు.",
+            "highlight": "ఎవరు?",
+            "footage_query": "hampi village street"
+          },
+          {
+            "text": "అప్పుడు పండు ఊహించని మాట చెప్పాడు, ఆ మాట ఏంటో తెలుసా?",
+            "highlight": "తెలుసా?",
+            "footage_query": "ancient indian villagers"
+          }
+        ],
+        "cover_title": "ఆవును కాపాడింది ఎవరు?",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 3/8). బావిలో పడ్డ ఆవు బయటపడింది, కానీ ఆ ఘనత ఎవరిది? పండు చెప్పబోయే సమాధానం ఏంటో గెస్ చేయండి!",
+        "hashtags": [
+          "telugustories",
+          "paramanandayyashishyulu",
+          "telugujokes",
+          "telugureels",
+          "moralstories",
+          "folktales"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 3,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "4": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 4",
+        "hook": "పార్ట్ నాలుగు. ఆవు బయటపడింది కానీ, శిష్యులకు అంతలోనే కొత్త చిక్కు ఎదురైంది!",
+        "lines": [
+          {
+            "text": "పార్ట్ నాలుగు. ఆవు బయటపడింది కానీ, శిష్యులకు అంతలోనే కొత్త చిక్కు ఎదురైంది!",
+            "highlight": "కొత్త చిక్కు",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "బావి సమస్య తీరిపోయాక, నలుగురు శిష్యులు కలిసి ఊరి సంత వైపు నడిచారు.",
+            "highlight": "సంత",
+            "footage_query": "indian rural road"
+          },
+          {
+            "text": "దారిలో ఒక తెలివైన వ్యాపారి పెద్ద బియ్యం బస్తాతో వాళ్లను ఆపాడు.",
+            "highlight": "వ్యాపారి",
+            "footage_query": "ancient village market"
+          },
+          {
+            "text": "\"ఓ పండితుల్లారా, ముట్టుకోకుండానే ఈ బస్తా బరువు ఎంతో చెప్పగలరా?\" అని వ్యాపారి అడిగాడు.",
+            "highlight": "బరువు",
+            "footage_query": "grain sacks market"
+          },
+          {
+            "text": "సుబ్బు ఏమాత్రం ఆలోచించకుండా, \"ఇది సరిగ్గా వంద కిలోలు!\" అని గర్వంగా అరిచేశాడు.",
+            "highlight": "వంద కిలోలు",
+            "footage_query": "indian temple ruins"
+          },
+          {
+            "text": "రంగ భయపడుతూ, \"ఒకవేళ తప్పు చెబితే గురువుగారి పరువు పోతుందేమో!\" అని వణికిపోయాడు.",
+            "highlight": "గురువుగారి పరువు",
+            "footage_query": "hampi ruins stone"
+          },
+          {
+            "text": "వ్యాపారి నవ్వి, \"తప్పని తేలితే మీ శిష్యరికం దండగ\" అని పెద్ద సవాలు విసిరాడు.",
+            "highlight": "సవాలు",
+            "footage_query": "ancient market place"
+          },
+          {
+            "text": "అందరూ బిత్తరపోతుంటే, పండు ముందుకొచ్చి \"నా దగ్గర సూపర్ ఐడియా ఉంది\" అన్నాడు.",
+            "highlight": "సూపర్ ఐడియా",
+            "footage_query": "indian village tree"
+          },
+          {
+            "text": "పండు చెప్పిన ఆ విచిత్రమైన ఉపాయం విని అందరూ ఎందుకు షాక్ అయ్యారో తెలుసా?",
+            "highlight": "విచిత్రమైన ఉపాయం",
+            "footage_query": "ancient balance scale"
+          }
+        ],
+        "cover_title": "శిష్యుల కొత్త పరీక్ష!",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 4/8). బస్తా బరువును తేల్చడానికి పండు ఎలాంటి వింత ఉపాయం చెప్పి ఉంటాడో మీరు ఊహించగలరా?",
+        "hashtags": [
+          "paramanandayya",
+          "telugustories",
+          "telugujokes",
+          "telugufolktales",
+          "moralstories",
+          "telugureels"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 4,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "5": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 5",
+        "hook": "Part 5. బియ్యం బరువు తేల్చడానికి శిష్యులు వేసిన ప్లాన్ చూసి ఊరంతా నవ్వింది!",
+        "lines": [
+          {
+            "text": "Part 5. బియ్యం బరువు తేల్చడానికి శిష్యులు వేసిన ప్లాన్ చూసి ఊరంతా నవ్వింది!",
+            "highlight": "నవ్వింది",
+            "footage_query": "indian village market"
+          },
+          {
+            "text": "వ్యాపారి పరీక్ష పెడితే, పండు ఒక విచిత్రమైన ఆలోచన బయటకు తీశాడు.",
+            "highlight": "ఆలోచన",
+            "footage_query": "ancient indian street"
+          },
+          {
+            "text": "పండు గర్వంగా, 'బస్తాను తక్కెడలో పెట్టి, ఎదురుగా ఓ పెద్ద రాయిని వేద్దాం' అన్నాడు!",
+            "highlight": "రాయిని",
+            "footage_query": "old weighing scale"
+          },
+          {
+            "text": "రంగ అమాయకంగా, 'మరి ఆ రాయి బరువు ఎంతని చెబుతాం?' అని అడిగాడు.",
+            "highlight": "బరువు",
+            "footage_query": "ancient indian people"
+          },
+          {
+            "text": "సుబ్బు వెంటనే, 'రాయి బరువు కూడా మనమే ఊహించేద్దాం' అని వాదించాడు!",
+            "highlight": "ఊహించేద్దాం",
+            "footage_query": "rural india discussion"
+          },
+          {
+            "text": "గోపి కల్పించుకుని, 'ముందు రాయిని సరిగ్గా తూచి, తర్వాత బస్తాను తూద్దాం' అని చక్కదిద్దాడు.",
+            "highlight": "గోపి",
+            "footage_query": "temple courtyard village"
+          },
+          {
+            "text": "గోపి తెలివికి వ్యాపారి ఆశ్చర్యపోయి, మరో ప్రశ్న విసిరాడు.",
+            "highlight": "ఆశ్చర్యపోయి",
+            "footage_query": "indian merchant shop"
+          },
+          {
+            "text": "వ్యాపారి వేసిన ఆ చిక్కు ప్రశ్నకు శిష్యులు ఎందుకు బిత్తరపోయారో తెలుసా?",
+            "highlight": "బిత్తరపోయారో",
+            "footage_query": "hampi ruins stone"
+          }
+        ],
+        "cover_title": "శిష్యుల కొత్త తంటా!",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 5/8). శిష్యుల తెలివితక్కువ తూకం చూసి వ్యాపారి మరో కఠినమైన ప్రశ్న వేశాడు. మీరైతే ఆ బస్తా బరువును ఎలా తూచేవారు?",
+        "hashtags": [
+          "paramanandayyastories",
+          "telugukathalu",
+          "telugustories",
+          "moralstoriesintelugu",
+          "telugureels",
+          "janapadakathalu"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 5,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "6": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 6",
+        "hook": "పార్ట్ 6. వ్యాపారి వేసిన ప్రశ్నతో శిష్యుల మధ్య పెద్ద యుద్ధమే మొదలైంది!",
+        "lines": [
+          {
+            "text": "పార్ట్ 6. వ్యాపారి వేసిన ప్రశ్నతో శిష్యుల మధ్య పెద్ద యుద్ధమే మొదలైంది!",
+            "highlight": "యుద్ధమే",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "బియ్యం బస్తా తర్వాత, వ్యాపారి మరో చిక్కు ప్రశ్న అడిగాడు.",
+            "highlight": "చిక్కు",
+            "footage_query": "indian village market"
+          },
+          {
+            "text": "\"ఈ లోకంలో కోడి ముందా? లేక గుడ్డు ముందా?\" అని ప్రశ్నించాడు.",
+            "highlight": "కోడి",
+            "footage_query": "hen in village"
+          },
+          {
+            "text": "సుబ్బు వెంటనే, \"కోడే ముందు! కోడి లేకుండా గుడ్డు ఎక్కడిది?\" అని అరిచాడు.",
+            "highlight": "కోడే",
+            "footage_query": "indian street arguing"
+          },
+          {
+            "text": "రంగ వాదిస్తూ, \"కాదు! గుడ్డే ముందు, గుడ్డు పగిలితేనే కదా కోడి వస్తుంది!\" అన్నాడు.",
+            "highlight": "గుడ్డే",
+            "footage_query": "village dispute men"
+          },
+          {
+            "text": "ఇద్దరి గొడవ ముదిరి ఒకరి జుట్టు ఒకరు పీక్కునే దాకా వచ్చింది!",
+            "highlight": "గొడవ",
+            "footage_query": "angry villagers arguing"
+          },
+          {
+            "text": "పండు కొత్త లాజిక్ చెప్పబోతే, అందరూ అతన్ని గట్టిగా అదిలించి ఆపేశారు.",
+            "highlight": "ఆపేశారు",
+            "footage_query": "rural indian crowd"
+          },
+          {
+            "text": "అప్పుడు చిన్నవాడైన గోపి నిశ్శబ్దంగా ముందుకు వచ్చి ఒక మాట అన్నాడు!",
+            "highlight": "గోపి",
+            "footage_query": "calm young villager"
+          },
+          {
+            "text": "ఆ మాట విని వ్యాపారి ఆశ్చర్యపోయాడు, ఇంతకీ గోపి ఏం చెప్పి ఉంటాడు?",
+            "highlight": "ఆశ్చర్యపోయాడు",
+            "footage_query": "shocked village merchant"
+          }
+        ],
+        "cover_title": "కోడి ముందా? గుడ్డు ముందా?",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 6/8). కోడి ముందా గుడ్డు ముందా అనే చిన్న ప్రశ్నకు పరమానందయ్య శిష్యులు కొట్టుకునే దాకా వెళ్లారు. మీ ఉద్దేశంలో ఏది ముందు వచ్చింది?",
+        "hashtags": [
+          "paramanandayyasishyulu",
+          "telugustories",
+          "telugumoralstories",
+          "telugujokes",
+          "panchatantra",
+          "telugureels"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 6,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "7": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 7",
+        "hook": "పార్ట్ 7. కోడి ముందా గుడ్డు ముందా అనే పిచ్చి గొడవలో శిష్యులు కొట్టుకునే దాకా వెళ్లారు!",
+        "lines": [
+          {
+            "text": "పార్ట్ 7. కోడి ముందా గుడ్డు ముందా అనే పిచ్చి గొడవలో శిష్యులు కొట్టుకునే దాకా వెళ్లారు!",
+            "highlight": "గొడవలో",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "వ్యాపారి చిక్కు ప్రశ్నకు సుబ్బు, రంగ గొంతు చించుకుని వాదించుకుంటున్నారు.",
+            "highlight": "వాదించుకుంటున్నారు",
+            "footage_query": "indian rural market"
+          },
+          {
+            "text": "అప్పుడు గోపి, 'సమాధానం వెతకడం కంటే, ప్రశ్న ఎందుకు అడిగారో ఆలోచించాలి' అన్నాడు.",
+            "highlight": "ఆలోచించాలి",
+            "footage_query": "ancient indian street"
+          },
+          {
+            "text": "వ్యాపారి నవ్వి, 'మీ నలుగురిలో కాస్త బుర్ర ఉపయోగించేది వీడొక్కడే' అని మెచ్చుకున్నాడు.",
+            "highlight": "బుర్ర",
+            "footage_query": "indian village merchant"
+          },
+          {
+            "text": "దాంతో సుబ్బు, రంగ, పండు ముగ్గురూ అవమానంతో తలదించుకున్నారు.",
+            "highlight": "అవమానంతో",
+            "footage_query": "ancient temple steps"
+          },
+          {
+            "text": "దారిలో సుబ్బు, 'ఇప్పుడు గురువుగారి దగ్గరికి వెళ్లి ఏం చెప్పాలిరా?' అని కంగారుపడ్డాడు.",
+            "highlight": "కంగారుపడ్డాడు",
+            "footage_query": "ancient village path"
+          },
+          {
+            "text": "రంగ భయపడుతూ, 'నిజం తెలిస్తే గురువుగారు మన పని పడతారు' అన్నాడు.",
+            "highlight": "భయపడుతూ",
+            "footage_query": "old banyan tree"
+          },
+          {
+            "text": "ఎట్టకేలకు ఆశ్రమానికి చేరిన శిష్యులను చూసి పరమానందయ్య గారు తీవ్రంగా చూశారు.",
+            "highlight": "తీవ్రంగా",
+            "footage_query": "ancient indian hermitage"
+          },
+          {
+            "text": "గురువుగారు అకస్మాత్తుగా చేతిలో బెత్తం తీసి వాళ్ళతో ఏమన్నారో తెలుసా?",
+            "highlight": "బెత్తం",
+            "footage_query": "ancient temple courtyard"
+          }
+        ],
+        "cover_title": "గురువుగారి ఆగ్రహం!",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 7/8). వ్యాపారి ముందు పరువు పోగొట్టుకున్న శిష్యులు గురువుగారి ఎదుట పడ్డారు. గురువుగారు వాళ్ళకి ఎలాంటి శిక్ష వేస్తారని మీరు అనుకుంటున్నారు?",
+        "hashtags": [
+          "paramanandayyasishyulu",
+          "telugustories",
+          "telugufolktales",
+          "moralstoriesintelugu",
+          "telugukathalu",
+          "telugureels"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 7,
+          "total": 8
+        },
+        "target_seconds": 40
+      },
+      "8": {
+        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 8",
+        "hook": "Part 8. గురువుగారి ఎదుట నలుగురు శిష్యుల అసలు రంగు బయటపడింది!",
+        "lines": [
+          {
+            "text": "Part 8. గురువుగారి ఎదుట నలుగురు శిష్యుల అసలు రంగు బయటపడింది!",
+            "highlight": "అసలు రంగు",
+            "footage_query": "ancient indian ashram"
+          },
+          {
+            "text": "ఊరికెళ్లిన శిష్యులు ఎన్నో తిప్పలు పడి ఆశ్రమానికి తిరిగొచ్చారు.",
+            "highlight": "తిప్పలు",
+            "footage_query": "indian village path"
+          },
+          {
+            "text": "గురువు పరమానందయ్య \"ఊళ్ళో ఏం నేర్చుకున్నారయ్యా?\" అని అడిగాడు.",
+            "highlight": "పరమానందయ్య",
+            "footage_query": "indian sage teaching"
+          },
+          {
+            "text": "సుబ్బు \"నేనే వ్యాపారిని ఓడించాను గురువుగారూ!\" అని గర్వంగా అన్నాడు.",
+            "highlight": "గర్వంగా",
+            "footage_query": "ancient temple stone"
+          },
+          {
+            "text": "రంగ, పండు ఇద్దరూ \"మేమే ఆవుని కాపాడాం\" అంటూ వాదించుకున్నారు.",
+            "highlight": "వాదించుకున్నారు",
+            "footage_query": "ancient indian village"
+          },
+          {
+            "text": "గోపి మాత్రం ఏమీ మాట్లాడకుండా మౌనంగా నిల్చున్నాడు.",
+            "highlight": "మౌనంగా",
+            "footage_query": "meditative serene nature"
+          },
+          {
+            "text": "గురువు నవ్వుతూ \"గోపి ఒక్కడే నిజంగా ఆలోచించి పని చేశాడు!\" అన్నారు.",
+            "highlight": "ఆలోచించి",
+            "footage_query": "smiling indian sage"
+          },
+          {
+            "text": "తెలివి అంటే పుస్తకాల్లో చదవడం కాదు, సమయానికి ఆలోచన ఉపయోగించడమే!",
+            "highlight": "తెలివి",
+            "footage_query": "ancient oil lamp"
+          }
+        ],
+        "cover_title": "గురువుగారి అసలైన తీర్పు!",
+        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 8/8) శిష్యులందరిలో నిజమైన తెలివి ఎవరికి ఉందో పరమానందయ్య తేల్చేశారు! మీ దృష్టిలో అసలైన తెలివంటే ఏమిటి?",
+        "hashtags": [
+          "telugustories",
+          "paramanandayyashishyulu",
+          "telugufolktales",
+          "moralstoriesintelugu",
+          "telugureels",
+          "telugukathalu"
+        ],
+        "sources": [
+          "Original story"
+        ],
+        "series": {
+          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "part": 8,
+          "total": 8
+        },
+        "target_seconds": 40
+      }
+    }
   },
   "devotional_used": [
     "ayyappa-tiger",
@@ -377,7 +973,9 @@
     "ganesha-race",
     "tirumala-silathoranam",
     "vaikunta-ekadasi",
-    "ekadasi-series-origin"
+    "ekadasi-series-origin",
+    "ekadasi-series-ambarisha",
+    "ekadasi-series-jaya-vijaya"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
