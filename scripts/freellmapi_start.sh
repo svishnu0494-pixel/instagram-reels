@@ -16,6 +16,7 @@ if [ -z "${GROQ_API_KEY:-}${CEREBRAS_API_KEY:-}${OPENROUTER_API_KEY:-}" ]; then
   exit 0
 fi
 
+LOADED="$(for v in GROQ_API_KEY CEREBRAS_API_KEY OPENROUTER_API_KEY GEMINI_API_KEY; do [ -n "${!v:-}" ] && printf '%s ' "${v%%_API_KEY}"; done)"
 ADMIN_PASS="$(openssl rand -hex 16)"
 export ADMIN_PASS
 CONFIG_JSON="$(python3 - <<'EOF'
@@ -63,8 +64,8 @@ SMOKE="$(curl -sS -m 90 -D /tmp/fl_headers -o /tmp/fl_body -w '%{http_code}' "ht
   -d '{"model":"auto:smart","messages":[{"role":"user","content":"Reply with the single word OK"}],"max_tokens":16}')"
 VIA="$(grep -i '^x-routed-via:' /tmp/fl_headers | cut -d' ' -f2- | tr -d '\r')"
 if [ "$SMOKE" = "200" ]; then
-  echo "::notice title=FreeLLMAPI ready::Free backup answered a test request via ${VIA:-unknown}"
+  echo "::notice title=FreeLLMAPI ready::Keys loaded: ${LOADED}. Test request answered via ${VIA:-unknown}"
 else
-  echo "::warning title=FreeLLMAPI test failed::HTTP ${SMOKE}: $(head -c 300 /tmp/fl_body | tr -d '\n')"
+  echo "::warning title=FreeLLMAPI test failed::Keys loaded: ${LOADED}. HTTP ${SMOKE}: $(head -c 300 /tmp/fl_body | tr -d '\n')"
 fi
 echo "FreeLLMAPI is running as the free script backup."
