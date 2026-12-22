@@ -129,9 +129,10 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
             start = 0
             base = f"setpts=PTS*{d / src_len:.4f}," + base.replace("eq=contrast=1.05:saturation=1.12", "eq=contrast=1.02")
         punch = float(cfg.get("punch_in_after_seconds") or 0)
-        if punch and d > punch and not cfg.get("fit_clips"):  # second, closer cut halfway through a long line
+        if punch and d > punch and not cfg.get("fit_clips"):  # long line: switch between wide and close every ~2.5 s
+            step = d / max(2, round(d / punch))
             base += (f",split[wide][near];[near]scale={int(w * 1.2) // 2 * 2}:-2,crop={w}:{h}[close];"
-                     f"[wide][close]overlay=0:0:enable='gte(t,{d / 2:.3f})'")
+                     f"[wide][close]overlay=0:0:enable='mod(floor(t/{step:.3f}),2)'")
         card = cards[i] if cards and i < len(cards) else None
         if card:  # info card slides in from the top and stays for the line
             cy = int(h * cfg.get("card_y", 0.1))
@@ -167,7 +168,7 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         run(["ffmpeg", "-y", "-i", "voice.wav", "-stream_loop", "-1", "-i", str(track.resolve()),
              "-filter_complex",
              f"[1:a]volume={cfg.get('music_volume', 0.12)},afade=t=in:d=0.5,aresample=48000[m];"
-             f"[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]",
+             f"[0:a][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a]",  # normalize=0: amix would halve the voice
              "-map", "[a]", "-ar", "48000", "mixed.wav"], cwd=work)
         audio = work / "mixed.wav"
     from .sfx import add_effects, add_ambience

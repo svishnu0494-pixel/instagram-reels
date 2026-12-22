@@ -186,7 +186,7 @@ hashtag_count: 5             # Instagram allows 5 per post (Dec 2025); extra one
 cover_thumb_offset_ms: 300
 cover_seconds: 0.6           # short, so the first picture is seen at once (22 Dec stats: half the viewers leave at the start)
 story_cover_seconds: 1.4     # stories keep the longer title (name + part)
-# Photo Reels: a line longer than this gets a second, closer cut halfway, so no picture sits still (0 = off)
+# Photo Reels: a line longer than this switches between a wide and a closer cut, so no picture sits still (0 = off)
 punch_in_after_seconds: 2.4
 cover_part: "పార్ట్ {part}"
 market_cover_title: "నేటి మార్కెట్ • బంగారం • వెండి ధరలు"
