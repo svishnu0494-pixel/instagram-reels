@@ -49,7 +49,7 @@ def ask_json(model: str, system: str, prompt: str, schema: dict) -> dict:
         r = _post(body)
     if not r.ok:
         raise RuntimeError(f"FreeLLMAPI error {r.status_code}: {r.text[:400]}")
-    print(f"FreeLLMAPI answered via {r.headers.get('X-Routed-Via', r.json().get('model', '?'))}")
+    print(f"::notice title=Script written by FreeLLMAPI::via {r.headers.get('X-Routed-Via', r.json().get('model', '?'))}")
     out = _parse(r.json()["choices"][0]["message"]["content"] or "")
     missing = [k for k in schema.get("required", []) if k not in out]
     if missing:

@@ -12,7 +12,7 @@ IMAGE="ghcr.io/tashfeenahmed/freellmapi:v0.16.75"
 PORT=3001
 
 if [ -z "${GROQ_API_KEY:-}${CEREBRAS_API_KEY:-}${OPENROUTER_API_KEY:-}" ]; then
-  echo "FreeLLMAPI: no Groq/Cerebras/OpenRouter key set; skipping (Claude stays the backup)."
+  echo "::notice title=FreeLLMAPI skipped::No Groq/Cerebras/OpenRouter key secret set, so Claude stays the backup."
   exit 0
 fi
 
@@ -56,4 +56,15 @@ echo "::add-mask::$KEY"
 echo "FREELLMAPI_URL=http://127.0.0.1:${PORT}" >> "$GITHUB_ENV"
 echo "FREELLMAPI_KEY=$KEY" >> "$GITHUB_ENV"
 docker logs freellmapi 2>&1 | grep '\[config\]' || true
+
+# One tiny request so every run shows (as a notice on the check) whether the free backup really answers.
+SMOKE="$(curl -sS -m 90 -D /tmp/fl_headers -o /tmp/fl_body -w '%{http_code}' "http://127.0.0.1:${PORT}/v1/chat/completions" \
+  -H "Authorization: Bearer ${KEY}" -H 'Content-Type: application/json' \
+  -d '{"model":"auto:smart","messages":[{"role":"user","content":"Reply with the single word OK"}],"max_tokens":16}')"
+VIA="$(grep -i '^x-routed-via:' /tmp/fl_headers | cut -d' ' -f2- | tr -d '\r')"
+if [ "$SMOKE" = "200" ]; then
+  echo "::notice title=FreeLLMAPI ready::Free backup answered a test request via ${VIA:-unknown}"
+else
+  echo "::warning title=FreeLLMAPI test failed::HTTP ${SMOKE}: $(head -c 300 /tmp/fl_body | tr -d '\n')"
+fi
 echo "FreeLLMAPI is running as the free script backup."
