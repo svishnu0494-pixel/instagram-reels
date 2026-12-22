@@ -75,7 +75,7 @@ Style: End,Noto Sans Telugu,46,&H0000FFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:00:00.00,0:00:03.20,Top,,0,0,0,,{{\\fad(150,250)}}{hook}
-Dialogue: 0,{end_start},{end_end},End,,0,0,0,,{{\\fad(250,0)}}{end}\\N{{\\c&HFFFFFF&}}షేర్ చేయండి • ఫాలో అవ్వండి
+Dialogue: 0,{end_start},{end_end},End,,0,0,0,,{{\\fad(250,0)}}{end}\\N{{\\c&HFFFFFF&}}మీ వాళ్లకి పంపండి • ఫాలో అవ్వండి
 """
 
 

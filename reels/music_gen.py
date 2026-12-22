@@ -61,6 +61,8 @@ def make_track(out: Path, seconds: float = 100, seed: int = 7) -> Path:
             dur = float(rng.choice([0.45, 0.6, 0.9, 1.2]))
             note = _flute_note(scale[idx], dur * 1.15, rng)
             s = int(t * SR)
+            if s >= n:  # a phrase can run past the end
+                break
             e = min(n, s + len(note))
             flute[s:e] += note[:e - s]
             t += dur
