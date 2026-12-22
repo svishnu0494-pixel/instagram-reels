@@ -34,6 +34,7 @@ SCHEMA = {
 SYSTEM = """You write faceless short-form video scripts for Instagram Reels.
 What makes these reels perform:
 - The first line is a pattern-interrupt hook that makes the viewer need the payoff ("You've been breathing wrong your whole life.").
+- The first line is under 8 words and opens on the most surprising, funny or dramatic moment itself. Never open with a date, a greeting, a title or background: half the viewers decide in the first second.
 - Every line earns the next one; no filler, no greetings, no "in this video".
 - Plain spoken language, short sentences, one idea per line.
 - End on a satisfying payoff. The share/comment/follow call to action is added after your last line automatically, so do not write one.
@@ -189,8 +190,9 @@ def generate_series_part(cfg: dict, plan: dict, part: int) -> dict:
         f"Series: {plan['title']}\nMoral: {plan['moral']}\nCharacters: {plan['characters']}\n"
         f"Full outline:\n{outline}\n\n"
         f"Write the Reel script for PART {part} of {total} only.\n"
-        f"- The first spoken line starts with \"Part {part}.\" (in the reel's language) and is a strong hook"
-        + (" that sets up the story." if part == 1 else ", followed by a one-line recap of what happened so far.") + "\n"
+        "- The first spoken line drops straight into the most dramatic or funny moment, in under 8 words, and then says "
+        f"\"Part {part}.\" (in the reel's language). Never start with the part number"
+        + ("; the next line sets up the story." if part == 1 else "; the next line recaps what happened so far.") + "\n"
         + ("- End by stating the moral in one memorable line.\n" if last else
            "- End on a cliffhanger: the last line is a sudden twist or an unanswered question that makes viewers "
            "need the next part (the 'follow for the next part' line is added automatically).\n")
@@ -334,7 +336,8 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     prompt = (
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's 10 AM market Reel in this order: "
-        "1) hook: the headline of the first 45 minutes (e.g. 'Nifty opened higher but slipped into the red'); "
+        "1) hook, under 8 words, no date or greeting: the single most surprising move this morning, as a fact from the data "
+        "(e.g. 'Nifty opened higher but slipped into the red'); "
         "2) THE OPEN: where Nifty and Sensex opened vs the previous close, and where they are now (with the time); "
         "3) SECTORS: the top gaining and top losing sectors with %; "
         "4) WHAT'S MOVING: the biggest gainers and losers and any unusual-volume stock, with % and the news reason if given "

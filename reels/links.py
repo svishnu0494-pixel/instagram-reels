@@ -74,6 +74,15 @@ def footer(cfg: dict, platform: str) -> str:
     return sl.get("header", "🔔 మమ్మల్ని ఇక్కడ కూడా ఫాలో అవ్వండి:") + "\n" + "\n".join(lines)
 
 
+def limit_hashtags(caption: str, limit: int | None) -> str:
+    """Keeps only the first `limit` hashtags of the closing hashtag line (Instagram's limit is 5)."""
+    m = re.search(r"((?:#\w+\s*)+)$", caption)
+    tags = m.group(1).split() if m else []
+    if not limit or len(tags) <= limit:
+        return caption
+    return caption[:m.start()] + " ".join(tags[:limit])
+
+
 def with_links(caption: str, cfg: dict, platform: str) -> str:
     """Puts the footer before the closing hashtag line (or at the end). Never raises."""
     sl = cfg.get("social_links", {}) or {}

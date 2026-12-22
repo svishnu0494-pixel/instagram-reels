@@ -32,6 +32,7 @@ facts_max_seconds: 40
 market_weekdays_only: true  # no market Reel on Saturday/Sunday
 market_target_seconds: 40   # shorter than before (was ~60 s)
 market_max_seconds: 50
+market_youtube_only: true   # Vishnu, 22 Dec: 71% of Instagram viewers skip market Reels, YouTube gives them steady views
 
 # ---- Daily story series (run --series) ----
 series_min_parts: 6
@@ -84,7 +85,7 @@ devotional_animated_shots: 0       # free Wan clips (HF ZeroGPU quota goes to th
 # Vishnu (14 Dec): free paintings + about one AI clip daily; Google Flow only on big days (Vaikunta Ekadasi, Makara Jyothi).
 
 # ---- Call to action (added to the end of every Reel: voice, screen and caption) ----
-cta_line: "ఈ వీడియో నచ్చితే షేర్ చేయండి, మీ అభిప్రాయం కామెంట్ చేయండి, ఇలాంటి మరిన్ని వీడియోల కోసం ఫాలో అవ్వండి!"
+cta_line: "ఇది ఇప్పుడే మీ బెస్ట్ ఫ్రెండ్‌కి పంపండి! ఇలాంటివి రోజూ చూడాలంటే ఫాలో అవ్వండి!"   # one clear ask: send it (22 Dec)
 # Story series: every part says which part it is, and points to the next one (no day or time, per Vishnu).
 cta_series_line: "పార్ట్ {next} కోసం వేచి ఉండండి! మిస్ అవ్వకుండా ఫాలో అవ్వండి, కథ నచ్చితే షేర్ చేయండి!"
 cta_series_final_line: "ఇదే ఈ కథ చివరి భాగం! కథ నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి, కొత్త కథ కోసం ఫాలో అవ్వండి!"
@@ -97,8 +98,8 @@ cta_series_back_line: "{earlier} చూడలేదా? మా ప్రొఫ�
 cta_series_back_screen: "{earlier} చూడలేదా? ప్రొఫైల్‌లో చూడండి"
 cta_series_back_caption: "📌 {earlier} చూడలేదా? @vishnus_talks ప్రొఫైల్‌లో చూడండి!"
 series_badge: "పార్ట్ {part}/{total}"
-cta_screen: "షేర్ • కామెంట్ • ఫాలో"
-cta_caption: "👉 నచ్చితే Share చేయండి, మీ అభిప్రాయం Comment చేయండి, మరిన్ని వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"
+cta_screen: "మీ ఫ్రెండ్‌కి పంపండి • ఫాలో"
+cta_caption: "👉 ఇది ఇప్పుడే మీ బెస్ట్ ఫ్రెండ్‌కి Share చేయండి! మీ అభిప్రాయం Comment చేయండి, మరిన్ని వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"
 cta_footage_query: "smartphone social media"
 
 # ---- Script model ----
@@ -177,7 +178,7 @@ comment_max_age_hours: 48         # don't answer comments older than this
 comment_max_replies_per_run: 12   # cap so the page never looks like a reply bot
 comment_pause_seconds: [6, 15]    # random pause between replies
 comment_models: ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
-hashtag_count: 6             # a few relevant tags beat 30 generic ones
+hashtag_count: 5             # Instagram allows 5 per post (Dec 2025); extra ones are dropped before posting
 
 # ---- Cover (thumbnail) ----
 # The first ~1.4 s show a big title (+ "Part N" for stories); Instagram's cover is taken from that frame.

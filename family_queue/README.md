@@ -15,6 +15,11 @@ Style: warm 3D animated family film look, cozy South Indian Telugu home, no text
 8 shots x 4 s (~32 s Reel, Vishnu 19 Dec; 001-006 used 4 shots), 360p Omni Flash (32 credits). Flow often keeps props on characters between shots:
 say explicitly who is or is NOT wearing/holding the prop in every shot, and check stills before rendering.
 
+What works (stats of 22 Dec): episode 002, Chinni pranking sleeping Nanna, got 15,061 Instagram views and only 22% skipped it;
+the other episodes got 181 to 1,459. So prefer pranks and mischief on a family member. Shot 1 is the funniest moment already
+happening (no walking in, no empty room), and the last shot is the family member's reaction. The on-screen end line names
+who to send it to (e.g. "మీ నాన్నకి పంపండి"). Captions carry at most 5 hashtags.
+
 Mix (Vishnu, 14 Dec): alternate family fun episodes and 90s nostalgia episodes (Nanna/Thatha remember their
 childhood: cassettes, Doordarshan, rotary phone, summer at ammamma's, school games). Flashback shots get
 `--vintage N,M`.

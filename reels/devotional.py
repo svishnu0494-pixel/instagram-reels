@@ -207,7 +207,8 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
     prompt = (f"Today's Reel ({kind}): {about}.\n"
               f"Main deity: {deity['te']} (picture description: {deity['look']}).\n"
               f"Length: about {int(secs * 1.7)} spoken words, 4-6 lines, body only (about {secs} seconds).\n"
-              "Line 1 is the hook: a gripping question or surprising fact in under 8 words that makes people watch to the end. "
+              "Line 1 is the hook: the most dramatic moment of the story or a gripping question, in under 8 words, that makes people "
+              "watch to the end. Its scene must be the most striking picture of the Reel, not a plain temple view. "
               "Keep every line short and moving forward (no slow intro); build to a payoff, end with the meaning in one line.\n"
               f"Give exactly {cfg.get('hashtag_count', 6)} hashtags (mix telugu devotional and broad ones).")
     script = _ask(cfg, SYSTEM, prompt, SCHEMA)
@@ -240,10 +241,10 @@ def generate_devotional_script(cfg: dict, day: date | None = None, force_topic: 
         "title": f"Devotional {p['date']} {script.get('title', tid)}",
         "caption": f"{script['caption']}\n\n🙏 {verse}\n\nభావం: {meaning}\n\n{pan}",
         "devotional": {"topic": tid, "deity": deity_key, "panchangam": p, "key": p["date"]},
-        "cta_line": f"కామెంట్‌లో {closing_deity['mantra']} అని రాసి, షేర్ చేయండి, ఫాలో అవ్వండి!",
+        "cta_line": f"కామెంట్‌లో {closing_deity['mantra']} అని రాసి, ఈ వీడియో మీ అమ్మానాన్నలకు పంపండి!",
         "cta_caption": (f"🙏 కామెంట్‌లో \"{closing_deity['mantra']}\" అని రాయండి. మీ ఆత్మీయులకు Share చేయండి, "
                         "రోజూ ఉదయం భక్తి వీడియోల కోసం @vishnus_talks ని Follow అవ్వండి!"),
-        "cta_screen": "షేర్ • కామెంట్ • ఫాలో",
+        "cta_screen": "మీ అమ్మానాన్నలకు పంపండి • ఫాలో",
         "cta_scene": f"{closing_deity['look']}. {STYLE}",
     })
     return script

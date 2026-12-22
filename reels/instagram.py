@@ -50,7 +50,8 @@ class InstagramPublisher:
     def publish_reel(self, video: Path, caption: str, timeout_s: int = 900, attempts: int = 3) -> str:
         """Uploads and publishes; on an upload/processing failure starts over with a fresh container
         (Instagram's upload service sometimes fails a request that works a minute later)."""
-        from .links import with_links
+        from .links import limit_hashtags, with_links
+        caption = limit_hashtags(caption, self.cfg.get("hashtag_count"))
         caption = with_links(caption, self.cfg, "instagram")  # YouTube / Facebook names
         for attempt in range(1, attempts + 1):
             try:

@@ -57,8 +57,9 @@ def build_caption(script: dict, cfg: dict) -> str:
     if se:  # "Title | Part N", the hook, "Watch till the end!" (like popular story pages)
         body = re.sub(r"^.*?\(Part \d+/\d+\)[.:]?\s*", "", script["caption"], count=1)
         script = dict(script, caption=f"{se['title']} | Part {se['part']}\n\n{body}\n\nపూర్తిగా చూడండి! Watch till the end! 👀")
+        hashtags = hashtags[:3]  # room for the story tags within the limit
         extra = cfg.get("story_hashtags_tenali", []) if "తెనాలి" in se["title"] or "Tenali" in se["title"] else cfg.get("story_hashtags", [])
-        hashtags += [t for t in extra if t not in hashtags]
+        hashtags = (hashtags + [t for t in extra if t not in hashtags])[:cfg["hashtag_count"]]
     tags = " ".join("#" + re.sub(r"[^\w]", "", t) for t in hashtags)
     cta_text = script.get("cta_caption", cfg.get("cta_caption"))
     cta = f"\n\n{cta_text}" if cta_text else ""
@@ -80,6 +81,9 @@ def add_cta(script: dict, cfg: dict) -> dict:
         script["cta_caption"] = cfg.get("cta_series_final_caption") or cfg.get("cta_caption")
     else:
         line = script.get("cta_line") or cfg.get("cta_line")  # devotional Reels bring their own (mantra in comments)
+        if script.get("devotional") and line:  # scripts prepared before 22 Dec still have the old general ask
+            line = line.replace("షేర్ చేయండి, ఫాలో అవ్వండి!", "ఈ వీడియో మీ అమ్మానాన్నలకు పంపండి!")
+            script["cta_screen"] = "మీ అమ్మానాన్నలకు పంపండి • ఫాలో"
     if s and s["part"] > 1 and cfg.get("cta_series_back_line"):  # Part 2+: point new viewers to the earlier parts
         earlier = f"పార్ట్ 1" if s["part"] == 2 else f"పార్ట్ 1 నుంచి {s['part'] - 1}"
         if line:
@@ -134,7 +138,13 @@ def series_script(cfg: dict) -> dict:
     saved = (cur.get("scripts") or {}).get(str(part))
     if saved:  # written in advance (`main.py story`) so the reviewed text is what gets posted
         print(f"Using the pre-written {cur['plan']['title']} part {part}/{len(cur['plan']['parts'])}")
-        return json.loads(json.dumps(saved))
+        saved = json.loads(json.dumps(saved))
+        if part > 1 and saved["lines"]:  # hook first, "Part N." after it (Part 1 of the running story was approved as is)
+            first = saved["lines"][0]
+            m = re.match(r"(పార్ట్ [^.\s]+\.)\s*(.+)", first["text"], re.S)
+            if m:
+                first["text"] = f"{m[2]} {m[1]}"
+        return saved
     print(f"Writing {cur['plan']['title']} part {part}/{len(cur['plan']['parts'])}...")
     return generate_series_part(cfg, cur["plan"], part)
 
@@ -546,10 +556,24 @@ def post_family(cfg: dict, slot: str | None = None) -> str | None:
     return media_id
 
 
+def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: str | None) -> str:
+    """Market Reels go to YouTube only. No upload = an error, so the slot stays open for the next try."""
+    from reels.crosspost import crosspost
+    only_yt = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": True, "facebook": False}}
+    done = crosspost(only_yt, folder / "reel.mp4", caption)
+    if not done.get("youtube_id"):
+        raise RuntimeError("The YouTube upload failed, so this Reel is not posted anywhere yet.")
+    state.record(title, str(folder.relative_to(ROOT)), None, slot)
+    state.update_last(done)
+    return done["youtube_id"]
+
+
 def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     from reels.instagram import InstagramPublisher
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     caption = (folder / "caption.txt").read_text(encoding="utf-8")
+    if script.get("market") and cfg.get("market_youtube_only"):
+        return post_youtube_only(cfg, folder, script["title"], caption, slot)
     print("Uploading to Instagram...")
     media_id = InstagramPublisher(cfg).publish_reel(folder / "reel.mp4", caption)
     state.record(script["title"], str(folder.relative_to(ROOT)), media_id, slot)
