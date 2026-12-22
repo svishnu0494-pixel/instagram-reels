@@ -1,8 +1,12 @@
 name: Repost older Reels to Facebook
 
 # One Reel an evening from fb_reposts/, Facebook only. reels/fb_repost.py posts at most one a day, so the
-# extra tries only matter when GitHub starts a run late or skips one.
+# extra tries only matter when GitHub starts a run late or skips one. On 22 Dec it skipped all three, so every
+# finished "Post a Reel" run also starts this one: after the 8 PM story it waits until 9:05 PM and posts.
 on:
+  workflow_run:
+    workflows: ["Post a Reel"]
+    types: [completed]
   schedule:
     - cron: "42 15 * * *"   # 9:12 PM IST
     - cron: "12 16 * * *"   # 9:42 PM IST
@@ -24,10 +28,15 @@ concurrency:
 
 jobs:
   repost:
-    if: github.repository == 'svishnu0494-pixel/instagram-reels'
+    if: github.repository == 'svishnu0494-pixel/instagram-reels' && (github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90
     steps:
+      - name: Wait for 9:05 PM if the 8 PM Reel just finished
+        if: github.event_name == 'workflow_run'
+        run: |
+          [ "$(TZ=Asia/Kolkata date +%H)" = "20" ] || exit 0
+          sleep $(( (65 - 10#$(TZ=Asia/Kolkata date +%M)) * 60 ))
       - uses: actions/checkout@v4
         with:
           ref: main   # always the newest list of what was posted
