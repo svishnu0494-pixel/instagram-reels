@@ -67,10 +67,12 @@ def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
         from .config import env
         from .gemini import ask_json
         if env("GEMINI_API_KEY", required=False):
-            try:
-                return ask_json(cfg.get("gemini_model", "gemini-3.8-flash"), system, prompt, schema)
-            except Exception as e:
-                print(f"WARNING: Gemini failed ({e}); trying the free backup.")
+            models = [cfg.get("gemini_model", "gemini-3.8-flash"), cfg.get("gemini_backup_model", "gemini-3.5-flash-lite")]
+            for model in dict.fromkeys(m for m in models if m):  # the smaller model often answers when the main one is overloaded
+                try:
+                    return ask_json(model, system, prompt, schema)
+                except Exception as e:
+                    print(f"WARNING: Gemini {model} failed ({str(e)[:300]}); trying the next free option.")
         else:
             print("WARNING: GEMINI_API_KEY not set; trying the free backup.")
     from . import freellm

@@ -107,6 +107,7 @@ cta_footage_query: "smartphone social media"
 # gemini = Google Gemini free tier (needs the GEMINI_API_KEY secret). Claude is only a backup.
 script_provider: "gemini"
 gemini_model: "gemini-3.8-flash"              # writes the scripts (free tier)
+gemini_backup_model: "gemini-3.5-flash-lite"  # writes the script when the main model is overloaded (22 Dec: timeouts, 503)
 gemini_search_model: "gemini-3.5-flash-lite"  # looks up market prices with Google Search (free: 500/day)
 freellm_model: "auto:smart"                   # free backup via FreeLLMAPI (Groq/Cerebras/OpenRouter keys)
 claude_model: "claude-haiku-5-5"              # backup only: cheapest Claude model
