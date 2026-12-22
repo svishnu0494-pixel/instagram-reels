@@ -386,594 +386,313 @@
   ],
   "series": {
     "plan": {
-      "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
-      "title_en": "Paramanandayya's Disciples: The Foolish Students' Tale",
-      "moral": "తెలివి అంటే పుస్తకాల్లో ఉన్నది కాదు, ఆలోచించి పని చేయడమే. ఆలోచన లేకుండా చేసే ప్రతి పని చివరికి నవ్వులాట అవుతుంది.",
-      "characters": "పరమానందయ్య: శిష్యులకు తెలివి నేర్పే తెలివైన గురువు. సుబ్బు: గర్వంగా మాట్లాడే, ఆలోచన లేని పెద్ద శిష్యుడు. రంగ: ప్రతిదాన్ని అక్షరాలా నమ్మే అమాయకుడు. పండు: ఏదైనా తనకు తెలుసు అని చెప్పుకునే శిష్యుడు. గోపి: చిన్నవాడు, కానీ అందరికంటే కొంచెం ఆలోచించేవాడు.",
+      "title": "రాయల సభలో ఉంగరం సవాలు",
+      "title_en": "Rayala Sabha: The Ring in the Glass",
+      "moral": "కష్టమైన సమస్యను బలంతో కాదు, దాన్ని చూసే తీరు మార్చి గెలవాలి.",
+      "characters": "శ్రీకృష్ణదేవరాయలు: విజయనగర మహారాజు. తెనాలి రామకృష్ణుడు: రాయల సభలో తెలివైన కవి. రాజదూత: పొరుగు రాజ్యం నుంచి వచ్చిన అహంకారి. పండితులు: రాయల సభలోని పెద్దలు.",
       "parts": [
         {
-          "summary": "గురువు పరమానందయ్య తన నలుగురు శిష్యులు సుబ్బు, రంగ, పండు, గోపిలను పిలిచి చెప్పాడు: ఈ రోజు మీరు ఊరికి వెళ్లి ఒక పాఠం నేర్చుకుని రావాలి. శిష్యులు గర్వంగా బయల్దేరారు. కానీ ఊరి పొలిమేరలో వాళ్ళు చూసింది చూసి అందరూ ఆగిపోయారు. ఏం చూశారో తెలుసా?",
-          "summary_en": "Guru Paramanandayya sends four disciples to learn a lesson from the village, and they set off proudly. At the village edge they see something that stops them cold."
+          "summary": "అహంకారి రాజదూత గాజు గ్లాసులో ఉంగరం వేసి రాయల సభకు సవాలు విసిరాడు.",
+          "summary_en": "An arrogant envoy drops a ring in a glass of water and challenges the court."
         },
         {
-          "summary": "ఊరి బావి దగ్గర ఒక ఆవు బావిలో పడిపోయి అరుస్తోంది. సుబ్బు వెంటనే ఇది మనకు పాఠం అని అరిచాడు, కానీ ఏ పాఠమో చెప్పలేకపోయాడు. రంగ ఆవును కాపాడాలని బావిలోకి దూకబోతే పండు ఆపి, గురువుగారు ఏం చెప్తారో ముందు ఆలోచించాలి అన్నాడు. ఇంతలో గోపి బావి పక్కన ఉన్న ఒక పాత తాడును చూశాడు. అతను ఏం ఆలోచించాడు?",
-          "summary_en": "A cow falls into a well and the disciples argue about what to do. Gopi notices an old rope lying nearby and has an idea."
+          "summary": "పండితులు ఓడిపోతుంటే, రాజు తెనాలి రామకృష్ణుడి వైపు చూశాడు.",
+          "summary_en": "The scholars fail for hours; the king turns to Tenali."
         },
         {
-          "summary": "గోపి తాడును తీసుకుని ఒక చివర ఆవు మెడకు కట్టి, మరో చివర చెట్టుకు కట్టాడు. రంగ, సుబ్బు ఇద్దరూ ఎదురుగా నిలబడి అరుస్తూ వాదించుకున్నారు. ఆ గొడవలో ఆవు తాడు పట్టుకుని నెమ్మదిగా బయటికి వచ్చేసింది. సుబ్బు ఇది నా ఆలోచన అని గర్వంగా చెప్పబోయాడు. మరి అసలు ఆవును బయటికి తెచ్చింది ఎవరు అని ఊరి వాళ్ళు అడిగారు?",
-          "summary_en": "Gopi ties the rope so the cow can climb out while the others argue. Subbu wants all the credit, and the villagers ask who really saved the cow."
+          "summary": "రామకృష్ణుడు సవాలు స్వీకరించి గ్లాసు చుట్టూ నిప్పుల కుంపట్లు పెట్టించాడు.",
+          "summary_en": "Tenali accepts and has burning coals placed around the glass."
         },
         {
-          "summary": "ఊరి పెద్ద రైతు నవ్వుతూ వచ్చి ఆవుకు మేత పెట్టాడు. శిష్యులు ఊరికి ప్రయాణం చేసి మరో పని మీద ఉన్నారు. దారిలో ఒక వ్యాపారి వాళ్ళకు చిన్న పరీక్ష పెట్టాడు: ఈ బస్తా బియ్యం బరువు ఎంత చెప్పండి? సుబ్బు ఏమీ ఆలోచించకుండా బరువు చెప్పేశాడు. రంగ ఇప్పుడు ఏమి చెయ్యాలా అని కంగారు పడ్డాడు. ఇంతలో పండు ఒక ఘనమైన ఆలోచన చెప్పాడు.",
-          "summary_en": "Traveling on, the disciples meet a merchant who asks them to guess the weight of a bag of rice. Subbu answers without thinking, and Pandu has a grand idea."
-        },
-        {
-          "summary": "పండు బస్తాను ఒక పెద్ద ధర్మ తక్కెడలో పెట్టి, ఒక రాయిని మరో వైపు పెట్టాలని చెప్పాడు. కానీ ఆ రాయి ఎంత బరువో ఎవరికీ తెలియదు. అప్పుడు గోపి అందరినీ ఆపి, ముందు రాయిని తూచి, ఆ తర్వాత బస్తాను తూచమని చెప్పాడు. వ్యాపారి మెచ్చుకుని ఇంకొక ప్రశ్న అడిగాడు. ఈసారి అతను ఏమి అడిగాడు?",
-          "summary_en": "Pandu tries to weigh the rice with a stone, but nobody knows the stone's weight. Gopi suggests a simple fix, and the merchant asks a bigger question."
-        },
-        {
-          "summary": "వ్యాపారి అడిగాడు: ఈ ఊరిలో ఏది ముందు, కోడి గుడ్డా లేక కోడా? సుబ్బు గట్టిగా కోడి అని చెప్పాడు, రంగ గుడ్డు అని వాదించాడు. గొడవ పెద్దదైపోయింది. చివరికి పండు ఒక కొత్త సమాధానం చెప్పబోయాడు, కానీ అందరూ అతన్ని ఆపేశారు. అప్పుడు గోపి నిశ్శబ్దంగా ఒక మాట అన్నాడు. అతను ఏమి చెప్పాడు?",
-          "summary_en": "The merchant asks which came first, the egg or the hen. The disciples argue loudly until Gopi quietly says something that changes the mood."
-        },
-        {
-          "summary": "గోపి అన్నాడు: ప్రశ్నకు సమాధానం వెతకడం కంటే ముందు, అది ఎందుకు అడిగారో ఆలోచించాలి. వ్యాపారి నవ్వి, ఇక్కడ కూర్చుని ఆలోచించే వాడికే తెలివి ఉందని అన్నాడు. శిష్యులు సిగ్గుపడ్డారు. ఊరి నుంచి తిరిగి వెళ్తుంటే సుబ్బు గురువుగారికి ఏమి చెప్పాలని కంగారు పడ్డాడు. చివరికి పరమానందయ్య వాళ్ళను చూసి ఏం అన్నాడు?",
-          "summary_en": "Gopi says they should first think about why the question was asked. The disciples feel embarrassed and wonder what their guru will say when they return."
-        },
-        {
-          "summary": "పరమానందయ్య శిష్యులను కూర్చోబెట్టి, ఎవరు ఏం నేర్చుకున్నారో అడిగాడు. సుబ్బు గొప్పగా మాట్లాడాడు, రంగ ఆవు కథ చెప్పాడు, పండు తన ఆలోచన గొప్పదని చెప్పుకున్నాడు. గోపి మాత్రం మౌనంగా ఉన్నాడు. గురువు నవ్వుతూ చెప్పాడు: తెలివి అంటే బుద్ధిని ఉపయోగించడం. నిజమైన పాఠం ఈ రోజే మీరు నేర్చుకున్నారు, కానీ దాన్ని ఇంకా గుర్తించలేదు.",
-          "summary_en": "Paramanandayya asks each disciple what they learned. He reminds them that true wisdom means using your mind, and the real lesson of the day is one they have not yet noticed."
+          "summary": "నీళ్లు ఆవిరై, గ్లాసు పగిలి, ఉంగరం బయటపడింది. సభ గెలిచింది.",
+          "summary_en": "The water boils away, the glass cracks and the ring comes out. The court wins."
         }
       ]
     },
-    "next_part": 1,
-    "target_seconds": 40,
     "scripts": {
       "1": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 1",
-        "hook": "పార్ట్ వన్. గురువుగారి ఒకే మాట నలుగురు శిష్యుల జీవితాలను ఎలా మార్చేసిందో తెలుసా?",
+        "title": "రాయల సభలో ఉంగరం సవాలు part 1",
+        "hook": "పార్ట్ వన్. ఒక గ్లాసు నీళ్లు, ఒక బంగారు ఉంగరం, విజయనగర గౌరవానికే పెద్ద సవాలు!",
         "lines": [
           {
-            "text": "పార్ట్ వన్. గురువుగారి ఒకే మాట నలుగురు శిష్యుల జీవితాలను ఎలా మార్చేసిందో తెలుసా?",
-            "highlight": "జీవితాలను",
-            "footage_query": "ancient indian hermitage"
+            "text": "పార్ట్ వన్. ఒక గ్లాసు నీళ్లు, ఒక బంగారు ఉంగరం, విజయనగర గౌరవానికే పెద్ద సవాలు!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "పరమానందయ్య గారు శిష్యులను పిలిచి, ఊరికి వెళ్లి ఓ పాఠం నేర్చుకుని రండి అన్నారు.",
-            "highlight": "పాఠం",
-            "footage_query": "guru teaching ancient india"
+            "text": "ఐదు వందల ఏళ్ల క్రితం, శ్రీకృష్ణదేవరాయల సభ కవులు, పండితులతో కళకళలాడుతోంది.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "పెద్ద శిష్యుడు సుబ్బు గర్వంగా, మనకంటే గొప్ప తెలివి ఎవరికుంది అని కాలర్ ఎగరేసాడు.",
-            "highlight": "గర్వంగా",
-            "footage_query": "ancient village path"
+            "text": "ఒకరోజు పొరుగు రాజ్యం నుంచి అహంకారంతో నిండిన ఒక రాజదూత సభలోకి అడుగుపెట్టాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "రంగ అమాయకంగా నవ్వుతూ, గురువుగారు చెప్పారుగా, వెళ్దాం పదండి అని తల ఊపాడు.",
-            "highlight": "అమాయకంగా",
-            "footage_query": "ancient rural pathway"
+            "text": "అతను ఒక గాజు గ్లాసును సూర్యకాంతి పడే చోట సభ మధ్యలో పెట్టాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "పండు బిల్డప్ ఇస్తూ, అసలు నాకు అన్నీ ముందే తెలుసులే అని బయల్దేరాడు.",
-            "highlight": "తెలుసులే",
-            "footage_query": "ancient indian village"
+            "text": "గ్లాసు నిండా నీళ్లు పోసి, తన బంగారు ఉంగరాన్ని అందులో వేశాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "చిన్నవాడైన గోపి మాత్రం మౌనంగా ఆలోచిస్తూ వాళ్ల వెనకే నడిచాడు.",
-            "highlight": "గోపి",
-            "footage_query": "dusty village road"
+            "text": "మహారాజా, మీ పండితులు ఈ ఉంగరాన్ని బయటకు తీయగలరా? అని సవాలు చేశాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "సరిగ్గా ఊరి పొలిమేర చేరగానే, నలుగురి కాళ్లూ ఒక్కసారిగా ఆగిపోయాయి.",
-            "highlight": "ఆగిపోయాయి",
-            "footage_query": "mysterious stone well"
+            "text": "కానీ గ్లాసును తాకకూడదు, నీళ్లు చిందకూడదు, ఏ పరికరమూ వాడకూడదు!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "ఎదురుగా ఉన్న దృశ్యం చూసి నలుగురి గుండెల్లో గుబులు మొదలైంది!",
-            "highlight": "గుబులు",
-            "footage_query": "ancient well forest"
+            "text": "గెలిస్తే మా రాజ్యం మీకు తలవంచుతుంది, ఓడితే మీ గొప్పతనం మాటలకే పరిమితం!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "ఇంతకీ ఊరి పొలిమేరలో వాళ్ళు చూసిన ఆ భయంకరమైన దృశ్యం ఏంటి?",
-            "highlight": "దృశ్యం",
-            "footage_query": "ancient indian nature"
+            "text": "ఈ అసాధ్యమైన సవాలుకు రాయల సభలో ఎవరైనా జవాబు చెప్పగలరా?",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           }
         ],
-        "cover_title": "శిష్యుల వింత ప్రయాణం!",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 1/8). గురువుగారు ఇచ్చిన పనిని పూర్తి చేయడానికి బయల్దేరిన శిష్యులకు ఊరి పొలిమేరలోనే పెద్ద షాక్ తగిలింది. అసలు వాళ్ళు అక్కడ ఏం చూసి ఉంటారో ఊహించి కామెంట్ చేయండి!",
+        "cover_title": "రాయల సభకు సవాలు!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 1/4) అహంకారి రాజదూత గ్లాసులో ఉంగరం వేసి సవాలు విసిరాడు. మీరైతే ఎలా తీస్తారు? కామెంట్ చేయండి!",
         "hashtags": [
-          "paramanandayyastories",
-          "telugukathalu",
           "telugustories",
-          "telugumoralstories",
-          "paramanandayyasishyulu",
-          "folktales"
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
+          "telugureels",
+          "krishnadevaraya"
         ],
         "sources": [
-          "Original story"
+          "Story idea shared by Vishnu"
         ],
         "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "title": "రాయల సభలో ఉంగరం సవాలు",
           "part": 1,
-          "total": 8
+          "total": 4
         },
         "target_seconds": 40
       },
       "2": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 2",
-        "hook": "పార్ట్ 2. బావిలో నుంచి వింత శబ్దం, దగ్గరికి వెళ్లి చూస్తే ఊహించని దృశ్యం!",
+        "title": "రాయల సభలో ఉంగరం సవాలు part 2",
+        "hook": "పార్ట్ 2. రాజదూత సవాలుతో రాయల సభ మొత్తం మౌనంగా మారిపోయింది!",
         "lines": [
           {
-            "text": "పార్ట్ 2. బావిలో నుంచి వింత శబ్దం, దగ్గరికి వెళ్లి చూస్తే ఊహించని దృశ్యం!",
-            "highlight": "వింత శబ్దం",
-            "footage_query": "ancient stone well"
+            "text": "పార్ట్ 2. రాజదూత సవాలుతో రాయల సభ మొత్తం మౌనంగా మారిపోయింది!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "గురువుగారు చెప్పిన పాఠం కోసం బయల్దేరిన శిష్యులు పొలిమేర బావి దగ్గర ఆగారు.",
-            "highlight": "పాఠం",
-            "footage_query": "rural indian path"
+            "text": "గ్లాసు తాకకుండా ఉంగరం ఎలా తీయాలి అని పండితులు తలలు పట్టుకున్నారు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "అక్కడ బావిలో ఒక ఆవు పడిపోయి బిక్కుబిక్కుమంటూ గట్టిగా అరుస్తోంది!",
-            "highlight": "ఆవు",
-            "footage_query": "deep stone well"
+            "text": "ఒక పండితుడు చేయి చాచబోయి, నిబంధన గుర్తొచ్చి ఆగిపోయాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "సుబ్బు వెంటనే, 'ఇదే మన గురువుగారు చెప్పిన రహస్య పాఠం!' అని అరిచాడు.",
-            "highlight": "రహస్య పాఠం",
-            "footage_query": "ancient village men"
+            "text": "ఒక గంట గడిచింది, రెండు గంటలు గడిచాయి, ఎవరికీ దారి తోచలేదు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "కానీ అది ఏ పాఠమో మాత్రం తల బద్దలు కొట్టుకున్నా వాడికి తట్టలేదు.",
-            "highlight": "తట్టలేదు",
-            "footage_query": "thinking expression indian"
+            "text": "రాజదూత వెక్కిరిస్తూ, ఇంతమంది పండితులు ఒక ఉంగరం తీయలేరా? అని నవ్వాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "రంగ ఆవేశంగా, 'నేను లోపలికి దూకి ఆవును కాపాడతా' అంటూ బావిలోకి దూకబోయాడు.",
-            "highlight": "దూకబోయాడు",
-            "footage_query": "running village stone"
+            "text": "శ్రీకృష్ణదేవరాయల ముఖంలో ఆందోళన, సామ్రాజ్య గౌరవం ప్రమాదంలో పడింది.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "పండు వాడిని ఆపి, 'ఆగు! గురువుగారి అనుమతి లేకుండా ఎలా దూకుతావు?' అన్నాడు.",
-            "highlight": "అనుమతి",
-            "footage_query": "village dispute ancient"
+            "text": "అప్పుడే సభ మూలలో చిరునవ్వుతో కూర్చున్న తెనాలి రామకృష్ణుడు రాజుకు కనిపించాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "ఇంతలో గోపి దృష్టి బావి పక్కనే పడివున్న ఒక పెద్ద పాత తాడుపై పడింది.",
-            "highlight": "పాత తాడు",
-            "footage_query": "thick rope ground"
+            "text": "రాజు కళ్లతోనే సైగ చేశాడు, రామకృష్ణుడు నెమ్మదిగా లేచి నిలబడ్డాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "అందరూ గొడవపడుతుంటే, గోపి ఆ తాడుతో అసలు ఏం చేయాలని ప్లాన్ వేశాడు?",
-            "highlight": "ప్లాన్",
-            "footage_query": "clever village boy"
+            "text": "ఈ అసాధ్యమైన సవాలును తెనాలి రామకృష్ణుడు ఎలా ఎదుర్కొంటాడు?",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           }
         ],
-        "cover_title": "బావిలో పడ్డ ఆవు!",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 2/8). బావిలో పడ్డ ఆవును కాపాడటానికి శిష్యులు చేసిన వింత ఆలోచనలు మొదలయ్యాయి! గోపి ఆ తాడుతో ఆవును కాపాడగలడా?",
+        "cover_title": "సభలో నిశ్శబ్దం!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 2/4) పండితులంతా ఓడిపోతుంటే రాజు చూపు తెనాలి రామకృష్ణుడిపై పడింది. తర్వాత ఏం జరిగింది?",
         "hashtags": [
           "telugustories",
-          "paramanandayyashishyulu",
-          "telugujokes",
+          "tenaliramakrishna",
+          "telugukathalu",
           "moralstoriesintelugu",
-          "telugufolktales",
-          "paramanandayya"
+          "telugureels",
+          "krishnadevaraya"
         ],
         "sources": [
-          "Original story"
+          "Story idea shared by Vishnu"
         ],
         "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "title": "రాయల సభలో ఉంగరం సవాలు",
           "part": 2,
-          "total": 8
+          "total": 4
         },
         "target_seconds": 40
       },
       "3": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 3",
-        "hook": "పార్ట్ 3. బావిలో పడ్డ ఆవును గోపి పాత తాడుతో కాపాడగలడా?",
+        "title": "రాయల సభలో ఉంగరం సవాలు part 3",
+        "hook": "పార్ట్ 3. తెనాలి రామకృష్ణుడు సభ మధ్యలోకి వచ్చాడు, అందరి చూపు అతనిపైనే!",
         "lines": [
           {
-            "text": "పార్ట్ 3. బావిలో పడ్డ ఆవును గోపి పాత తాడుతో కాపాడగలడా?",
-            "highlight": "కాపాడగలడా?",
-            "footage_query": "ancient indian well"
+            "text": "పార్ట్ 3. తెనాలి రామకృష్ణుడు సభ మధ్యలోకి వచ్చాడు, అందరి చూపు అతనిపైనే!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "నిన్నటి భాగంలో రంగ బావిలోకి దూకబోతే శిష్యులు ఆపేశారు.",
-            "highlight": "రంగ",
-            "footage_query": "indian village temple"
+            "text": "పండితులంతా ఓడిపోయిన వేళ, రామకృష్ణుడు ధైర్యంగా ముందుకొచ్చాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "గోపి తాడు ఒక చివర ఆవుకు, మరో చివర చెట్టుకు కట్టాడు.",
-            "highlight": "చెట్టుకు",
-            "footage_query": "banyan tree rope"
+            "text": "అతను గ్లాసును తాకకుండా చుట్టూ తిరిగి జాగ్రత్తగా పరిశీలించాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "సుబ్బు నవ్వుతూ, \"తాడు కడితే ఆవు దానంతట అదే వచ్చేస్తుందా?\" అన్నాడు.",
-            "highlight": "సుబ్బు",
-            "footage_query": "ancient indian village"
+            "text": "రాజదూతా, ఈ సవాలు నేను గెలుస్తాను, కానీ మీరు మాట నిలబెట్టుకోవాలి అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "రంగ, సుబ్బు అరుస్తూ వాదించుకోవడంతో, బెదిరిన ఆవు తాడు పట్టుకుని పైకొచ్చేసింది!",
-            "highlight": "పైకొచ్చేసింది!",
-            "footage_query": "indian holy cow"
+            "text": "రాజదూత వ్యంగ్యంగా నవ్వుతూ, సరే, నీ తెలివేంటో చూద్దాం అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "సుబ్బు వెంటనే, \"చూశారా, ఇది ముమ్మాటికీ నా తెలివే!\" అని గర్వపడ్డాడు.",
-            "highlight": "తెలివే!",
-            "footage_query": "indian village elders"
+            "text": "రామకృష్ణుడు సేవకులను పిలిచి, గ్లాసు చుట్టూ మండే నిప్పుల కుంపట్లు పెట్టించాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "అప్పుడే వచ్చిన ఊరి పెద్దలు, \"ఆవును నిజంగా కాపాడింది ఎవరు?\" అని నిలదీశారు.",
-            "highlight": "ఎవరు?",
-            "footage_query": "hampi village street"
+            "text": "పండితులు ఆశ్చర్యంగా, నీళ్లు ఆవిరైనా ఉంగరం ఎలా బయటకొస్తుంది? అని గుసగుసలాడారు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "అప్పుడు పండు ఊహించని మాట చెప్పాడు, ఆ మాట ఏంటో తెలుసా?",
-            "highlight": "తెలుసా?",
-            "footage_query": "ancient indian villagers"
+            "text": "రామకృష్ణుడు మాత్రం ప్రశాంతంగా నవ్వి, కాస్త ఓపిక పట్టండి అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
+          },
+          {
+            "text": "నిప్పుల వేడిలో ఆ గాజు గ్లాసుకు ఏం జరగబోతోంది?",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           }
         ],
-        "cover_title": "ఆవును కాపాడింది ఎవరు?",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 3/8). బావిలో పడ్డ ఆవు బయటపడింది, కానీ ఆ ఘనత ఎవరిది? పండు చెప్పబోయే సమాధానం ఏంటో గెస్ చేయండి!",
+        "cover_title": "రామకృష్ణుడి ప్లాన్!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 3/4) గ్లాసు చుట్టూ నిప్పుల కుంపట్లు! రామకృష్ణుడి ప్లాన్ ఏంటో ఊహించగలరా?",
         "hashtags": [
           "telugustories",
-          "paramanandayyashishyulu",
-          "telugujokes",
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
           "telugureels",
-          "moralstories",
-          "folktales"
+          "krishnadevaraya"
         ],
         "sources": [
-          "Original story"
+          "Story idea shared by Vishnu"
         ],
         "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "title": "రాయల సభలో ఉంగరం సవాలు",
           "part": 3,
-          "total": 8
+          "total": 4
         },
         "target_seconds": 40
       },
       "4": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 4",
-        "hook": "పార్ట్ నాలుగు. ఆవు బయటపడింది కానీ, శిష్యులకు అంతలోనే కొత్త చిక్కు ఎదురైంది!",
+        "title": "రాయల సభలో ఉంగరం సవాలు part 4",
+        "hook": "పార్ట్ 4. నిప్పుల మధ్య గాజు గ్లాసు, సభ మొత్తం ఊపిరి బిగబట్టి చూస్తోంది!",
         "lines": [
           {
-            "text": "పార్ట్ నాలుగు. ఆవు బయటపడింది కానీ, శిష్యులకు అంతలోనే కొత్త చిక్కు ఎదురైంది!",
-            "highlight": "కొత్త చిక్కు",
-            "footage_query": "ancient indian village"
+            "text": "పార్ట్ 4. నిప్పుల మధ్య గాజు గ్లాసు, సభ మొత్తం ఊపిరి బిగబట్టి చూస్తోంది!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "బావి సమస్య తీరిపోయాక, నలుగురు శిష్యులు కలిసి ఊరి సంత వైపు నడిచారు.",
-            "highlight": "సంత",
-            "footage_query": "indian rural road"
+            "text": "రామకృష్ణుడు చేతులు కట్టుకుని ప్రశాంతంగా ఎదురుచూస్తున్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "దారిలో ఒక తెలివైన వ్యాపారి పెద్ద బియ్యం బస్తాతో వాళ్లను ఆపాడు.",
-            "highlight": "వ్యాపారి",
-            "footage_query": "ancient village market"
+            "text": "ఎండ, నిప్పుల వేడికి గ్లాసులోని నీళ్లు నెమ్మదిగా ఆవిరైపోయాయి.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "\"ఓ పండితుల్లారా, ముట్టుకోకుండానే ఈ బస్తా బరువు ఎంతో చెప్పగలరా?\" అని వ్యాపారి అడిగాడు.",
-            "highlight": "బరువు",
-            "footage_query": "grain sacks market"
+            "text": "రాజదూత నవ్వుతూ, నీళ్లు పోయాయి సరే, ఇప్పుడు ఉంగరం ఎలా తీస్తావు? అన్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "సుబ్బు ఏమాత్రం ఆలోచించకుండా, \"ఇది సరిగ్గా వంద కిలోలు!\" అని గర్వంగా అరిచేశాడు.",
-            "highlight": "వంద కిలోలు",
-            "footage_query": "indian temple ruins"
+            "text": "అంతలోనే ఆ వేడికి గాజు గ్లాసు టప్‌మని పగిలిపోయింది!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "రంగ భయపడుతూ, \"ఒకవేళ తప్పు చెబితే గురువుగారి పరువు పోతుందేమో!\" అని వణికిపోయాడు.",
-            "highlight": "గురువుగారి పరువు",
-            "footage_query": "hampi ruins stone"
+            "text": "బంగారు ఉంగరం మెరుస్తూ బయటపడింది, గ్లాసును ఎవరూ తాకలేదు!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "వ్యాపారి నవ్వి, \"తప్పని తేలితే మీ శిష్యరికం దండగ\" అని పెద్ద సవాలు విసిరాడు.",
-            "highlight": "సవాలు",
-            "footage_query": "ancient market place"
+            "text": "సభ మొత్తం చప్పట్లతో మారుమోగింది, రాజదూత సిగ్గుతో తలదించుకున్నాడు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "అందరూ బిత్తరపోతుంటే, పండు ముందుకొచ్చి \"నా దగ్గర సూపర్ ఐడియా ఉంది\" అన్నాడు.",
-            "highlight": "సూపర్ ఐడియా",
-            "footage_query": "indian village tree"
+            "text": "శ్రీకృష్ణదేవరాయలు ఆనందంగా రామకృష్ణుడిని కౌగిలించుకుని ముత్యాల హారం వేశారు.",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           },
           {
-            "text": "పండు చెప్పిన ఆ విచిత్రమైన ఉపాయం విని అందరూ ఎందుకు షాక్ అయ్యారో తెలుసా?",
-            "highlight": "విచిత్రమైన ఉపాయం",
-            "footage_query": "ancient balance scale"
+            "text": "కష్టమైన సమస్యను బలంతో కాదు, దాన్ని చూసే తీరు మార్చి గెలవాలి!",
+            "highlight": "",
+            "footage_query": "ancient indian royal court"
           }
         ],
-        "cover_title": "శిష్యుల కొత్త పరీక్ష!",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 4/8). బస్తా బరువును తేల్చడానికి పండు ఎలాంటి వింత ఉపాయం చెప్పి ఉంటాడో మీరు ఊహించగలరా?",
+        "cover_title": "ఉంగరం బయటకొచ్చింది!",
+        "caption": "రాయల సభలో ఉంగరం సవాలు (Part 4/4) గ్లాసు తాకకుండానే ఉంగరం బయటకొచ్చింది! మీకు నచ్చిన పాఠం ఏంటి? కామెంట్ చేయండి.",
         "hashtags": [
-          "paramanandayya",
           "telugustories",
-          "telugujokes",
-          "telugufolktales",
-          "moralstories",
-          "telugureels"
+          "tenaliramakrishna",
+          "telugukathalu",
+          "moralstoriesintelugu",
+          "telugureels",
+          "krishnadevaraya"
         ],
         "sources": [
-          "Original story"
+          "Story idea shared by Vishnu"
         ],
         "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
+          "title": "రాయల సభలో ఉంగరం సవాలు",
           "part": 4,
-          "total": 8
-        },
-        "target_seconds": 40
-      },
-      "5": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 5",
-        "hook": "Part 5. బియ్యం బరువు తేల్చడానికి శిష్యులు వేసిన ప్లాన్ చూసి ఊరంతా నవ్వింది!",
-        "lines": [
-          {
-            "text": "Part 5. బియ్యం బరువు తేల్చడానికి శిష్యులు వేసిన ప్లాన్ చూసి ఊరంతా నవ్వింది!",
-            "highlight": "నవ్వింది",
-            "footage_query": "indian village market"
-          },
-          {
-            "text": "వ్యాపారి పరీక్ష పెడితే, పండు ఒక విచిత్రమైన ఆలోచన బయటకు తీశాడు.",
-            "highlight": "ఆలోచన",
-            "footage_query": "ancient indian street"
-          },
-          {
-            "text": "పండు గర్వంగా, 'బస్తాను తక్కెడలో పెట్టి, ఎదురుగా ఓ పెద్ద రాయిని వేద్దాం' అన్నాడు!",
-            "highlight": "రాయిని",
-            "footage_query": "old weighing scale"
-          },
-          {
-            "text": "రంగ అమాయకంగా, 'మరి ఆ రాయి బరువు ఎంతని చెబుతాం?' అని అడిగాడు.",
-            "highlight": "బరువు",
-            "footage_query": "ancient indian people"
-          },
-          {
-            "text": "సుబ్బు వెంటనే, 'రాయి బరువు కూడా మనమే ఊహించేద్దాం' అని వాదించాడు!",
-            "highlight": "ఊహించేద్దాం",
-            "footage_query": "rural india discussion"
-          },
-          {
-            "text": "గోపి కల్పించుకుని, 'ముందు రాయిని సరిగ్గా తూచి, తర్వాత బస్తాను తూద్దాం' అని చక్కదిద్దాడు.",
-            "highlight": "గోపి",
-            "footage_query": "temple courtyard village"
-          },
-          {
-            "text": "గోపి తెలివికి వ్యాపారి ఆశ్చర్యపోయి, మరో ప్రశ్న విసిరాడు.",
-            "highlight": "ఆశ్చర్యపోయి",
-            "footage_query": "indian merchant shop"
-          },
-          {
-            "text": "వ్యాపారి వేసిన ఆ చిక్కు ప్రశ్నకు శిష్యులు ఎందుకు బిత్తరపోయారో తెలుసా?",
-            "highlight": "బిత్తరపోయారో",
-            "footage_query": "hampi ruins stone"
-          }
-        ],
-        "cover_title": "శిష్యుల కొత్త తంటా!",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 5/8). శిష్యుల తెలివితక్కువ తూకం చూసి వ్యాపారి మరో కఠినమైన ప్రశ్న వేశాడు. మీరైతే ఆ బస్తా బరువును ఎలా తూచేవారు?",
-        "hashtags": [
-          "paramanandayyastories",
-          "telugukathalu",
-          "telugustories",
-          "moralstoriesintelugu",
-          "telugureels",
-          "janapadakathalu"
-        ],
-        "sources": [
-          "Original story"
-        ],
-        "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
-          "part": 5,
-          "total": 8
-        },
-        "target_seconds": 40
-      },
-      "6": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 6",
-        "hook": "పార్ట్ 6. వ్యాపారి వేసిన ప్రశ్నతో శిష్యుల మధ్య పెద్ద యుద్ధమే మొదలైంది!",
-        "lines": [
-          {
-            "text": "పార్ట్ 6. వ్యాపారి వేసిన ప్రశ్నతో శిష్యుల మధ్య పెద్ద యుద్ధమే మొదలైంది!",
-            "highlight": "యుద్ధమే",
-            "footage_query": "ancient indian village"
-          },
-          {
-            "text": "బియ్యం బస్తా తర్వాత, వ్యాపారి మరో చిక్కు ప్రశ్న అడిగాడు.",
-            "highlight": "చిక్కు",
-            "footage_query": "indian village market"
-          },
-          {
-            "text": "\"ఈ లోకంలో కోడి ముందా? లేక గుడ్డు ముందా?\" అని ప్రశ్నించాడు.",
-            "highlight": "కోడి",
-            "footage_query": "hen in village"
-          },
-          {
-            "text": "సుబ్బు వెంటనే, \"కోడే ముందు! కోడి లేకుండా గుడ్డు ఎక్కడిది?\" అని అరిచాడు.",
-            "highlight": "కోడే",
-            "footage_query": "indian street arguing"
-          },
-          {
-            "text": "రంగ వాదిస్తూ, \"కాదు! గుడ్డే ముందు, గుడ్డు పగిలితేనే కదా కోడి వస్తుంది!\" అన్నాడు.",
-            "highlight": "గుడ్డే",
-            "footage_query": "village dispute men"
-          },
-          {
-            "text": "ఇద్దరి గొడవ ముదిరి ఒకరి జుట్టు ఒకరు పీక్కునే దాకా వచ్చింది!",
-            "highlight": "గొడవ",
-            "footage_query": "angry villagers arguing"
-          },
-          {
-            "text": "పండు కొత్త లాజిక్ చెప్పబోతే, అందరూ అతన్ని గట్టిగా అదిలించి ఆపేశారు.",
-            "highlight": "ఆపేశారు",
-            "footage_query": "rural indian crowd"
-          },
-          {
-            "text": "అప్పుడు చిన్నవాడైన గోపి నిశ్శబ్దంగా ముందుకు వచ్చి ఒక మాట అన్నాడు!",
-            "highlight": "గోపి",
-            "footage_query": "calm young villager"
-          },
-          {
-            "text": "ఆ మాట విని వ్యాపారి ఆశ్చర్యపోయాడు, ఇంతకీ గోపి ఏం చెప్పి ఉంటాడు?",
-            "highlight": "ఆశ్చర్యపోయాడు",
-            "footage_query": "shocked village merchant"
-          }
-        ],
-        "cover_title": "కోడి ముందా? గుడ్డు ముందా?",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 6/8). కోడి ముందా గుడ్డు ముందా అనే చిన్న ప్రశ్నకు పరమానందయ్య శిష్యులు కొట్టుకునే దాకా వెళ్లారు. మీ ఉద్దేశంలో ఏది ముందు వచ్చింది?",
-        "hashtags": [
-          "paramanandayyasishyulu",
-          "telugustories",
-          "telugumoralstories",
-          "telugujokes",
-          "panchatantra",
-          "telugureels"
-        ],
-        "sources": [
-          "Original story"
-        ],
-        "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
-          "part": 6,
-          "total": 8
-        },
-        "target_seconds": 40
-      },
-      "7": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 7",
-        "hook": "పార్ట్ 7. కోడి ముందా గుడ్డు ముందా అనే పిచ్చి గొడవలో శిష్యులు కొట్టుకునే దాకా వెళ్లారు!",
-        "lines": [
-          {
-            "text": "పార్ట్ 7. కోడి ముందా గుడ్డు ముందా అనే పిచ్చి గొడవలో శిష్యులు కొట్టుకునే దాకా వెళ్లారు!",
-            "highlight": "గొడవలో",
-            "footage_query": "ancient indian village"
-          },
-          {
-            "text": "వ్యాపారి చిక్కు ప్రశ్నకు సుబ్బు, రంగ గొంతు చించుకుని వాదించుకుంటున్నారు.",
-            "highlight": "వాదించుకుంటున్నారు",
-            "footage_query": "indian rural market"
-          },
-          {
-            "text": "అప్పుడు గోపి, 'సమాధానం వెతకడం కంటే, ప్రశ్న ఎందుకు అడిగారో ఆలోచించాలి' అన్నాడు.",
-            "highlight": "ఆలోచించాలి",
-            "footage_query": "ancient indian street"
-          },
-          {
-            "text": "వ్యాపారి నవ్వి, 'మీ నలుగురిలో కాస్త బుర్ర ఉపయోగించేది వీడొక్కడే' అని మెచ్చుకున్నాడు.",
-            "highlight": "బుర్ర",
-            "footage_query": "indian village merchant"
-          },
-          {
-            "text": "దాంతో సుబ్బు, రంగ, పండు ముగ్గురూ అవమానంతో తలదించుకున్నారు.",
-            "highlight": "అవమానంతో",
-            "footage_query": "ancient temple steps"
-          },
-          {
-            "text": "దారిలో సుబ్బు, 'ఇప్పుడు గురువుగారి దగ్గరికి వెళ్లి ఏం చెప్పాలిరా?' అని కంగారుపడ్డాడు.",
-            "highlight": "కంగారుపడ్డాడు",
-            "footage_query": "ancient village path"
-          },
-          {
-            "text": "రంగ భయపడుతూ, 'నిజం తెలిస్తే గురువుగారు మన పని పడతారు' అన్నాడు.",
-            "highlight": "భయపడుతూ",
-            "footage_query": "old banyan tree"
-          },
-          {
-            "text": "ఎట్టకేలకు ఆశ్రమానికి చేరిన శిష్యులను చూసి పరమానందయ్య గారు తీవ్రంగా చూశారు.",
-            "highlight": "తీవ్రంగా",
-            "footage_query": "ancient indian hermitage"
-          },
-          {
-            "text": "గురువుగారు అకస్మాత్తుగా చేతిలో బెత్తం తీసి వాళ్ళతో ఏమన్నారో తెలుసా?",
-            "highlight": "బెత్తం",
-            "footage_query": "ancient temple courtyard"
-          }
-        ],
-        "cover_title": "గురువుగారి ఆగ్రహం!",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 7/8). వ్యాపారి ముందు పరువు పోగొట్టుకున్న శిష్యులు గురువుగారి ఎదుట పడ్డారు. గురువుగారు వాళ్ళకి ఎలాంటి శిక్ష వేస్తారని మీరు అనుకుంటున్నారు?",
-        "hashtags": [
-          "paramanandayyasishyulu",
-          "telugustories",
-          "telugufolktales",
-          "moralstoriesintelugu",
-          "telugukathalu",
-          "telugureels"
-        ],
-        "sources": [
-          "Original story"
-        ],
-        "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
-          "part": 7,
-          "total": 8
-        },
-        "target_seconds": 40
-      },
-      "8": {
-        "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 8",
-        "hook": "Part 8. గురువుగారి ఎదుట నలుగురు శిష్యుల అసలు రంగు బయటపడింది!",
-        "lines": [
-          {
-            "text": "Part 8. గురువుగారి ఎదుట నలుగురు శిష్యుల అసలు రంగు బయటపడింది!",
-            "highlight": "అసలు రంగు",
-            "footage_query": "ancient indian ashram"
-          },
-          {
-            "text": "ఊరికెళ్లిన శిష్యులు ఎన్నో తిప్పలు పడి ఆశ్రమానికి తిరిగొచ్చారు.",
-            "highlight": "తిప్పలు",
-            "footage_query": "indian village path"
-          },
-          {
-            "text": "గురువు పరమానందయ్య \"ఊళ్ళో ఏం నేర్చుకున్నారయ్యా?\" అని అడిగాడు.",
-            "highlight": "పరమానందయ్య",
-            "footage_query": "indian sage teaching"
-          },
-          {
-            "text": "సుబ్బు \"నేనే వ్యాపారిని ఓడించాను గురువుగారూ!\" అని గర్వంగా అన్నాడు.",
-            "highlight": "గర్వంగా",
-            "footage_query": "ancient temple stone"
-          },
-          {
-            "text": "రంగ, పండు ఇద్దరూ \"మేమే ఆవుని కాపాడాం\" అంటూ వాదించుకున్నారు.",
-            "highlight": "వాదించుకున్నారు",
-            "footage_query": "ancient indian village"
-          },
-          {
-            "text": "గోపి మాత్రం ఏమీ మాట్లాడకుండా మౌనంగా నిల్చున్నాడు.",
-            "highlight": "మౌనంగా",
-            "footage_query": "meditative serene nature"
-          },
-          {
-            "text": "గురువు నవ్వుతూ \"గోపి ఒక్కడే నిజంగా ఆలోచించి పని చేశాడు!\" అన్నారు.",
-            "highlight": "ఆలోచించి",
-            "footage_query": "smiling indian sage"
-          },
-          {
-            "text": "తెలివి అంటే పుస్తకాల్లో చదవడం కాదు, సమయానికి ఆలోచన ఉపయోగించడమే!",
-            "highlight": "తెలివి",
-            "footage_query": "ancient oil lamp"
-          }
-        ],
-        "cover_title": "గురువుగారి అసలైన తీర్పు!",
-        "caption": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ (Part 8/8) శిష్యులందరిలో నిజమైన తెలివి ఎవరికి ఉందో పరమానందయ్య తేల్చేశారు! మీ దృష్టిలో అసలైన తెలివంటే ఏమిటి?",
-        "hashtags": [
-          "telugustories",
-          "paramanandayyashishyulu",
-          "telugufolktales",
-          "moralstoriesintelugu",
-          "telugureels",
-          "telugukathalu"
-        ],
-        "sources": [
-          "Original story"
-        ],
-        "series": {
-          "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ",
-          "part": 8,
-          "total": 8
+          "total": 4
         },
         "target_seconds": 40
       }
-    }
+    },
+    "target_seconds": 40,
+    "next_part": 1
   },
   "devotional_used": [
     "ayyappa-tiger",
