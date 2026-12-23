@@ -164,7 +164,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: "2026-12-14 07:30"
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [8, 10, 14, 17, 20]   # 8 PM story back on 22 Dec (Vishnu approved Flow Part 1 preview). Story parts need Flow clips, never photos: 8 AM devotional + 10 AM market (weekdays) + 2 PM family/90s Reel + 5 PM did-you-know facts + 8 PM story (Vishnu: 5 Reels a day, 14 Dec)
+enabled_slots: [8, 14, 17, 20]   # 10 AM market Reel stopped on 23 Dec (Vishnu: not enough views); 10 AM is kept free for the retro 90s Reel. 8 PM story back on 22 Dec (Vishnu approved Flow Part 1 preview). Story parts need Flow clips, never photos: 8 AM devotional + 10 AM market (weekdays) + 2 PM family/90s Reel + 5 PM did-you-know facts + 8 PM story (Vishnu: 5 Reels a day, 14 Dec)
 # 2 PM family Reels (Chinni, Thatha, Amma, Nanna; family fun and 90s nostalgia mixed) are made ahead in Google Flow
 # and committed here; the oldest unposted one goes next.
 family_queue_dir: "family_queue"
