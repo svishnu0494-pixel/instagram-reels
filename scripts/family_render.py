@@ -10,6 +10,7 @@ line = nobody speaks. Voices are levelled and the tune stays far behind them.
 --soft plays a slow flute-like tune instead, for emotional Reels.
 --trim N:START:END keeps only that part of shot N (seconds), e.g. --trim 1:0:1.6.
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
+--zoom N:1.12 zooms shot N on the centre, to hide a rough paper edge around a retro drawing.
 caption.txt is written by hand next to it."""
 import subprocess
 import sys
@@ -124,7 +125,7 @@ def ts(s: float) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
-    crop, vintage, trim, says = set(), set(), {}, None
+    crop, vintage, trim, zoom, says = set(), set(), {}, {}, None
     music = soft_music if "--soft" in args else playful_music
     args = [a for a in args if a != "--soft"]
     if "--talk" in args:
@@ -133,6 +134,8 @@ def main() -> None:
         k = args.index("--trim"); n, a, b = args[k + 1].split(":"); trim[int(n)] = (float(a), float(b)); del args[k:k + 2]
     while "--crop" in args:
         k = args.index("--crop"); crop.add(int(args[k + 1])); del args[k:k + 2]
+    while "--zoom" in args:
+        k = args.index("--zoom"); n, z = args[k + 1].split(":"); zoom[int(n)] = float(z); del args[k:k + 2]
     while "--vintage" in args:  # flashback shots (90s episodes): warm faded film look
         k = args.index("--vintage"); vintage |= {int(x) for x in args[k + 1].split(",")}; del args[k:k + 2]
     out_dir, hook, end, shots = Path(args[0]), args[1], args[2], args[3:]
@@ -155,6 +158,8 @@ def main() -> None:
     for i, s in enumerate(shots):
         inputs += ["-i", s]
         pre = "crop=270:480:30:150," if (i + 1) in crop else ""
+        if i + 1 in zoom:
+            pre = f"crop=iw/{zoom[i + 1]}:ih/{zoom[i + 1]},"
         post = (",colorchannelmixer=.80:.30:.10:0:.25:.75:.10:0:.20:.30:.55,eq=contrast=0.95:brightness=0.02,"
                 "noise=alls=8:allf=t,vignette=PI/5" if (i + 1) in vintage else "")
         chains.append(f"[{i}:v]trim={cuts[i][0]}:{cuts[i][1]},setpts=PTS-STARTPTS,{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30{post}[v{i}]")
