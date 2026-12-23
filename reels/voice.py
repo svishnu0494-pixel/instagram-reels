@@ -1,6 +1,7 @@
 """Turns each script line into a voiceover clip."""
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import requests
@@ -31,10 +32,18 @@ def _elevenlabs(text: str, out: Path, cfg: dict) -> Path:
 
 
 def _edge(text: str, out: Path, cfg: dict) -> Path:
-    subprocess.run([sys.executable, "-m", "edge_tts", "--voice", cfg["edge_voice"],
-                    f"--rate={cfg.get('edge_rate', '+8%')}", f"--pitch={cfg.get('edge_pitch', '+0Hz')}",
-                    "--text", text, "--write-media", str(out)], check=True)
-    return out
+    cmd = [sys.executable, "-m", "edge_tts", "--voice", cfg["edge_voice"],
+           f"--rate={cfg.get('edge_rate', '+8%')}", f"--pitch={cfg.get('edge_pitch', '+0Hz')}",
+           "--text", text, "--write-media", str(out)]
+    for wait in (5, 20, 45, None):  # the free voice service sometimes answers 503 for a moment (23 Dec)
+        try:
+            subprocess.run(cmd, check=True)
+            return out
+        except subprocess.CalledProcessError:
+            if wait is None:
+                raise
+            print(f"WARNING: the free voice service refused a line; trying again in {wait} s.")
+            time.sleep(wait)
 
 
 def _gemini(text: str, out: Path, cfg: dict) -> Path:
