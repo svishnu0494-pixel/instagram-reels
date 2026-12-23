@@ -6,8 +6,10 @@ Writes OUT_DIR/reel.mp4 (720x1280): clips upscaled, the clips' own sounds + an o
 marimba tune, a Telugu hook at the top for the first 3 s and a share/follow line for the last 3 s.
 --vintage 2,3 gives those shots a faded 90s film look (flashbacks).
 --talk lines.txt: the characters speak (Vishnu, 23 Dec: not only music). One subtitle per shot in the file, an empty
-line = nobody speaks. Voices are levelled and the tune stays far behind them.
---soft plays a slow flute-like tune instead, for emotional Reels.
+line = nobody speaks. Voices are levelled; the tune is clearly heard and drops while they speak (Vishnu, 23 Dec: add music).
+--soft plays a slow flute-like tune with gentle plucked notes instead, for emotional Reels.
+--lift 57 makes the --soft tune brighter and fuller from that second (the happy turn of the story).
+--music 0.55 sets how loud the tune is under talking Reels; it drops by itself while somebody speaks.
 --trim N:START:END keeps only that part of shot N (seconds), e.g. --trim 1:0:1.6.
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
 --zoom N:1.12 zooms shot N on the centre, to hide a rough paper edge around a retro drawing.
@@ -67,8 +69,9 @@ def playful_music(path: Path, secs: float) -> None:
         w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
-def soft_music(path: Path, secs: float) -> None:
-    """Original slow flute-like tune over warm held chords (C major pentatonic), for emotional Reels."""
+def soft_music(path: Path, secs: float, lift: float | None = None) -> None:
+    """Original slow flute-like tune over warm held chords and plucked notes (C major pentatonic), for emotional
+    Reels. From `lift` seconds on, the plucked notes double and a low pulse joins."""
     beat, n = 60 / 66, int(secs * SR)
     out = np.zeros(n + SR * 6)
 
@@ -78,6 +81,14 @@ def soft_music(path: Path, secs: float) -> None:
         s = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)
         i = int(at * SR)
         out[i:i + len(s)] += amp * s * np.minimum(1, t / attack) * np.minimum(1, (d - t) / (0.4 * d))
+
+    def pluck(f, at, amp):
+        t = np.arange(int(2.2 * SR)) / SR
+        s = (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(4 * np.pi * f * t) * np.exp(-3 * t)
+             + 0.15 * np.sin(6 * np.pi * f * t) * np.exp(-6 * t)) * np.exp(-2.2 * t)
+        s[:150] *= np.linspace(0, 1, 150)
+        i = int(at * SR)
+        out[i:i + len(s)] += amp * s
 
     c = 261.63
     chords = [(1, 5 / 4, 3 / 2), (5 / 6, 1, 5 / 4), (2 / 3, 5 / 6, 1), (3 / 4, 9 / 8, 3 / 2)]  # C Am F G
@@ -90,8 +101,19 @@ def soft_music(path: Path, secs: float) -> None:
         f = tune[i % len(tune)]
         if f:
             tone(2 * c * f, t, 2.2 * beat, 0.16, 0.12, 0.25)
+        a, b, d = chords[i // 2 % 4]
+        happy = lift is not None and t >= lift
+        steps = [a, b, d, 2 * a, d, b, d, 2 * a] if happy else [a, b, d, b]
+        for k, m in enumerate(steps):
+            pluck(c * m * (2 if happy else 1), t + k * 2 * beat / len(steps), 0.13)
+        if happy:
+            pluck(c / 2 * a, t, 0.2)
+            pluck(c / 2 * a, t + beat, 0.14)
         t += 2 * beat
         i += 1
+    for delay, amp in ((0.11, 0.22), (0.23, 0.14), (0.37, 0.08)):  # a little room echo
+        k = int(delay * SR)
+        out[k:] += amp * out[:-k]
     out = out[:n]
     f = int(1.5 * SR)
     out[-f:] *= np.linspace(1, 0, f)
@@ -126,8 +148,12 @@ def ts(s: float) -> str:
 def main() -> None:
     args = sys.argv[1:]
     crop, vintage, trim, zoom, says = set(), set(), {}, {}, None
-    music = soft_music if "--soft" in args else playful_music
+    soft, lift, level_music = "--soft" in args, None, 0.55
     args = [a for a in args if a != "--soft"]
+    if "--lift" in args:
+        k = args.index("--lift"); lift = float(args[k + 1]); del args[k:k + 2]
+    if "--music" in args:
+        k = args.index("--music"); level_music = float(args[k + 1]); del args[k:k + 2]
     if "--talk" in args:
         k = args.index("--talk"); says = Path(args[k + 1]).read_text(encoding="utf-8").splitlines(); del args[k:k + 2]
     while "--trim" in args:
@@ -152,7 +178,10 @@ def main() -> None:
             subs += f"Dialogue: 0,{ts(total + 0.1)},{ts(total + b - a - 0.1)},Say,,0,0,0,,{says[i].strip()}\n"
         total += b - a
     tmp = Path(tempfile.mkdtemp())
-    music(tmp / "music.wav", total)
+    if soft:
+        soft_music(tmp / "music.wav", total, lift)
+    else:
+        playful_music(tmp / "music.wav", total)
     (tmp / "t.ass").write_text(ASS.format(hook=hook, end=end, end_start=ts(total - 3.1), end_end=ts(total), says=subs), encoding="utf-8")
     inputs, chains, cat = [], [], ""
     for i, s in enumerate(shots):
@@ -171,10 +200,14 @@ def main() -> None:
     m = len(shots)
     fc = (";".join(chains) + f";{cat}concat=n={m}:v=1:a=1[v][a];"
           f"[v]unsharp=5:5:0.6,eq=saturation=1.05,ass={tmp / 't.ass'}[vo];"
-          f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume={0.10 if says else 0.4}[mu];"
+          + (f"[a]volume=0.85,aresample=44100,asplit[ca][key];[{m}:a]volume={level_music}[mr];"
+             "[mr][key]sidechaincompress=threshold=0.06:ratio=3:attack=60:release=500[mu];" if says else
+             f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4[mu];") +
           "[ca][mu]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[ao]")
+    # Instagram refused a 25.8 MB, 87 s file (14 Dec), so long Reels get a lower ceiling (about 20 MB at 84 s)
+    rate, buf = ("1900k", "3800k") if total > 60 else ("3M", "6M")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"), "-filter_complex", fc,
-                    "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "3M", "-bufsize", "6M",
+                    "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", rate, "-bufsize", buf,
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
                     str(out_dir / "reel.mp4")], check=True)
     print(f"Wrote {out_dir / 'reel.mp4'} ({total:.1f} s)")
