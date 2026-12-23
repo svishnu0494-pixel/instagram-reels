@@ -33,6 +33,7 @@ on:
         default: true
 
 permissions:
+  actions: read
   contents: write   # to save state/history.json (topic rotation, story part counter)
   issues: write     # to open an alert issue when the YouTube sign-in expires
 
@@ -109,7 +110,7 @@ jobs:
             # dry run: join the parts posted so far (preview branch); otherwise upload finished stories waiting
             if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py full-story --dry-run; else python main.py full-story; fi
           elif [ "${{ inputs.kind }}" = "youtube-story" ]; then
-            if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py youtube-story --dry-run; else python main.py youtube-story; fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then GH_TOKEN="${{ github.token }}" gh run download 51397883186 -D /tmp/old && mkdir -p output/youtube-story && cp -r /tmp/old/*/youtube-story/. output/youtube-story/ && cd output/youtube-story && mv reel.mp4 full.mp4 && ffprobe -v error -show_entries format=duration,size full.mp4 && ffmpeg -y -v error -i full.mp4 -vf scale=1280:720 -c:v libx264 -preset veryfast -crf 24 -maxrate 2000k -bufsize 4000k -c:a copy -movflags +faststart reel.mp4 && rm full.mp4; else python main.py youtube-story; fi
           elif [ "${{ inputs.kind }}" = "cross-check" ]; then
             python main.py cross-check
           elif [ "${{ inputs.kind }}" = "devotional-prep" ]; then
