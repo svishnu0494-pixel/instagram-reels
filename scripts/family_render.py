@@ -7,6 +7,7 @@ marimba tune, a Telugu hook at the top for the first 3 s and a share/follow line
 --vintage 2,3 gives those shots a faded 90s film look (flashbacks).
 --talk lines.txt: the characters speak (Vishnu, 23 Dec: not only music). One subtitle per shot in the file, an empty
 line = nobody speaks. Voices are levelled and the tune stays far behind them.
+--soft plays a slow flute-like tune instead, for emotional Reels.
 --trim N:START:END keeps only that part of shot N (seconds), e.g. --trim 1:0:1.6.
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
 caption.txt is written by hand next to it."""
@@ -65,6 +66,40 @@ def playful_music(path: Path, secs: float) -> None:
         w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
+def soft_music(path: Path, secs: float) -> None:
+    """Original slow flute-like tune over warm held chords (C major pentatonic), for emotional Reels."""
+    beat, n = 60 / 66, int(secs * SR)
+    out = np.zeros(n + SR * 6)
+
+    def tone(f, at, d, amp, attack, vibrato=0.0):
+        t = np.arange(int(d * SR)) / SR
+        phase = 2 * np.pi * f * t + vibrato * np.sin(2 * np.pi * 5 * t) * np.minimum(t, 1)
+        s = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)
+        i = int(at * SR)
+        out[i:i + len(s)] += amp * s * np.minimum(1, t / attack) * np.minimum(1, (d - t) / (0.4 * d))
+
+    c = 261.63
+    chords = [(1, 5 / 4, 3 / 2), (5 / 6, 1, 5 / 4), (2 / 3, 5 / 6, 1), (3 / 4, 9 / 8, 3 / 2)]  # C Am F G
+    tune = [3 / 2, 5 / 3, 3 / 2, 5 / 4, 9 / 8, 5 / 4, 1, None, 5 / 4, 3 / 2, 5 / 3, 2, 5 / 3, 3 / 2, 9 / 8, None]
+    t, i = 0.0, 0
+    while t < secs:
+        if i % 2 == 0:
+            for m in chords[i // 2 % 4]:
+                tone(c / 2 * m, t, 4.4 * beat, 0.10, 0.5)
+        f = tune[i % len(tune)]
+        if f:
+            tone(2 * c * f, t, 2.2 * beat, 0.16, 0.12, 0.25)
+        t += 2 * beat
+        i += 1
+    out = out[:n]
+    f = int(1.5 * SR)
+    out[-f:] *= np.linspace(1, 0, f)
+    out = out / np.abs(out).max() * 0.7
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((out * 32767).astype(np.int16).tobytes())
+
+
 ASS = """[Script Info]
 ScriptType: v4.00+
 PlayResX: 720
@@ -90,6 +125,8 @@ def ts(s: float) -> str:
 def main() -> None:
     args = sys.argv[1:]
     crop, vintage, trim, says = set(), set(), {}, None
+    music = soft_music if "--soft" in args else playful_music
+    args = [a for a in args if a != "--soft"]
     if "--talk" in args:
         k = args.index("--talk"); says = Path(args[k + 1]).read_text(encoding="utf-8").splitlines(); del args[k:k + 2]
     while "--trim" in args:
@@ -112,7 +149,7 @@ def main() -> None:
             subs += f"Dialogue: 0,{ts(total + 0.1)},{ts(total + b - a - 0.1)},Say,,0,0,0,,{says[i].strip()}\n"
         total += b - a
     tmp = Path(tempfile.mkdtemp())
-    playful_music(tmp / "music.wav", total)
+    music(tmp / "music.wav", total)
     (tmp / "t.ass").write_text(ASS.format(hook=hook, end=end, end_start=ts(total - 3.1), end_end=ts(total), says=subs), encoding="utf-8")
     inputs, chains, cat = [], [], ""
     for i, s in enumerate(shots):
