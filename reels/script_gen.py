@@ -346,7 +346,7 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         f"Date: {today}\nVerified market data (JSON):\n{data}\n\n"
         "Write today's 10 AM market Reel in this order: "
         "1) hook, under 8 words, no date or greeting: the single most surprising move this morning, as a fact from the data "
-        "(e.g. 'Nifty opened higher but slipped into the red'); "
+        "(e.g. 'Nifty opened higher but slipped into the red'; never an index level); "
         "2) THE OPEN: where Nifty and Sensex opened vs the previous close, and where they are now (with the time); "
         "3) SECTORS: the top gaining and top losing sectors with %; "
         "4) WHAT'S MOVING: the biggest gainers and losers and any unusual-volume stock, with % and the news reason if given "
@@ -371,6 +371,14 @@ def generate_market_script(cfg: dict, today: str) -> dict:
     script["title"] = f"Market update {today}"
     script["market_data"] = data
     script["market"] = _parse_json(data)
+    return _exact_numbers(cfg, script)
+
+
+def _exact_numbers(cfg: dict, script: dict) -> dict:
+    """Index levels and the caption come from the data, not from the model (Telugu Reels)."""
+    if script.get("market") and cfg.get("language", "").lower() == "telugu":
+        from .market_words import apply
+        return apply(script)
     return script
 
 
@@ -392,6 +400,7 @@ def shorten_script(cfg: dict, script: dict, ratio: float) -> dict:
     for k in ("title", "market", "market_data", "series", "photo_credit"):
         if k in script:
             short[k] = script[k]
+    short = _exact_numbers(cfg, short)
     if cta:
         short["lines"].append(cta)
         short["cta_added"] = True
