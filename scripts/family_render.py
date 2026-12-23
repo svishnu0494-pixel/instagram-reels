@@ -5,6 +5,9 @@
 Writes OUT_DIR/reel.mp4 (720x1280): clips upscaled, the clips' own sounds + an original playful
 marimba tune, a Telugu hook at the top for the first 3 s and a share/follow line for the last 3 s.
 --vintage 2,3 gives those shots a faded 90s film look (flashbacks).
+--talk lines.txt: the characters speak (Vishnu, 23 Dec: not only music). One subtitle per shot in the file, an empty
+line = nobody speaks. Voices are levelled and the tune stays far behind them.
+--trim N:START:END keeps only that part of shot N (seconds), e.g. --trim 1:0:1.6.
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
 caption.txt is written by hand next to it."""
 import subprocess
@@ -70,13 +73,14 @@ PlayResY: 1280
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Top,Noto Sans Telugu,52,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,5,2,8,40,40,110,1
+Style: Say,Noto Sans Telugu,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,5,2,2,40,40,330,1
 Style: End,Noto Sans Telugu,46,&H0000FFFF,&H00FFFFFF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,5,2,2,40,40,170,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 0,0:00:00.00,0:00:03.20,Top,,0,0,0,,{{\\fad(150,250)}}{hook}
 Dialogue: 0,{end_start},{end_end},End,,0,0,0,,{{\\fad(250,0)}}{end}\\N{{\\c&HFFFFFF&}}మీ వాళ్లకి పంపండి • ఫాలో అవ్వండి
-"""
+{says}"""
 
 
 def ts(s: float) -> str:
@@ -85,32 +89,47 @@ def ts(s: float) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
-    crop, vintage = set(), set()
+    crop, vintage, trim, says = set(), set(), {}, None
+    if "--talk" in args:
+        k = args.index("--talk"); says = Path(args[k + 1]).read_text(encoding="utf-8").splitlines(); del args[k:k + 2]
+    while "--trim" in args:
+        k = args.index("--trim"); n, a, b = args[k + 1].split(":"); trim[int(n)] = (float(a), float(b)); del args[k:k + 2]
     while "--crop" in args:
         k = args.index("--crop"); crop.add(int(args[k + 1])); del args[k:k + 2]
     while "--vintage" in args:  # flashback shots (90s episodes): warm faded film look
         k = args.index("--vintage"); vintage |= {int(x) for x in args[k + 1].split(",")}; del args[k:k + 2]
     out_dir, hook, end, shots = Path(args[0]), args[1], args[2], args[3:]
     out_dir.mkdir(parents=True, exist_ok=True)
-    total = 0.0
-    for s in shots:
-        total += float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                                                "-of", "csv=p=0", s]).strip())
+    if says is not None and len(says) != len(shots):
+        sys.exit(f"--talk has {len(says)} lines for {len(shots)} shots")
+    total, subs, cuts = 0.0, "", []
+    for i, s in enumerate(shots):
+        # the video stream's own length: Flow's sound runs ~0.03 s longer, which would push later shots out of sync
+        a, b = trim.get(i + 1) or (0.0, float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", s]).strip()))
+        cuts.append((a, b))
+        if says and says[i].strip():
+            subs += f"Dialogue: 0,{ts(total + 0.1)},{ts(total + b - a - 0.1)},Say,,0,0,0,,{says[i].strip()}\n"
+        total += b - a
     tmp = Path(tempfile.mkdtemp())
     playful_music(tmp / "music.wav", total)
-    (tmp / "t.ass").write_text(ASS.format(hook=hook, end=end, end_start=ts(total - 3.1), end_end=ts(total)), encoding="utf-8")
+    (tmp / "t.ass").write_text(ASS.format(hook=hook, end=end, end_start=ts(total - 3.1), end_end=ts(total), says=subs), encoding="utf-8")
     inputs, chains, cat = [], [], ""
     for i, s in enumerate(shots):
         inputs += ["-i", s]
         pre = "crop=270:480:30:150," if (i + 1) in crop else ""
         post = (",colorchannelmixer=.80:.30:.10:0:.25:.75:.10:0:.20:.30:.55,eq=contrast=0.95:brightness=0.02,"
                 "noise=alls=8:allf=t,vignette=PI/5" if (i + 1) in vintage else "")
-        chains.append(f"[{i}:v]{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30{post}[v{i}]")
-        cat += f"[v{i}][{i}:a]"
+        chains.append(f"[{i}:v]trim={cuts[i][0]}:{cuts[i][1]},setpts=PTS-STARTPTS,{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30{post}[v{i}]")
+        a, b = cuts[i]
+        level = "dynaudnorm=f=250:g=15:p=0.9:m=8," if says else ""
+        chains.append(f"[{i}:a]atrim={a}:{b},asetpts=PTS-STARTPTS,{level}aresample=44100,aformat=channel_layouts=stereo,"
+                      f"apad,atrim=0:{b - a},afade=t=in:d=0.02,afade=t=out:st={b - a - 0.04}:d=0.04[a{i}]")
+        cat += f"[v{i}][a{i}]"
     m = len(shots)
     fc = (";".join(chains) + f";{cat}concat=n={m}:v=1:a=1[v][a];"
           f"[v]unsharp=5:5:0.6,eq=saturation=1.05,ass={tmp / 't.ass'}[vo];"
-          f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4[mu];"
+          f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume={0.10 if says else 0.4}[mu];"
           "[ca][mu]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[ao]")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"), "-filter_complex", fc,
                     "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "3M", "-bufsize", "6M",
