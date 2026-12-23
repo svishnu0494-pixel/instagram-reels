@@ -54,7 +54,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install ffmpeg and fonts
-        if: false
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core fonts-noto-core librsvg2-bin
       - name: Install Python packages
         run: pip install -r requirements.txt
@@ -110,7 +109,7 @@ jobs:
             # dry run: join the parts posted so far (preview branch); otherwise upload finished stories waiting
             if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py full-story --dry-run; else python main.py full-story; fi
           elif [ "${{ inputs.kind }}" = "youtube-story" ]; then
-            if [ "${{ inputs.dry_run }}" = "true" ]; then python scripts/tmp_transcribe.py; else python main.py youtube-story; fi
+            if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py youtube-story --dry-run; else python main.py youtube-story; fi
           elif [ "${{ inputs.kind }}" = "cross-check" ]; then
             python main.py cross-check
           elif [ "${{ inputs.kind }}" = "devotional-prep" ]; then
