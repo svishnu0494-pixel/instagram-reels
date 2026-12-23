@@ -2050,5 +2050,11 @@
       }
     },
     "target_seconds": 40
+  },
+  "youtube_stories": {
+    "001-ayyappa-full-story": {
+      "youtube_id": "WMzzzi8LWBo",
+      "posted_at": "2026-12-23T23:29:39+00:00"
+    }
   }
 }
