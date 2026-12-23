@@ -11,7 +11,10 @@ one thin gold bangle, black-bead bracelet, dusty rose-pink party frock with a sm
 rose on one shoulder and a wide flared skirt with sparkly flower prints (episodes 001-004 used pigtails
 and a yellow langa); THATHA 68, grey hair, thick grey moustache, round gold-rimmed glasses, white kurta
 and dhoti; AMMA ~28, green cotton saree, long braid with jasmine; NANNA ~30, short beard, light blue shirt.
-Style: warm 3D animated family film look, cozy South Indian Telugu home, no text, no dialogue.
+Style: warm 3D animated family film look, cozy South Indian Telugu home, no text.
+Dialogue (Vishnu, 23 Dec): the characters must talk, not only music. Flow speaks Telugu with lip sync: one short line per 4 s shot,
+in quotes in Telugu script, "only X speaks, exactly this line, once". Avoid the word చెయ్ (it came out garbled). Have every line
+transcribed before rendering, then use `--talk lines.txt` for subtitles and quiet music.
 8 shots x 4 s (~32 s Reel, Vishnu 19 Dec; 001-006 used 4 shots), 360p Omni Flash (32 credits). Flow often keeps props on characters between shots:
 say explicitly who is or is NOT wearing/holding the prop in every shot, and check stills before rendering.
 
