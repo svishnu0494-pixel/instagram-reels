@@ -46,6 +46,8 @@ def _text(x, y, txt, size, color="#fff", weight="bold", anchor="middle"):
 
 
 def _price_card(title: str, rows: list[tuple[str, float | None]], change: float | None, unit_note: str, accent: str) -> str:
+    if all(value is None for _, value in rows):  # no price today: photo only, not a card of dashes
+        return ""
     w, h = 940, 300 + 150 * len(rows)
     body = _text(w / 2, 110, title, 64, accent)
     y = 230

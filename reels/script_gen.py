@@ -293,7 +293,14 @@ def fetch_market_data(cfg: dict, today: str) -> str:
                     return _strip_fence(search(model, question))
                 except Exception as e:
                     print(f"WARNING: Gemini market lookup with {model} failed ({str(e)[:300]})")
-            print("WARNING: every Gemini model failed for the market lookup; trying Claude.")
+            print("WARNING: every Gemini model failed for the market lookup; trying Yahoo Finance's price feed.")
+    try:
+        from .market_feed import market_json
+        data = market_json()
+        print("::notice title=Market numbers from Yahoo Finance::Gemini web search was not available")
+        return data
+    except Exception as e:
+        print(f"WARNING: Yahoo Finance market numbers failed ({str(e)[:300]}); trying Claude.")
     client = anthropic.Anthropic()
     r = client.messages.create(
         model=cfg["claude_model"], max_tokens=6000,
@@ -346,7 +353,8 @@ def generate_market_script(cfg: dict, today: str) -> dict:
         "(data only, never a trading suggestion); "
         "5) one line of context if given (FII/DII flows, crude, rupee, or a key event later today); "
         "6) gold and silver in one or two lines: the MCX price and its change since yesterday's close (say 'MCX' and the time), "
-        "and the retail 24K/22K price per 10 grams as an approximate shop rate; "
+        "and the retail 24K/22K price per 10 grams as an approximate shop rate; if the MCX and retail prices are null but intl_gold "
+        "or intl_silver is given, say that price in dollars per ounce with its % change, clearly as the international price; "
         f"7) the closing line. Skip any item whose data is null. Keep it tight: about {cfg.get('market_target_seconds', 40)} "
         f"seconds, 8-10 short lines, hard limit {cfg.get('market_max_seconds', 50) - 5} seconds. Movers: the top 2 only. "
         "Set card on each line: summary on the hook, indices on the open/now lines, sectors on the sector lines, gold on "
