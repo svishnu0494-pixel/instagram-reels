@@ -33,8 +33,11 @@ def next_story() -> Path | None:
     return next((d for d in sorted(QUEUE.glob("[0-9]*")) if (d / "story.json").exists() and d.name not in done), None)
 
 
-def _voices(lines: list[dict], work: Path, cfg: dict) -> list[Path]:
-    """Voiced chapter by chapter: short takes split into lines far more reliably than one 4-minute take."""
+def _voices(lines: list[dict], work: Path, cfg: dict, kept: list[Path]) -> list[Path]:
+    """Uses the story's own voice/line-NN.mp3 when they are all there, so the upload sounds exactly like the
+    checked preview. Otherwise voiced chapter by chapter: short takes split into lines far more reliably than one 4-minute take."""
+    if len(kept) == len(lines) and all(v.exists() for v in kept):
+        return kept
     from .voice import synthesize_all
     groups: list[list[str]] = []
     for ln in lines:
@@ -73,7 +76,11 @@ def build(cfg: dict, folder: Path, out_dir: Path, partial: bool = False) -> tupl
     shutil.rmtree(out_dir, ignore_errors=True)
     work = out_dir / "_work"
     work.mkdir(parents=True)
-    voices = _voices(lines, work, cfg)
+    voices = _voices(lines, work, cfg, [folder / "voice" / f"line-{n:02d}.mp3" for n in shots])
+    keep = out_dir / "voice"  # goes out with the preview; copy it into the story folder once it is checked
+    keep.mkdir()
+    for n, v in zip(shots, voices, strict=True):
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(v), "-c:a", "libmp3lame", "-b:a", "128k", str(keep / f"line-{n:02d}.mp3")])
     chapters, t, names = [], 0.0, []
     for i, (ln, voice) in enumerate(zip(lines, voices, strict=True)):
         if ln.get("chapter"):

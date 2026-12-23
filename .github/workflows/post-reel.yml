@@ -145,7 +145,7 @@ jobs:
           mkdir -p /tmp/preview
           cp output/story/* /tmp/preview/ 2>/dev/null || true
           d=$(ls -td story_cache/*/part* 2>/dev/null | head -1); [ -n "$d" ] && cp "$d"/* /tmp/preview/ || true
-          cp output/voices/*.mp3 /tmp/preview/ 2>/dev/null || true
+          cp output/voices/*.mp3 output/youtube-story/voice/*.mp3 /tmp/preview/ 2>/dev/null || true
           f=$(ls -t output/*/reel.mp4 2>/dev/null | head -1)
           if [ -n "$f" ]; then cp "$f" /tmp/preview/reel.mp4; cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true; fi
           [ -n "$(ls -A /tmp/preview)" ] || exit 0
