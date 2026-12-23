@@ -17,6 +17,8 @@ QUEUE = ROOT / "youtube_queue"
 W, H, FPS = 1920, 1080, 30
 GAP, CHAPTER_GAP = 0.45, 1.1  # silence after a line / after the last line of a chapter
 MAX_SLOW = 1.6                # a 4 s clip is stretched to 6.4 s at most, then its last frame holds
+MAX_FAST = 0.65               # under a short line it plays up to 1.5x faster, so the end of the action still shows
+END_HOLD = 3.0                # the closing scene stays this long after the last word
 
 
 def _load(folder: Path) -> dict:
@@ -54,13 +56,13 @@ def _voices(lines: list[dict], work: Path, cfg: dict, kept: list[Path]) -> list[
 
 def _segment(src: Path, voice: Path, secs: float, out: Path) -> None:
     frames = round(secs * FPS)
-    slow = min(MAX_SLOW, max(1.0, secs / duration(src)))
+    slow = min(MAX_SLOW, max(MAX_FAST, secs / duration(src)))
     run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-i", str(voice), "-filter_complex",
          f"[0:v]setpts=(PTS-STARTPTS)*{slow:.4f},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
          f"crop={W}:{H},setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=30,unsharp=5:5:0.5[v];"
          f"[1:a]aresample=48000,aformat=channel_layouts=stereo,apad[a]",
          "-map", "[v]", "-map", "[a]", "-frames:v", str(frames), "-t", f"{frames / FPS:.4f}",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", str(out)])
 
 
 def build(cfg: dict, folder: Path, out_dir: Path, partial: bool = False) -> tuple[Path, list[tuple[float, str]]]:
@@ -86,7 +88,8 @@ def build(cfg: dict, folder: Path, out_dir: Path, partial: bool = False) -> tupl
         if ln.get("chapter"):
             chapters.append((t, ln["chapter"]))
         ends = i + 1 == len(lines) or "chapter" in lines[i + 1]
-        secs = round((duration(voice) + (CHAPTER_GAP if ends else GAP)) * FPS) / FPS
+        gap = END_HOLD if i + 1 == len(lines) else CHAPTER_GAP if ends else GAP
+        secs = round((duration(voice) + gap) * FPS) / FPS
         seg = work / f"s{i:03d}.mov"
         _segment(clip(folder, shots[i]), voice, secs, seg)
         names.append(seg.name)
@@ -131,8 +134,8 @@ def make(cfg: dict, dry_run: bool) -> None:
     (out / "caption.txt").write_text(story["title"] + "\n\n" + desc, encoding="utf-8")
     if dry_run:
         small = out / "small.mp4"  # the preview branch refuses files over 100 MB
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", "scale=1280:720", "-c:v", "libx264", "-preset", "medium",
-             "-crf", "23", "-maxrate", "1800k", "-bufsize", "3600k", "-c:a", "copy", "-movflags", "+faststart", str(small)])
+        run(["ffmpeg", "-y", "-v", "error", "-i", str(video), "-vf", "scale=1280:720", "-c:v", "libx264", "-preset", "veryfast",
+             "-crf", "23", "-maxrate", "2000k", "-bufsize", "4000k", "-c:a", "copy", "-movflags", "+faststart", str(small)])
         small.replace(video)
         print("Dry run: not uploaded")
         return
