@@ -697,6 +697,7 @@ def main() -> None:
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     sub.add_parser("story-clean")
     fs = sub.add_parser("full-story"); fs.add_argument("--dry-run", action="store_true")
+    ys = sub.add_parser("youtube-story"); ys.add_argument("--dry-run", action="store_true")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -747,6 +748,9 @@ def main() -> None:
             print(f"Full story preview: {preview(cfg)}")
         else:
             full_story(cfg)
+    elif args.cmd == "youtube-story":  # full-length story made only for YouTube (youtube_queue/)
+        from reels.youtube_story import make as make_youtube_story
+        make_youtube_story(cfg, args.dry_run)
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)

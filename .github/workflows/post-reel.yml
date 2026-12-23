@@ -25,7 +25,7 @@ on:
       kind:
         description: "What to make"
         type: choice
-        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, story-clean, full-story, scheduled]
+        options: [mixed, market, facts, devotional, devotional-prep, series, story-text, story-images, voices, post-ready, cross-check, story-clean, full-story, youtube-story, scheduled]
         default: mixed
       dry_run:
         description: "Build the reel but do not post it"
@@ -47,7 +47,7 @@ jobs:
     # Public repo: pull requests from forks never run here (no secrets, no minutes spent on strangers' code).
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -70,7 +70,7 @@ jobs:
           esac
           echo "Making: ${KIND:-mixed}"
       - name: Start FreeLLMAPI (free backup script writer)
-        if: ${{ !contains(fromJSON('["post-ready","cross-check","devotional-prep","story-images","voices","story-clean","full-story"]'), inputs.kind) }}
+        if: ${{ !contains(fromJSON('["post-ready","cross-check","devotional-prep","story-images","voices","story-clean","full-story","youtube-story"]'), inputs.kind) }}
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
@@ -108,6 +108,8 @@ jobs:
           elif [ "${{ inputs.kind }}" = "full-story" ]; then
             # dry run: join the parts posted so far (preview branch); otherwise upload finished stories waiting
             if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py full-story --dry-run; else python main.py full-story; fi
+          elif [ "${{ inputs.kind }}" = "youtube-story" ]; then
+            if [ "${{ inputs.dry_run }}" = "true" ]; then python main.py youtube-story --dry-run; else python main.py youtube-story; fi
           elif [ "${{ inputs.kind }}" = "cross-check" ]; then
             python main.py cross-check
           elif [ "${{ inputs.kind }}" = "devotional-prep" ]; then
@@ -143,7 +145,7 @@ jobs:
           mkdir -p /tmp/preview
           cp output/story/* /tmp/preview/ 2>/dev/null || true
           d=$(ls -td story_cache/*/part* 2>/dev/null | head -1); [ -n "$d" ] && cp "$d"/* /tmp/preview/ || true
-          cp output/voices/*.mp3 /tmp/preview/ 2>/dev/null || true
+          cp output/voices/*.mp3 output/youtube-story/voice/*.mp3 /tmp/preview/ 2>/dev/null || true
           f=$(ls -t output/*/reel.mp4 2>/dev/null | head -1)
           if [ -n "$f" ]; then cp "$f" /tmp/preview/reel.mp4; cp "$(dirname "$f")"/caption.txt /tmp/preview/ || true; fi
           [ -n "$(ls -A /tmp/preview)" ] || exit 0
