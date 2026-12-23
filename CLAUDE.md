@@ -21,6 +21,7 @@ README.md is partly out of date (it still describes the first English version); 
 | 5 PM | facts | `reels/script_gen.py` |
 | 8 PM | story part | `story_clips/<series>/` |
 
+- YouTube-only full stories (by hand, not a slot): `youtube_queue/NNN-name/`, `reels/youtube_story.py`, workflow kind `youtube-story`.
 - Slots: `SLOTS` in `main.py`; which ones run: `enabled_slots` in `config.yaml`.
 - Rendering `reels/render.py`; queue Reels `scripts/family_render.py`; voice `reels/voice.py`; sound `reels/sfx.py`.
 - Posting: `reels/instagram.py`, `reels/youtube.py`, `reels/facebook.py`, `reels/crosspost.py`.

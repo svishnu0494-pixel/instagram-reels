@@ -121,3 +121,15 @@ def update_last(fields: dict) -> None:
     if data["posts"]:
         data["posts"][-1].update(fields)
         _save(data)
+
+
+def youtube_stories() -> dict:
+    """YouTube-only stories already uploaded: {queue folder name: {youtube_id, posted_at}}."""
+    return load().get("youtube_stories") or {}
+
+
+def record_youtube_story(name: str, youtube_id: str) -> None:
+    data = load()
+    data.setdefault("youtube_stories", {})[name] = {
+        "youtube_id": youtube_id, "posted_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    _save(data)
