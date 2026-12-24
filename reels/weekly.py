@@ -19,7 +19,8 @@ from .render import duration, run
 
 IST = ZoneInfo("Asia/Kolkata")
 TEASE = 2.0             # seconds of No. 1 shown first, to raise the question
-BIT = (6.5, 9.5)        # each opening is cut at its quietest moment between these seconds
+BIT = (0.0, 6.5, 9.5)   # each opening: start, then cut at the quietest moment between these seconds
+DEVOTIONAL_BIT = (0.7, 3.0, 5.8)  # only the hook question: not the dated title card, nor "good morning, today is ..."
 W, H = 720, 1280
 CLIP_W, CLIP_H, CLIP_Y = 562, 1000, 200  # the old Reel sits in a frame, the countdown is written above it
 
@@ -88,9 +89,14 @@ def fetch(post: dict, out: Path) -> Path | None:
     return out
 
 
-def bit_end(video: Path) -> float:
-    """The quietest moment in BIT, so the cut does not fall in the middle of a word."""
-    rate, lo, hi = 8000, BIT[0], min(BIT[1], duration(video))
+def bit(video: Path, devotional: bool = False) -> tuple[float, float]:
+    """Start and end of the opening; it ends at a quiet moment, so the cut does not fall in the middle of a word."""
+    start, lo, hi = DEVOTIONAL_BIT if devotional else BIT
+    return start, _quietest(video, lo, min(hi, duration(video)))
+
+
+def _quietest(video: Path, lo: float, hi: float) -> float:
+    rate = 8000
     if hi <= lo:
         return hi
     with tempfile.TemporaryDirectory() as tmp:
@@ -124,19 +130,20 @@ def _ts(t: float) -> str:
     return f"0:{int(t // 60):02d}:{t % 60:05.2f}"
 
 
-def render(videos: list[Path], out: Path) -> Path:
-    """videos: No. 1 first. Shows a flash of No. 1, then the openings of No. 3, 2 and 1."""
+def render(videos: list[Path], out: Path, devotional: tuple[bool, ...] = ()) -> Path:
+    """videos: No. 1 first; devotional: which of them are devotional Reels. Shows a flash of No. 1, then the openings of No. 3, 2 and 1."""
     top = videos[0]
     mid = duration(top) * 0.5
     parts = [(top, mid, mid + TEASE, f"{YELLOW}ఈ వారం నంబర్ 1 ఏది?\\N{WHITE}మీరు మిస్ అయ్యారా?")]
     for n in range(len(videos), 0, -1):
-        parts.append((videos[n - 1], 0.0, bit_end(videos[n - 1]), f"{WHITE}ఈ వారం టాప్ {len(videos)}\\N{YELLOW}నంబర్ {n}"))
+        parts.append((videos[n - 1], *bit(videos[n - 1], any(devotional[n - 1:n])), f"{WHITE}ఈ వారం టాప్ {len(videos)}\\N{YELLOW}నంబర్ {n}"))
     ass, t, inputs, chains, cat = ASS, 0.0, [], [], ""
     for i, (video, a, b, text) in enumerate(parts):
         d = b - a
         heads = [(t, t + d, text)]
         if i == len(parts) - 1:
-            heads = [(t, t + d - 3, text), (t + d - 3, t + d, f"{YELLOW}పూర్తి వీడియోలు ప్రొఫైల్‌లో\\N{WHITE}ఫాలో అవ్వండి")]
+            end = min(3.0, d / 2)
+            heads = [(t, t + d - end, text), (t + d - end, t + d, f"{YELLOW}పూర్తి వీడియోలు ప్రొఫైల్‌లో\\N{WHITE}ఫాలో అవ్వండి")]
         for s, e, words in heads:
             ass += f"Dialogue: 0,{_ts(s)},{_ts(e)},Head,,0,0,0,,{{\\pos(360,112)}}{words}\n"
         t += d
@@ -160,7 +167,7 @@ def render(videos: list[Path], out: Path) -> Path:
     return out
 
 
-def first_line(caption: str, limit: int = 70) -> str:
+def first_line(caption: str, limit: int = 110) -> str:
     return re.sub(r"\s*#Shorts$", "", youtube.make_title(caption, limit))
 
 
@@ -190,7 +197,7 @@ def make(cfg: dict, now: datetime | None = None, count: int = 3) -> Path:
                 break
         if len(top) < count:
             raise RuntimeError(f"Only {len(top)} usable Reels this week; no best-of-the-week Reel.")
-        render(videos, folder / "reel.mp4")
+        render(videos, folder / "reel.mp4", tuple(p["title"].startswith("Devotional") for p in top))
     (folder / "caption.txt").write_text(caption(top), encoding="utf-8")
     (folder / "youtube_title.txt").write_text(
         f"ఈ వారం నంబర్ 1 ఏది? టాప్ {count} | Best of the week Telugu {now.day} {now:%b}\n", encoding="utf-8")
