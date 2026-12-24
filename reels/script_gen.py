@@ -170,7 +170,10 @@ def generate_series_plan(cfg: dict, min_parts: int, max_parts: int, avoid_titles
                 "viewers want the next part; the last part lands the moral. The series title should name the hero "
                 "(e.g. 'Tenali Ramakrishna: ...'). ")
     else:
-        what = (f"Plan a new original moral/motivational story told in {min_parts} to {max_parts} daily parts. "
+        what = (f"Plan a new original story, with its own moral, told in {min_parts} to {max_parts} daily parts. "
+                "It must be a brand-new idea, not a retelling of a folk tale, epic, film or story other channels post. "
+                "Part 1 opens one strange question that is answered only in the last part, with a twist nobody expects; "
+                "every part adds a new clue or surprise. Use Telugu village, family or old-kingdom settings. "
                 "Every part except the last ends on a cliffhanger; the last part lands the moral. ")
     prompt = (
         f"Audience: {cfg['audience']}\n{_lang(cfg)}\n{what}\n"

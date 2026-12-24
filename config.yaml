@@ -68,9 +68,9 @@ story_ambience: true         # quiet background sounds under stories (night/fire
 story_ambience_volume: 0.3   # 0 = silent
 story_tts_style: "Read this in Telugu like a warm, expressive grandparent telling a children's folk tale at bedtime: lively character voices, playful wonder, dramatic pauses at the suspense, never rushed."
 # Story collections to retell, rotated one series at a time (Vishnu, 13 Dec). Empty = original stories.
-series_sources:
-  - "Tenali Ramakrishna stories (the witty court poet of Sri Krishnadevaraya, Vijayanagara)"
-  - "Paramanandayya Sishyula Kathalu (Paramanandayya and his foolish disciples)"
+# Vishnu, 24 Dec: only original stories, because many channels already post the well-known Tenali / Paramanandayya tales.
+# Empty = the script writer makes up a new story.
+series_sources: []
 
 # ---- 8 AM devotional Reel (reels/devotional.py) ----
 # Rotates a mythology story, a Telugu-region temple fact and a seasonal special (Ayyappa Mandala season,
