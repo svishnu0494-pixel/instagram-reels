@@ -32,7 +32,37 @@ def draw(name, prompt, w=1344, h=768, refs=None, seed=21):
         print("DRAW", name, r.status_code, r.text[:160]); time.sleep(4)
 
 
+GROUPS = [(6, 14), (15, 22), (23, 31), (32, 41), (42, 49)]  # one free Gemini voice request each (10 a day for everything)
+
+
+def voice(cfg):
+    from reels.gemini import _post, _text
+    from reels.voice import _gemini_take
+    c = {**cfg, "gemini_tts_voice": "Leda", "gemini_tts_style": "cute, playful, very expressive Telugu storyteller for small children, acting out each character"}
+    for g in (K / "groups.txt").read_text().split():
+        a, b = GROUPS[int(g)]
+        d = O.parent / f"take{g}"; d.mkdir(parents=True, exist_ok=True)
+        try:
+            out, _ = _gemini_take([l[1] for l in LINES[a - 1:b]], d, c)
+        except Exception as e:
+            print("VOICE FAILED", g, str(e)[:200]); continue
+        for n, w in enumerate(out, a):
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(w), "-b:a", "160k", str(O / f"v{n:02d}.mp3")], check=True)
+        full = O / f"take{g}.mp3"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(d / "gemini_all.wav"), "-b:a", "64k", str(full)], check=True)
+        for m in (cfg.get("gemini_model"), cfg.get("gemini_backup_model")):
+            try:
+                print("HEARD", g, " ".join(_text(_post(m, {"contents": [{"parts": [
+                    {"text": "Transcribe this Telugu audio exactly as spoken, in Telugu script. Output only the words."},
+                    {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(full.read_bytes()).decode()}}]}]})).split()))
+                break
+            except Exception as e:
+                print("HEARD FAILED", g, str(e)[:150])
+
+
 def go(cfg):
+    O.mkdir(parents=True, exist_ok=True)
+    voice(cfg)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True)
     O.mkdir(parents=True, exist_ok=True)
     if not (K / "ref-wife.jpg").exists():
