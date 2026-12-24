@@ -64,8 +64,9 @@ def upload_short(video: Path, caption: str, cfg: dict, tags: list[str] | None = 
 
 
 def upload_video(video: Path, title: str, description: str, cfg: dict, tags: list[str] | None = None,
-                 short: bool = True) -> str:
-    """short=False: a long video (e.g. a full story, all parts joined); its own privacy setting if given."""
+                 short: bool = True, made_for_kids: bool = False) -> str:
+    """short=False: a long video (e.g. a full story, all parts joined); its own privacy setting if given.
+    made_for_kids: YouTube requires this for children's videos (it turns comments and end screens off)."""
     yc = cfg.get("youtube", {}) or {}
     privacy = yc.get("privacy", "public") if short else (cfg.get("full_story", {}) or {}).get("privacy") or yc.get("privacy", "public")
     token = access_token()
@@ -80,7 +81,7 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
         },
         "status": {
             "privacyStatus": privacy,
-            "selfDeclaredMadeForKids": False,
+            "selfDeclaredMadeForKids": made_for_kids,
         },
     }
     data = video.read_bytes()
@@ -108,3 +109,11 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
             print(f"YouTube upload attempt {attempt} failed ({e}); retrying")
         time.sleep(20 * attempt)
     raise RuntimeError(f"YouTube upload failed {r.status_code}: {r.text[:400]}")
+
+
+def set_thumbnail(video_id: str, image: Path) -> None:
+    r = requests.post("https://www.googleapis.com/upload/youtube/v3/thumbnails/set", timeout=120,
+                      params={"videoId": video_id, "uploadType": "media"}, data=image.read_bytes(),
+                      headers={"Authorization": f"Bearer {access_token()}", "Content-Type": "image/jpeg"})
+    if not r.ok:
+        raise RuntimeError(f"YouTube thumbnail failed {r.status_code}: {r.text[:300]}")
