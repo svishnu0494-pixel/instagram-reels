@@ -62,8 +62,6 @@ def voice(cfg):
 
 def go(cfg):
     O.mkdir(parents=True, exist_ok=True)
-    from scripts.kids_voice import voice as edge_voices
-    edge_voices(O, cfg)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True)
     O.mkdir(parents=True, exist_ok=True)
     if not (K / "ref-wife.jpg").exists():
