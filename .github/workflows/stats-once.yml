@@ -1,0 +1,24 @@
+name: Read post stats
+on:
+  push:
+    branches: [claude/project-thread-m21axz]
+    paths: [.github/workflows/stats-once.yml]
+permissions: {contents: read}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          pip -q install requests pyyaml python-dotenv
+          python - <<'P'
+          from pathlib import Path
+          from reels.youtube import set_thumbnail
+          for f in sorted(Path('tmp_thumb').glob('*.jpg')):
+              set_thumbnail(f.stem, f); print('ok', f.stem)
+          P
