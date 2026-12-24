@@ -23,11 +23,12 @@ SCHEMA = {
             },
         },
         "cover_title": {"type": "string", "description": "Bold thumbnail headline in the reel's language, 2-5 words, curiosity-driven (shown big on the Reel's cover)"},
+        "youtube_title": {"type": "string", "description": "YouTube title, at most 80 characters: a complete Telugu curiosity hook of 3-7 words, then ' | ' and 2-5 plain English search words naming the subject (e.g. 'Srirangam Temple Story Telugu'). True to the video, no hashtags"},
         "caption": {"type": "string", "description": "Instagram caption in the reel's language: 1-2 punchy sentences plus a question that invites comments. No hashtags."},
         "hashtags": {"type": "array", "items": {"type": "string"}, "description": "Relevant hashtags without the # sign, written in English letters (e.g. telugu, telugufacts)"},
         "sources": {"type": "array", "items": {"type": "string"}, "description": "Where the fact can be verified (publication or institution)"},
     },
-    "required": ["title", "cover_title", "hook", "lines", "caption", "hashtags", "sources"],
+    "required": ["title", "cover_title", "youtube_title", "hook", "lines", "caption", "hashtags", "sources"],
     "additionalProperties": False,
 }
 

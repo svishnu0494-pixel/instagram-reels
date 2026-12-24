@@ -54,13 +54,18 @@ def make_title(caption: str, limit: int = 100) -> str:
     first = next((ln for ln in caption.splitlines() if ln.strip() and not ln.strip().startswith("#")), "Short")
     first = re.sub(r"[<>]", "", re.sub(r"#\w+", "", first)).strip()
     suffix = " #Shorts"
-    if len(first) + len(suffix) > limit:
-        first = first[: limit - len(suffix) - 1].rstrip() + "…"
+    room = limit - len(suffix)
+    if len(first) > room:  # stop at the last full sentence that fits, else at a whole word
+        ends = [m.end() for m in re.finditer(r"[.!?]+(?=\s)", first) if 15 <= m.end() <= room]
+        first = first[: ends[-1]] if ends else first[: room - 1].rsplit(" ", 1)[0].rstrip(" ,") + "…"
     return first + suffix
 
 
 def upload_short(video: Path, caption: str, cfg: dict, tags: list[str] | None = None) -> str:
-    return upload_video(video, make_title(caption), caption, cfg, tags)
+    """youtube_title.txt next to the video (hook + English search words) wins over the caption's first line."""
+    own = video.with_name("youtube_title.txt")
+    text = own.read_text(encoding="utf-8").strip() if own.exists() else ""
+    return upload_video(video, make_title(text or caption), caption, cfg, tags)
 
 
 def upload_video(video: Path, title: str, description: str, cfg: dict, tags: list[str] | None = None,
@@ -109,6 +114,21 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
             print(f"YouTube upload attempt {attempt} failed ({e}); retrying")
         time.sleep(20 * attempt)
     raise RuntimeError(f"YouTube upload failed {r.status_code}: {r.text[:400]}")
+
+
+def wait_processed(video_id: str, timeout_s: int = 180) -> bool:
+    """A Short only keeps a custom thumbnail that is set after YouTube has finished processing it."""
+    token, deadline = access_token(), time.time() + timeout_s
+    while True:
+        r = requests.get("https://www.googleapis.com/youtube/v3/videos", timeout=30,
+                         params={"part": "processingDetails", "id": video_id},
+                         headers={"Authorization": f"Bearer {token}"})
+        items = r.json().get("items") or [{}]
+        if (items[0].get("processingDetails") or {}).get("processingStatus") == "succeeded":
+            return True
+        if time.time() > deadline:
+            return False
+        time.sleep(10)
 
 
 def set_thumbnail(video_id: str, image: Path) -> None:
