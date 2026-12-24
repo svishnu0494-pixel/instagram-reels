@@ -32,4 +32,8 @@ README.md is partly out of date (it still describes the first English version); 
 - The repo is public: never commit keys, personal details or photos of real people.
 - Story parts use real video clips, never still photos. Check that the video matches the story and the voice is in sync.
 - No market or business Reels.
+- Original ideas only: never a story many channels already posted (well-known Tenali-type tales). Search first; for a known god or
+  temple use a fresh angle.
+- Every video: open on the strangest moment as a question under 8 words, answer it only at the end, add a small surprise every
+  5-8 seconds, end with a twist or feeling. Never invent facts for suspense.
 - Don't edit `state/` by hand; the workflow commits it.
