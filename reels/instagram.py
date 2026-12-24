@@ -21,6 +21,7 @@ class InstagramPublisher:
         self.share_to_feed = cfg.get("share_to_feed", True)
         self.cfg = cfg
         self.thumb_offset = cfg.get("cover_thumb_offset_ms")  # cover frame (where the title card is shown)
+        self.cover_url = None
 
     def _url(self, path: str) -> str:
         return f"{self.host}/{self.version}/{path}"
@@ -53,12 +54,14 @@ class InstagramPublisher:
         from .links import limit_hashtags, with_links
         caption = limit_hashtags(caption, self.cfg.get("hashtag_count"))
         caption = with_links(caption, self.cfg, "instagram")  # YouTube / Facebook names
+        self.cover_url = _cover_url(video)
         for attempt in range(1, attempts + 1):
             try:
                 return self._publish_once(video, caption, timeout_s)
             except (RuntimeError, requests.RequestException) as e:
                 if "media_publish" in str(e):
                     raise
+                self.cover_url = None  # in case the cover was the problem: try again with a frame of the video
                 if attempt == attempts:
                     # 18 Dec: rupload kept refusing a fine video (ProcessingFailedError x7) while letting
                     # Instagram fetch the same file from a public URL worked first time.
@@ -71,6 +74,11 @@ class InstagramPublisher:
                 time.sleep(30 * attempt)
         raise AssertionError("unreachable")
 
+    def _cover(self) -> dict:
+        if self.cover_url:
+            return {"cover_url": self.cover_url}
+        return {"thumb_offset": str(self.thumb_offset)} if self.thumb_offset is not None else {}
+
     def _publish_from_url(self, url: str, caption: str, timeout_s: int) -> str:
         r = requests.post(self._url(f"{self.user_id}/media"), timeout=60, data={
             "media_type": "REELS",
@@ -78,7 +86,7 @@ class InstagramPublisher:
             "caption": caption,
             "share_to_feed": "true" if self.share_to_feed else "false",
             "access_token": self.token,
-            **({"thumb_offset": str(self.thumb_offset)} if self.thumb_offset is not None else {}),
+            **self._cover(),
         })
         return self._wait_and_publish(self._check(r)["id"], timeout_s)
 
@@ -90,7 +98,7 @@ class InstagramPublisher:
             "caption": caption,
             "share_to_feed": "true" if self.share_to_feed else "false",
             "access_token": self.token,
-            **({"thumb_offset": str(self.thumb_offset)} if self.thumb_offset is not None else {}),
+            **self._cover(),
         })
         container = self._check(r)
         container_id = container["id"]
@@ -133,6 +141,25 @@ class InstagramPublisher:
             return self._check(r)["id"]
         except RuntimeError as e:  # never retry a publish call: it might have gone through
             raise RuntimeError(f"media_publish failed: {e}") from e
+
+
+def _cover_url(video: Path) -> str | None:
+    """Queue Reels have a cover.jpg next to them, committed in this public repo. Instagram needs a public link to it."""
+    import os
+    import subprocess
+    cover, root = video.with_name("cover.jpg").resolve(), Path(__file__).resolve().parent.parent
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not (os.environ.get("GITHUB_ACTIONS") and repo and cover.exists() and cover.is_relative_to(root)):
+        return None
+    try:
+        rel = cover.relative_to(root).as_posix()
+        sha = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%H", "--", rel],
+                             check=True, capture_output=True, text=True).stdout.strip()
+        url = f"https://raw.githubusercontent.com/{repo}/{sha}/{rel}"
+        return url if sha and requests.head(url, timeout=20).ok else None
+    except Exception as e:  # noqa: BLE001 - a cover is nice to have; the post matters more
+        print(f"WARNING: no cover link, using a frame of the video: {e}")
+        return None
 
 
 def _public_url(video: Path) -> str | None:

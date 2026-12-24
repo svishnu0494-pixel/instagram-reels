@@ -21,7 +21,7 @@ from pathlib import Path
 import requests
 
 REPO = "svishnu0494-pixel/instagram-reels"
-SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl"  # force-ssl: edit titles of posted videos
 
 
 def main() -> None:

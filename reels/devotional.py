@@ -163,11 +163,12 @@ SCHEMA = {
                       "scene": {"type": "string", "description": "In English, under 30 words: the picture for this line (who, doing what, where). "
                                 "Use deity names from the list given; describe a respectful devotional scene."},
                   }, "required": ["text", "highlight", "scene"], "additionalProperties": False}},
+        "youtube_title": {"type": "string", "description": "YouTube title, at most 80 characters: a complete Telugu curiosity hook of 3-7 words, then ' | ' and 2-5 plain English search words naming the subject (e.g. 'Srirangam Temple Story Telugu'). True to the video, no hashtags"},
         "caption": {"type": "string", "description": "Telugu Instagram caption: 2-3 short lines summing up the story or fact, then a question inviting comments. No hashtags."},
         "hashtags": {"type": "array", "items": {"type": "string"}, "description": "Hashtags in English letters without #"},
         "sources": {"type": "array", "items": {"type": "string"}, "description": "Where this is told or documented (scripture, temple, ASI/UNESCO)"},
     },
-    "required": ["title", "cover_title", "hook", "lines", "caption", "hashtags", "sources"],
+    "required": ["title", "cover_title", "youtube_title", "hook", "lines", "caption", "hashtags", "sources"],
     "additionalProperties": False,  # Claude's structured output (the fallback when Gemini's free quota runs out) requires it
 }
 

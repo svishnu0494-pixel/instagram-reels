@@ -5,13 +5,14 @@ printed and swallowed, so Instagram posting is never affected.
 """
 import os
 import re
+import tempfile
 from pathlib import Path
 
 import requests
 
 from . import facebook, youtube
 from .links import footer, with_links
-from .render import duration
+from .render import duration, run
 
 
 def _adapt(caption: str, rules: dict) -> str:
@@ -73,7 +74,26 @@ def crosspost(cfg: dict, video: Path, caption: str) -> dict:
             print(f"Facebook: skipped ({e})")
         except Exception as e:  # noqa: BLE001
             print(f"WARNING: Facebook post failed: {e}")
+    if results.get("youtube_id"):  # last, so YouTube has had time to process the video
+        try:
+            _youtube_cover(cfg, video, results["youtube_id"])
+        except Exception as e:  # noqa: BLE001 - the Short is up; only its cover is missing
+            print(f"WARNING: YouTube cover not set: {e}")
     return results
+
+
+def _youtube_cover(cfg: dict, video: Path, youtube_id: str) -> None:
+    """cover.jpg next to the video, else the title-card frame Instagram uses as its cover."""
+    with tempfile.TemporaryDirectory() as tmp:
+        cover = video.with_name("cover.jpg")
+        if not cover.exists():
+            cover = Path(tmp) / "cover.jpg"
+            run(["ffmpeg", "-y", "-v", "error", "-ss", str((cfg.get("cover_thumb_offset_ms") or 0) / 1000),
+                 "-i", str(video), "-frames:v", "1", "-q:v", "3", str(cover)])
+        if not youtube.wait_processed(youtube_id):
+            print("YouTube: still processing; setting the cover anyway")
+        youtube.set_thumbnail(youtube_id, cover)
+        print("YouTube: cover set")
 
 
 def check(cfg: dict) -> None:

@@ -485,6 +485,11 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     video = render_reel(lines, voices, clips, rcfg, work, folder / "reel.mp4", cta_last=bool(script.get("cta_added")),
                         highlights=[l.get("highlight", "") for l in script["lines"]], cards=cards)
     (folder / "caption.txt").write_text(build_caption(script, cfg), encoding="utf-8")
+    if script.get("youtube_title"):
+        yt_title = script["youtube_title"].strip()
+        if script.get("series"):  # the part number keeps the parts findable and in order
+            yt_title = f"{yt_title[:78].rstrip()} | Part {script['series']['part']}"
+        (folder / "youtube_title.txt").write_text(yt_title, encoding="utf-8")
     shutil.rmtree(work, ignore_errors=True)
     print(f"Done: {video}")
     return folder

@@ -31,3 +31,6 @@ childhood: cassettes, Doordarshan, rotary phone, summer at ammamma's, school gam
 `--vintage N,M`.
 
 Posted: 001 Chinni steals Thatha's glasses (14 Dec, by hand), 002 Nanna bindi (15 Dec), 003 90s cassette (16 Dec), 004 muggu (17 Dec), 005 ice candy (18 Dec), 006 Thatha yoga (19 Dec).
+
+- Every queue folder (family and retro) also gets `cover.jpg` (1080x1920, close face, 2-4 big Telugu words inside the middle
+  3:4 area, used on Instagram and YouTube) and `youtube_title.txt` (Telugu hook, then `|` and English search words).
