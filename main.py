@@ -652,12 +652,6 @@ VOICE_SAMPLE = ("నమస్తే! ఈరోజు మనం ఒక అద్�
 
 
 def voice_samples(cfg: dict) -> None:
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True)
-    from scripts.kids_sample import go
-    go(cfg)
-
-
-def _old_voice_samples(cfg: dict) -> None:
     """Records the same Telugu text with each free voice option (cleaned up) into output/voices/."""
     from reels.voice import cleanup, synthesize
     out = ROOT / "output" / "voices"
