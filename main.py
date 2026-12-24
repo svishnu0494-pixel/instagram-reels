@@ -498,7 +498,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
+SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
@@ -522,7 +522,8 @@ def scheduled(cfg: dict) -> None:
         return
     key, kind = slot
     enabled = cfg.get("enabled_slots")  # e.g. [8, 20]: only the market and story Reels
-    if enabled is not None and int(key[11:13]) not in enabled:
+    sunday = (cfg.get("sunday_slots") or []) if now.weekday() == 6 else []  # extra slots on Sundays only
+    if (kind == "weekly" or enabled is not None) and int(key[11:13]) not in [*(enabled or []), *sunday]:
         print(f"Slot {key} IST is switched off (enabled_slots: {enabled}); nothing to do.")
         return
     paused = cfg.get("paused_until")  # IST, e.g. "2026-12-14 07:30"
@@ -541,6 +542,10 @@ def scheduled(cfg: dict) -> None:
         post_family(cfg, slot=key, kind="special", folder=special)
         return
     print(f"Posting slot {key} IST ({kind})")
+    if kind == "weekly":
+        from reels.weekly import make as make_weekly
+        post_family(cfg, slot=key, kind=kind, folder=make_weekly(cfg))
+        return
     if kind in ("family", "retro"):
         post_family(cfg, slot=key, kind=kind)
         return
@@ -713,6 +718,7 @@ def main() -> None:
     sub.add_parser("story-clean")
     fs = sub.add_parser("full-story"); fs.add_argument("--dry-run", action="store_true")
     ys = sub.add_parser("youtube-story"); ys.add_argument("--dry-run", action="store_true")
+    sub.add_parser("weekly")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -766,6 +772,9 @@ def main() -> None:
     elif args.cmd == "youtube-story":  # full-length story made only for YouTube (youtube_queue/)
         from reels.youtube_story import make as make_youtube_story
         make_youtube_story(cfg, args.dry_run)
+    elif args.cmd == "weekly":  # build the best-of-the-week Reel to look at; only the Sunday slot posts it
+        from reels.weekly import make as make_weekly
+        make_weekly(cfg)
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)

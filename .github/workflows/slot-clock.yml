@@ -61,14 +61,16 @@ jobs:
           IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
           text = open("config.yaml", encoding="utf-8").read()
-          m = re.search(r"^enabled_slots:\s*\[([^\]]*)\]", text, re.M)
-          slots = sorted(int(s) for s in re.findall(r"\d+", m.group(1))) if m else []
-          print("enabled_slots:", slots)
+          def hours(key):
+              m = re.search(rf"^{key}:\s*\[([^\]]*)\]", text, re.M)
+              return [int(s) for s in re.findall(r"\d+", m.group(1))] if m else []
+          slots, sunday = hours("enabled_slots"), hours("sunday_slots")
+          print("enabled_slots:", slots, "sunday_slots:", sunday)
 
           def next_start(now):
               for day in range(3):
                   d = (now + dt.timedelta(days=day)).date()
-                  for h in slots:
+                  for h in sorted({*slots, *(sunday if d.weekday() == 6 else [])}):
                       t = dt.datetime(d.year, d.month, d.day, h, tzinfo=IST) - dt.timedelta(minutes=LEAD_MIN)
                       if t > now:
                           return t
