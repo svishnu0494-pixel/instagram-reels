@@ -32,7 +32,7 @@ def draw(name, prompt, w=1344, h=768, refs=None, seed=21):
         print("DRAW", name, r.status_code, r.text[:160]); time.sleep(4)
 
 
-GROUPS = [(6, 14), (15, 22), (23, 31), (32, 41), (42, 49)]  # one free Gemini voice request each (10 a day for everything)
+GROUPS_ = [(6, 14), (15, 22), (23, 31), (32, 41), (42, 49)]  # one free Gemini voice request each (10 a day for everything)
 
 
 def voice(cfg):
@@ -62,7 +62,8 @@ def voice(cfg):
 
 def go(cfg):
     O.mkdir(parents=True, exist_ok=True)
-    voice(cfg)
+    from scripts.kids_voice import voice as edge_voices
+    edge_voices(O, cfg)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True)
     O.mkdir(parents=True, exist_ok=True)
     if not (K / "ref-wife.jpg").exists():
