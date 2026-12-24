@@ -1,7 +1,8 @@
 """Full-length stories made ONLY for YouTube (Vishnu, 23 Dec): widescreen, narrated, no captions on screen.
 
 One folder per story: youtube_queue/NNN-name/story.json (title, description, lines) + clips/shot-NN.mp4, one
-clip per line. Nothing uploads until every clip is there AND story.json says "approved": true, and it only
+clip per line. A story already rendered elsewhere has video.mp4 (and "chapters") instead of clips; an optional
+thumbnail.jpg is set after the upload, and "made_for_kids": true marks children's stories. Nothing uploads until every clip is there AND story.json says "approved": true, and it only
 runs when started by hand (workflow kind `youtube-story`). Never posted to Instagram or Facebook.
 """
 import json
@@ -129,7 +130,13 @@ def make(cfg: dict, dry_run: bool) -> None:
     if not dry_run and not story.get("approved"):
         raise SystemExit(f'{folder.name} is not approved yet (story.json "approved")')
     out = ROOT / "output" / "youtube-story"
-    video, chapters = build(cfg, folder, out, partial=dry_run)
+    ready = folder / "video.mp4"
+    if ready.exists():
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir(parents=True)
+        video, chapters = Path(shutil.copy(ready, out / "reel.mp4")), [(float(t), name) for t, name in story.get("chapters", [])]
+    else:
+        video, chapters = build(cfg, folder, out, partial=dry_run)
     desc = description(story, chapters)
     (out / "caption.txt").write_text(story["title"] + "\n\n" + desc, encoding="utf-8")
     if dry_run:
@@ -142,6 +149,11 @@ def make(cfg: dict, dry_run: bool) -> None:
     from . import youtube
     from .links import with_links
     yt = youtube.upload_video(video, story["title"], with_links(desc, cfg, "youtube"), cfg,
-                              tags=story.get("tags"), short=False)
+                              tags=story.get("tags"), short=False, made_for_kids=bool(story.get("made_for_kids")))
     state.record_youtube_story(folder.name, yt)
+    if (folder / "thumbnail.jpg").exists():
+        try:
+            youtube.set_thumbnail(yt, folder / "thumbnail.jpg")
+        except Exception as e:  # noqa: BLE001 - the video is already up; only its cover is missing
+            print(f"WARNING: {e}")
     print(f"YouTube story uploaded: https://youtu.be/{yt}")
