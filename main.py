@@ -652,6 +652,7 @@ VOICE_SAMPLE = ("నమస్తే! ఈరోజు మనం ఒక అద్�
 
 
 def voice_samples(cfg: dict) -> None:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "pillow"], check=True)
     from scripts.kids_sample import go
     go(cfg)
 
