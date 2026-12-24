@@ -443,6 +443,15 @@
       "slot": "2026-12-23 20:00",
       "youtube_id": "os1rmPiF-2E",
       "facebook_id": "2763307877437625"
+    },
+    {
+      "title": "Devotional 2026-12-24 Vaikunta Ekadasi series: Srirangam, Bhooloka Vaikuntam, and its Vaikunta Ekadasi festival",
+      "video": "output/20261224-0748-devotional-2026-12-24-vaikunta-ekadasi-s",
+      "media_id": "18404266876160475",
+      "at": "2026-12-24T02:22:07+00:00",
+      "slot": "2026-12-24 08:00",
+      "youtube_id": "sqoYxy98oZ8",
+      "facebook_id": "1165237799819402"
     }
   ],
   "series": {
@@ -1058,7 +1067,8 @@
     "ekadasi-series-origin",
     "ekadasi-series-ambarisha",
     "ekadasi-series-jaya-vijaya",
-    "ekadasi-series-gajendra"
+    "ekadasi-series-gajendra",
+    "ekadasi-series-srirangam"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
