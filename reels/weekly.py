@@ -19,8 +19,8 @@ from .render import duration, run
 
 IST = ZoneInfo("Asia/Kolkata")
 TEASE = 2.0             # seconds of No. 1 shown first, to raise the question
-BIT = (0.0, 6.5, 9.5)   # each opening: start, then cut at the quietest moment between these seconds
-DEVOTIONAL_BIT = (0.7, 3.0, 5.8)  # only the hook question: not the dated title card, nor "good morning, today is ..."
+BIT = (6.5, 9.5)        # length of each bit; it is cut at the quietest moment in this range
+DEVOTIONAL_START = (0.3, 0.42)  # devotional Reels open with "good morning, today is Wednesday...": start later, in the story
 W, H = 720, 1280
 CLIP_W, CLIP_H, CLIP_Y = 562, 1000, 200  # the old Reel sits in a frame, the countdown is written above it
 
@@ -90,9 +90,11 @@ def fetch(post: dict, out: Path) -> Path | None:
 
 
 def bit(video: Path, devotional: bool = False) -> tuple[float, float]:
-    """Start and end of the opening; it ends at a quiet moment, so the cut does not fall in the middle of a word."""
-    start, lo, hi = DEVOTIONAL_BIT if devotional else BIT
-    return start, _quietest(video, lo, min(hi, duration(video)))
+    """Start and end of the part to show, both at quiet moments, so a word is not cut in the middle."""
+    total, start = duration(video), 0.0
+    if devotional:
+        start = _quietest(video, *(total * x for x in DEVOTIONAL_START))
+    return start, _quietest(video, start + BIT[0], min(start + BIT[1], total))
 
 
 def _quietest(video: Path, lo: float, hi: float) -> float:
@@ -133,7 +135,7 @@ def _ts(t: float) -> str:
 def render(videos: list[Path], out: Path, devotional: tuple[bool, ...] = ()) -> Path:
     """videos: No. 1 first; devotional: which of them are devotional Reels. Shows a flash of No. 1, then the openings of No. 3, 2 and 1."""
     top = videos[0]
-    mid = duration(top) * 0.5
+    mid = duration(top) * 0.65
     parts = [(top, mid, mid + TEASE, f"{YELLOW}ఈ వారం నంబర్ 1 ఏది?\\N{WHITE}మీరు మిస్ అయ్యారా?")]
     for n in range(len(videos), 0, -1):
         parts.append((videos[n - 1], *bit(videos[n - 1], any(devotional[n - 1:n])), f"{WHITE}ఈ వారం టాప్ {len(videos)}\\N{YELLOW}నంబర్ {n}"))
