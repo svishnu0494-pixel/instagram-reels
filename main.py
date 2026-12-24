@@ -536,12 +536,22 @@ def scheduled(cfg: dict) -> None:
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
+    special = special_reel(key)
+    if special:
+        post_family(cfg, slot=key, kind="special", folder=special)
+        return
     print(f"Posting slot {key} IST ({kind})")
     if kind in ("family", "retro"):
         post_family(cfg, slot=key, kind=kind)
         return
     post(cfg, make(cfg, series=kind == "series", market=kind == "market", devotional=kind == "devotional",
                    facts=kind == "facts"), slot=key)
+
+
+def special_reel(slot: str) -> Path | None:
+    """A one-off Reel for this exact slot: special_queue/YYYY-MM-DD-HH/reel.mp4 + caption.txt (see its README)."""
+    d = ROOT / "special_queue" / f"{slot[:10]}-{slot[11:13]}"
+    return d if (d / "reel.mp4").exists() and (d / "caption.txt").exists() else None
 
 
 def next_family_reel(cfg: dict, kind: str = "family") -> Path | None:
@@ -556,9 +566,9 @@ def next_family_reel(cfg: dict, kind: str = "family") -> Path | None:
     return None
 
 
-def post_family(cfg: dict, slot: str | None = None, kind: str = "family") -> str | None:
+def post_family(cfg: dict, slot: str | None = None, kind: str = "family", folder: Path | None = None) -> str | None:
     from reels.instagram import InstagramPublisher
-    d = next_family_reel(cfg, kind)
+    d = folder or next_family_reel(cfg, kind)
     if not d:
         print(f"WARNING: no ready {kind} Reel in the queue (made in Google Flow on Vishnu's PC); nothing posted.")
         return None
