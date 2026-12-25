@@ -1,0 +1,18 @@
+name: tmp look
+on: {push: {branches: [claude/project-thread-g9m53f]}}
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pyyaml python-dotenv anthropic
+      - run: |
+          python - <<'P'
+          from reels import facts
+          r=facts._wiki(action="query",list="allpages",apnamespace=4,apprefix="Did you know/Statistics",aplimit=500)["query"]["allpages"]
+          T=[x["title"] for x in r]; print("LINE",len(T),T[:12],T[-8:])
+          for t in [x for x in T if "2019" in x][:2]+["Wikipedia:Did you know/Statistics"]:
+              w=facts._wiki(action="parse",prop="wikitext",redirects=1,page=t)["parse"]["wikitext"]
+              L=[l for l in w.splitlines() if "that" in l]; print("LINE",t,len(w),len(L))
+              for l in w.splitlines()[:25]+L[:5]: print("LINE",ascii(l[:330]))
+          P
