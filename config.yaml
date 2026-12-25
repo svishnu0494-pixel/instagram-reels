@@ -31,14 +31,6 @@ facts_max_seconds: 40
 facts_max_other_videos: 2    # drop a fact if more non-Telugu YouTube videos tell it (any Telugu one = dropped)
 facts_rounds: 3              # sets of 8 new ideas to try before giving up
 facts_search_minutes: 12     # stop looking after this long, so the slot is not held up
-facts_areas:                 # one per day, in turn
-  - "Telangana and Andhra Pradesh: one odd true story from a named village, fort, inscription, train line, museum or craft"
-  - "a strange animal or plant that lives in India, and one behaviour scientists documented"
-  - "an everyday Indian object, food or word with an unexpected documented origin"
-  - "a small forgotten event in Indian history that sounds made up but is in records"
-  - "a recent scientific discovery (last five years) about the body, animals, oceans or space that few people heard of"
-  - "a real place somewhere in the world with a rule, sound, colour or natural event that seems impossible"
-  - "a clever thing an ordinary person built or did that changed daily life, but whose name is forgotten"
 facts_banned:                # told by hundreds of channels; an entry matches when all its words appear
   ["apollo phone", "apollo smartphone", "dopamine", "octopus hearts", "sharks trees", "trees milky way", "venus day",
    "honey spoil", "honey expire", "buffett", "compounding", "roopkund", "lepakshi", "ramappa", "brain percent",
