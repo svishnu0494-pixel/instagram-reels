@@ -453,8 +453,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["cover_seconds"] = cfg.get("story_cover_seconds", cfg.get("cover_seconds", 1.4))
         rcfg["punch_in_after_seconds"] = 0
     if facts and cfg.get("facts_music_volume"):
-        from reels.music_gen import make_track
-        rcfg["music_track"] = str(make_track(work / "facts_music.wav", seconds=120))
+        rcfg["music_style"] = "suspense"
         rcfg["music_volume"] = cfg["facts_music_volume"]
     if script.get("series") and cfg.get("series_badge"):
         rcfg["badge"] = cfg["series_badge"].format(**script["series"])

@@ -3,6 +3,7 @@ import json
 import random
 import re
 import subprocess
+import time
 from pathlib import Path
 
 GAP = 0.18  # breath between lines (seconds)
@@ -163,12 +164,19 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     tracks = [p for p in music_dir.glob("*") if p.suffix.lower() in {".mp3", ".wav", ".m4a"}] if music_dir.is_dir() else []
     if cfg.get("music_track"):  # e.g. the generated flute + tanpura track for stories
         tracks = [Path(cfg["music_track"])]
+    duck = ""
+    if cfg.get("music_style") == "suspense":  # made for this script: builds up to the answer, dips under the voice
+        from .music_gen import make_suspense
+        tracks = [make_suspense(work / "suspense.wav", durations, max(1, len(durations) - (3 if cta_last else 2)),
+                                seed=int(time.strftime("%Y%m%d")))]
+        duck = "sidechaincompress=threshold=0.03:ratio=3:attack=15:release=350"
     if tracks:
         track = random.choice(tracks)
         run(["ffmpeg", "-y", "-i", "voice.wav", "-stream_loop", "-1", "-i", str(track.resolve()),
              "-filter_complex",
-             f"[1:a]volume={cfg.get('music_volume', 0.12)},afade=t=in:d=0.5,aresample=48000[m];"
-             f"[0:a][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a]",  # normalize=0: amix would halve the voice
+             f"[1:a]volume={cfg.get('music_volume', 0.12)},afade=t=in:d={0.05 if duck else 0.5},aresample=48000[m{0 if duck else ''}];"
+             + (f"[0:a]asplit[v][key];[m0][key]{duck}[m];[v]" if duck else "[0:a]") +
+             "[m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a]",  # normalize=0: amix would halve the voice
              "-map", "[a]", "-ar", "48000", "mixed.wav"], cwd=work)
         audio = work / "mixed.wav"
     from .sfx import add_effects, add_ambience

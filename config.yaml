@@ -50,7 +50,7 @@ facts_gemini_tts_styles:
   hook: "astonished and intense, a little fast"
   middle: "curious and conversational, building suspense"
   end: "amazed, then warm and friendly"
-facts_music_volume: 0.12     # soft flute bed under the voice (0 = voice only)
+facts_music_volume: 0.5      # curious beat made for each script (reels/music_gen.py), lowered while the voice speaks (0 = voice only)
 
 # ---- 10 AM market Reel ----
 market_weekdays_only: true  # no market Reel on Saturday/Sunday
