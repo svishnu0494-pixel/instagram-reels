@@ -537,6 +537,9 @@ def scheduled(cfg: dict) -> None:
     if kind == "market" and cfg.get("market_weekdays_only", True) and now.weekday() >= 5:
         print("The market is closed on weekends; no market Reel today.")
         return
+    if kind == "weekly":  # stats of the week (kept private); once a week, and it never stops the posting
+        from reels.review import send as send_review
+        send_review(cfg, now)
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
@@ -717,7 +720,7 @@ def main() -> None:
     sub.add_parser("story-clean")
     fs = sub.add_parser("full-story"); fs.add_argument("--dry-run", action="store_true")
     ys = sub.add_parser("youtube-story"); ys.add_argument("--dry-run", action="store_true")
-    sub.add_parser("weekly")
+    sub.add_parser("weekly"); sub.add_parser("review")
     pf = sub.add_parser("post-file"); pf.add_argument("video", type=Path); pf.add_argument("caption", type=Path)
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
@@ -774,6 +777,9 @@ def main() -> None:
     elif args.cmd == "weekly":  # build the best-of-the-week Reel to look at; only the Sunday slot posts it
         from reels.weekly import make as make_weekly
         make_weekly(cfg)
+    elif args.cmd == "review":  # test copy of the weekly stats review, saved as a private draft release
+        from reels.review import send as send_review
+        send_review(cfg, preview=True)
     elif args.cmd == "scheduled":
         scheduled(cfg)
     elif args.cmd == "cross-check":  # is YouTube / Facebook ready? (posts nothing)
