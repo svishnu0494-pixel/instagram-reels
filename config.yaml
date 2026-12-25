@@ -27,6 +27,29 @@ max_speedup: 1.25
 # ---- 5 PM "did you know?" facts Reel (Vishnu picked the viral plan, 14 Dec) ----
 facts_target_seconds: 28    # short: shocking first line, 3-5 proof lines, a comment question
 facts_max_seconds: 40
+# Only true facts that other channels have not told (Vishnu, 25 Dec); the checks are in reels/facts.py.
+facts_max_other_videos: 2    # drop a fact if more non-Telugu YouTube videos tell it (any Telugu one = dropped)
+facts_rounds: 3              # sets of 8 new ideas to try before giving up
+facts_areas:                 # one per day, in turn
+  - "Telangana and Andhra Pradesh: one odd true story from a named village, fort, inscription, train line, museum or craft"
+  - "a strange animal or plant that lives in India, and one behaviour scientists documented"
+  - "an everyday Indian object, food or word with an unexpected documented origin"
+  - "a small forgotten event in Indian history that sounds made up but is in records"
+  - "a recent scientific discovery (last five years) about the body, animals, oceans or space that few people heard of"
+  - "a real place somewhere in the world with a rule, sound, colour or natural event that seems impossible"
+  - "a clever thing an ordinary person built or did that changed daily life, but whose name is forgotten"
+facts_banned:                # told by hundreds of channels; an entry matches when all its words appear
+  ["apollo phone", "apollo smartphone", "dopamine", "octopus hearts", "sharks trees", "trees milky way", "venus day",
+   "honey spoil", "honey expire", "buffett", "compounding", "roopkund", "lepakshi", "ramappa", "brain percent",
+   "brain sleep", "bermuda triangle", "taj mahal", "kohinoor", "antarctica blood falls", "tardigrade", "bananas radioactive",
+   "eiffel summer", "cleopatra pyramid", "kailasa ellora", "konark", "padmanabhaswamy", "zero aryabhata",
+   "immortal jellyfish", "mawsynram", "kodinhi", "magnetic hill", "shani shingnapur", "jatinga"]
+# Voice for this Reel only: each part has its own delivery, so it doesn't sound flat.
+facts_gemini_tts_voice: "Puck"
+facts_gemini_tts_styles:
+  hook: "astonished and intense, a little fast"
+  middle: "curious and conversational, building suspense"
+  end: "amazed, then warm and friendly"
 facts_music_volume: 0.12     # soft flute bed under the voice (0 = voice only)
 
 # ---- 10 AM market Reel ----

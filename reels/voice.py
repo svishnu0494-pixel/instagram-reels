@@ -169,6 +169,18 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
     return final
 
 
+PAUSE = "\n<long pause>\n"
+
+
+def _styled(lines: list[str], styles: dict | None) -> list[tuple[str, str]] | None:
+    """Hook, middle and ending each with their own delivery, so the voice doesn't stay flat."""
+    if not styles or len(lines) < 4:
+        return None
+    end = len(lines) - 2  # the last line and the call to action
+    return [(lines[0] + PAUSE, styles["hook"]), (PAUSE.join(lines[1:end]) + PAUSE, styles["middle"]),
+            (PAUSE.join(lines[end:]), styles["end"])]
+
+
 def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], list[float]]:
     """Gemini TTS for the whole reel in ONE request (free-tier limits are per request), then split into
     lines at the pauses. Falls back to splitting by text length if the pauses can't be found."""
@@ -176,7 +188,8 @@ def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], l
     from .gemini import tts
     style = cfg.get("gemini_tts_style") or ("Read this in clear, energetic, natural Telugu, like a popular "
                                            "Telugu YouTuber telling a story.")
-    pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Puck"), "\n<long pause>\n".join(lines), style)
+    pcm = tts(cfg.get("gemini_tts_model", "gemini-3.8-flash-tts"), cfg.get("gemini_tts_voice", "Puck"), PAUSE.join(lines), style,
+              parts=_styled(lines, cfg.get("gemini_tts_styles")))
     raw = work / "gemini_all.pcm"
     raw.write_bytes(pcm)
     full = work / "gemini_all.wav"

@@ -111,15 +111,7 @@ def generate_script(cfg: dict, pillar: str, avoid_titles: list[str]) -> dict:
         f"Audience: {cfg['audience']}\n"
         f"{_lang(cfg)}\n"
         f"Today's content pillar: {pillar}\n"
-        + (f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 5-7 short lines. Hard limit: "
-           f"{cfg.get('max_seconds', 40) - 8} seconds spoken.\n"
-           "Format: a 'did you know?' Reel. The first line is the single most shocking true fact, said in under 8 "
-           "words, so the viewer stops scrolling in the first 2 seconds. Then 3-5 fast lines that prove it with one "
-           "surprising detail each. The last line asks the viewer a short question to answer in the comments, or "
-           "tells them who to send this to (e.g. 'a friend who loves history'). Pick facts Telugu viewers will want "
-           "to send to friends; Telugu/Indian angles are a bonus.\n"
-           if cfg.get("_facts") else
-           f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 8-12 lines. Hard limit: {cfg.get('max_seconds', 85) - 15} seconds spoken.\n")
+        + f"Length: about {words} spoken words ({cfg['target_seconds']} seconds), 8-12 lines. Hard limit: {cfg.get('max_seconds', 85) - 15} seconds spoken.\n"
         + f"Give exactly {cfg['hashtag_count']} hashtags, mixing niche and broad.\n"
         f"Do not repeat any of these recent topics:\n{avoid}\n\n"
         "Write one Reel script."
@@ -401,9 +393,11 @@ def shorten_script(cfg: dict, script: dict, ratio: float) -> dict:
               f"(it has {words} now), 5-7 short lines, keeping the hook, the key numbers and facts, and every other field. "
               f"Same language and style. {_lang(cfg)}\nScript JSON:\n{json.dumps(body, ensure_ascii=False)}")
     short = _ask(cfg, MARKET_SYSTEM if script.get("market") else SYSTEM, prompt, schema)
-    for k in ("title", "market", "market_data", "series", "photo_credit"):
+    for k in ("title", "market", "market_data", "series", "photo_credit", "fact"):
         if k in script:
             short[k] = script[k]
+    if script.get("fact") and short.get("lines"):  # the checked hook stays word for word
+        short["lines"][0] = script["lines"][0]
     short = _exact_numbers(cfg, short)
     if cta:
         short["lines"].append(cta)

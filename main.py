@@ -290,7 +290,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
                "_period": bool(cfg.get("story_period_photos", True))}
     if facts:  # 5 PM "did you know" Reel: short, shocking first line, made to be sent to friends
         cfg = {**cfg, "target_seconds": cfg.get("facts_target_seconds", 28),
-               "max_seconds": cfg.get("facts_max_seconds", 40), "_facts": True}
+               "max_seconds": cfg.get("facts_max_seconds", 40),
+               **{k: cfg[f"facts_{k}"] for k in ("gemini_tts_voice", "gemini_tts_styles") if cfg.get(f"facts_{k}")}}
     if market:  # shorter market Reel (Vishnu picked the viral plan, 14 Dec)
         cfg = {**cfg, "max_seconds": cfg.get("market_max_seconds", cfg.get("max_seconds", 85))}
     if demo:
@@ -317,6 +318,9 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
     elif script_file:
         script = json.loads(script_file.read_text(encoding="utf-8"))
         script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
+    elif facts:  # lesser-known, checked against YouTube and Google Search
+        from reels.facts import generate_facts_script
+        script = generate_facts_script(cfg)
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
@@ -622,6 +626,9 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     if script.get("devotional"):
         from reels.devotional import mark_used
         mark_used(script["devotional"]["topic"])
+    if script.get("fact"):
+        from reels.facts import mark_used as fact_used
+        fact_used(script["fact"])
     print(f"Published Reel, media id {media_id}")
     share_elsewhere(cfg, folder / "reel.mp4", caption)
     if story_done:  # last part is out: all parts joined into one full video on YouTube
@@ -666,39 +673,32 @@ def share_elsewhere(cfg: dict, video: Path, caption: str) -> None:
         print(f"WARNING: cross-posting failed: {e}")
 
 
-VOICE_SAMPLE = ("నమస్తే! ఈరోజు మనం ఒక అద్భుతమైన విషయం తెలుసుకుందాం. మీ ఫోన్‌లో ఉన్న ఈ చిన్న ట్రిక్ "
-                "మీకు రోజుకు ఒక గంట సమయం ఆదా చేస్తుంది. బంగారం ధర పది గ్రాములకు లక్షా ఇరవై తొమ్మిది వేల రూపాయలు. "
-                "ఈ వీడియో నచ్చితే షేర్ చేయండి, కామెంట్ చేయండి, ఫాలో అవ్వండి!")
+VOICE_SAMPLE = ["ఈ ఊరి తలుపులకు తాళం ఎందుకు లేదు?", "రాత్రి అయినా... తలుపులు తెరిచే ఉంటాయి.",
+                "మరి దొంగలు రారా? వచ్చారు, కానీ ఖాళీ చేతులతో వెళ్ళిపోయారు!", "ఇది మీ ఊళ్ళో సాధ్యమేనా?"]
 
 
 def voice_samples(cfg: dict) -> None:
-    """Records the same Telugu text with each free voice option (cleaned up) into output/voices/."""
-    from reels.voice import cleanup, synthesize
+    """Records one short made-up Telugu line-up in a few free Gemini voices, the way the 5 PM facts Reel
+    speaks it, into output/voices/ (workflow kind "voices"). To change that Reel's voice: facts_gemini_tts_voice."""
+    from reels.voice import cleanup, synthesize_all
     out = ROOT / "output" / "voices"
-    out.mkdir(parents=True, exist_ok=True)
-    options = [
-        ("1-mohan-male", {"voice_provider": "edge", "edge_voice": "te-IN-MohanNeural", "edge_rate": "+8%", "edge_pitch": "+0Hz"}),
-        ("2-mohan-male-slower", {"voice_provider": "edge", "edge_voice": "te-IN-MohanNeural", "edge_rate": "+0%", "edge_pitch": "+2Hz"}),
-        ("3-shruti-female", {"voice_provider": "edge", "edge_voice": "te-IN-ShrutiNeural", "edge_rate": "+8%", "edge_pitch": "+0Hz"}),
-        ("4-shruti-female-slower", {"voice_provider": "edge", "edge_voice": "te-IN-ShrutiNeural", "edge_rate": "+0%", "edge_pitch": "+0Hz"}),
-        ("5-gemini-kore-female", {"voice_provider": "gemini", "gemini_tts_voice": "Kore"}),
-        ("6-gemini-puck-male", {"voice_provider": "gemini", "gemini_tts_voice": "Puck"}),
-    ]
-    from reels.config import env
-    for name, opts in options:
-        if opts["voice_provider"] == "gemini" and not env("GEMINI_API_KEY", required=False):
-            print(f"Skipping {name}: GEMINI_API_KEY not set yet")
-            continue
+    for name in ("Puck", "Fenrir", "Sadachbia"):
+        work = out / name
+        work.mkdir(parents=True, exist_ok=True)
         try:
-            raw = synthesize(VOICE_SAMPLE, out / f"{name}-raw.mp3", {**cfg, **opts})
-            clean = cleanup(raw, out / f"{name}.wav")
+            clips = synthesize_all(VOICE_SAMPLE, work, {**cfg, "gemini_tts_voice": name, "gemini_tts_retakes": 0,
+                                                        "gemini_tts_styles": cfg.get("facts_gemini_tts_styles"),
+                                                        "fallback_voice_provider": ""})
+            joined = work / "joined.wav"
+            args = [a for c in clips for a in ("-i", str(c))]
+            subprocess.run(["ffmpeg", "-y", "-v", "error", *args, "-filter_complex",
+                            f"concat=n={len(clips)}:v=0:a=1", str(joined)], check=True)
+            clean = cleanup(joined, work / "clean.wav")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(clean), "-b:a", "160k", str(out / f"{name}.mp3")], check=True)
-            for f in out.glob(f"{name}-raw.*"):
-                f.unlink()
-            clean.unlink()
             print(f"Recorded {name}")
         except Exception as e:
             print(f"WARNING: {name} failed: {e}")
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def main() -> None:

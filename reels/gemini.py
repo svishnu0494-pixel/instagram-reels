@@ -53,16 +53,18 @@ def search(model: str, prompt: str) -> str:
     return _text(_post(model, body))
 
 
-def tts(model: str, voice: str, text: str, style: str = "") -> bytes:
+def tts(model: str, voice: str, text: str, style: str = "", parts: list[tuple[str, str]] | None = None) -> bytes:
     """Returns 24 kHz mono 16-bit PCM of `text` only.
 
     Gemini 3.8 TTS reads the whole text field out loud as a transcript, so a style instruction written in
     front of the text gets SPOKEN (Part 1 and 2 of the 14/15 Dec story began with "...like a popular Telugu
     YouTuber..." and every shot lagged behind the voice). The style therefore goes in the Interactions API's
-    speech_metadata annotation; if that call fails, the text is voiced with no style rather than risk it."""
-    if style:
+    speech_metadata annotation; if that call fails, the text is voiced with no style rather than risk it.
+
+    parts = [(text, style), ...]: the same text cut into pieces that each have their own delivery (hook, middle, end)."""
+    if parts or style:
         try:
-            return _tts_interactions(model, voice, text, style)
+            return _tts_interactions(model, voice, parts or [(text, style)])
         except Exception as e:  # noqa: BLE001
             print(f"WARNING: Gemini TTS with a style annotation failed ({e}); voicing without the style")
     body = {
@@ -77,13 +79,14 @@ def tts(model: str, voice: str, text: str, style: str = "") -> bytes:
         raise RuntimeError(f"Gemini TTS returned no audio: {json.dumps(data)[:400]}")
 
 
-def _tts_interactions(model: str, voice: str, text: str, style: str) -> bytes:
+def _tts_interactions(model: str, voice: str, parts: list[tuple[str, str]]) -> bytes:
     import io
     import wave
     body = {
         "model": model,
         "input": [{"type": "user_input", "content": [
-            {"type": "text", "text": text, "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+            {"type": "text", "text": text, "annotations": [{"type": "speech_metadata", "style": style}]}
+            for text, style in parts]}],
         "response_format": {"type": "audio"},
         "generation_config": {"speech_config": [{"voice": voice}]},
     }
