@@ -9,10 +9,11 @@ jobs:
       - run: |
           python - <<'P'
           from reels import facts
-          r=facts._wiki(action="query",list="allpages",apnamespace=4,apprefix="Did you know/Statistics",aplimit=500)["query"]["allpages"]
-          T=[x["title"] for x in r]; print("LINE",len(T),T[:12],T[-8:])
-          for t in [x for x in T if "2019" in x][:2]+["Wikipedia:Did you know/Statistics"]:
-              w=facts._wiki(action="parse",prop="wikitext",redirects=1,page=t)["parse"]["wikitext"]
-              L=[l for l in w.splitlines() if "that" in l]; print("LINE",t,len(w),len(L))
-              for l in w.splitlines()[:25]+L[:5]: print("LINE",ascii(l[:330]))
+          import random
+          for y in range(2009,2024):
+              try:
+                  h=facts.parse_hooks(facts._wiki(action="parse",prop="wikitext",redirects=1,page=f"Wikipedia:Did you know/Statistics/Archive {y}")["parse"]["wikitext"])
+              except Exception as e: print("LINE",y,str(e)[:90]); continue
+              g=[x for x in h if not facts.NOT_FOR_US.search(x["fact"])]
+              print("LINE",y,len(h),len(g),[x["fact"][:140] for x in random.sample(g,min(len(g),2))])
           P
