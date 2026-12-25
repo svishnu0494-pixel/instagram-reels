@@ -1,0 +1,23 @@
+name: Read post stats
+on:
+  push:
+    branches: [claude/project-thread-m21axz]
+    paths: [.github/workflows/stats-once.yml]
+permissions: {contents: write}
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          pip -q install requests pyyaml python-dotenv
+          python tmp_yt/go.py
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add tmp_yt && git commit -qm "Temporary result" && git push -q origin HEAD:claude/project-thread-m21axz
