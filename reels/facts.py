@@ -228,11 +228,12 @@ def pick_fact(cfg: dict) -> dict:
         if not facts:
             continue
         tried += [f["fact"] for f in facts]
-        count_same(cfg, facts)  # no YouTube answer = an error: never post an unchecked fact
-        good = _passing(cfg, facts, stop)
-        if good:
-            _save_spare(good[1:])
-            return good[0]
+        for k in range(0, len(facts), 4):  # best 4 first: YouTube allows 100 searches a day, 2 per fact
+            count_same(cfg, facts[k:k + 4])  # no YouTube answer = an error: never post an unchecked fact
+            good = _passing(cfg, facts[k:k + 4], stop)
+            if good:
+                _save_spare(good[1:])
+                return good[0]
     _save_spare([])
     raise RuntimeError("No fact passed the 'true and not already posted' check; not posting a copied one.")
 
