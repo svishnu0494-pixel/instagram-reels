@@ -71,7 +71,9 @@ def instagram(cfg: dict, posts: list[dict]) -> int:
         for m in list(metrics):
             try:
                 data = _get(ig._url(f"{p['media_id']}/insights"), {"metric": m, "access_token": ig.token})["data"]
-                p["ig"][m] = _value(data[0]) / (1000 if m == "ig_reels_avg_watch_time" else 1)  # ms to seconds
+                p["ig"][m] = _value(data[0])
+                if m == "ig_reels_avg_watch_time":
+                    p["ig"][m] /= 1000  # ms to seconds
             except (RuntimeError, LookupError) as e:
                 print(f"Review: Instagram gave no {m} for {p['title']} ({e})")
     return _get(ig._url(ig.user_id), {"fields": "followers_count", "access_token": ig.token})["followers_count"]
