@@ -30,6 +30,7 @@ facts_max_seconds: 40
 # Only true facts that other channels have not told (Vishnu, 25 Dec); the checks are in reels/facts.py.
 facts_max_other_videos: 2    # drop a fact if more non-Telugu YouTube videos tell it (any Telugu one = dropped)
 facts_rounds: 3              # sets of 8 new ideas to try before giving up
+facts_search_minutes: 12     # stop looking after this long, so the slot is not held up
 facts_areas:                 # one per day, in turn
   - "Telangana and Andhra Pradesh: one odd true story from a named village, fort, inscription, train line, museum or craft"
   - "a strange animal or plant that lives in India, and one behaviour scientists documented"

@@ -62,6 +62,9 @@ def _lang(cfg: dict) -> str:
             "Keep footage_query and hashtags in English letters. Title can be English.")
 
 
+_TIMED_OUT: set[str] = set()
+
+
 def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
     """Free Gemini first, then free FreeLLMAPI (if running), then Claude (cheapest model) if credits remain."""
     if cfg.get("script_provider", "gemini") == "gemini":
@@ -69,11 +72,13 @@ def _ask(cfg: dict, system: str, prompt: str, schema: dict) -> dict:
         from .gemini import ask_json
         if env("GEMINI_API_KEY", required=False):
             models = [cfg.get("gemini_model", "gemini-3.8-flash"), cfg.get("gemini_backup_model", "gemini-3.5-flash-lite")]
-            for model in dict.fromkeys(m for m in models if m):  # the smaller model often answers when the main one is overloaded
+            for model in dict.fromkeys(m for m in models if m and m not in _TIMED_OUT):  # the smaller model often answers when the main one is overloaded
                 try:
                     return ask_json(model, system, prompt, schema)
                 except Exception as e:
                     print(f"WARNING: Gemini {model} failed ({str(e)[:300]}); trying the next free option.")
+                    if "timed out" in str(e).lower():  # 3 minutes lost: don't wait on it again in this run
+                        _TIMED_OUT.add(model)
         else:
             print("WARNING: GEMINI_API_KEY not set; trying the free backup.")
     from . import freellm

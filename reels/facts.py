@@ -10,6 +10,7 @@ If nothing passes, it raises: no Reel is better than a copied one, and the slot'
 """
 import json
 import re
+import time
 from datetime import datetime, timezone
 
 import requests
@@ -149,13 +150,15 @@ def verify(cfg: dict, fact: dict) -> dict:
     return parse_check(text)
 
 
-def _passing(cfg: dict, facts: list[dict], searched: bool) -> list[dict]:
+def _passing(cfg: dict, facts: list[dict], searched: bool, stop: float) -> list[dict]:
     """Facts nobody tells in Telugu, few tell elsewhere, and Google Search confirms. Stops at 3."""
     if searched:
         facts = [f for f in facts if f["telugu"] == 0 and f["others"] <= int(cfg.get("facts_max_other_videos", 2))]
         facts.sort(key=lambda f: f["others"])
     good = []
     for f in facts:
+        if time.time() > stop:
+            break
         try:
             check = verify(cfg, f)
         except Exception as e:  # noqa: BLE001 - not verified = not used
@@ -173,7 +176,11 @@ def _passing(cfg: dict, facts: list[dict], searched: bool) -> list[dict]:
 def pick_fact(cfg: dict) -> dict:
     spare = state.load().get("facts_spare", [])
     tried: list[str] = []
+    stop = time.time() + 60 * float(cfg.get("facts_search_minutes", 12))
     for n in range(1 + int(cfg.get("facts_rounds", 3))):
+        if time.time() > stop:
+            print("Out of time for today's fact search")
+            break
         facts = spare if n == 0 else _ideas(cfg, tried)
         if not facts:
             continue
@@ -184,7 +191,7 @@ def pick_fact(cfg: dict) -> dict:
         except Exception as e:  # noqa: BLE001 - Google Search below still asks whether it's common
             print(f"WARNING: no YouTube check ({str(e)[:200]}); relying on Google Search only")
             searched = False
-        good = _passing(cfg, facts, searched)
+        good = _passing(cfg, facts, searched, stop)
         if good:
             _save_spare(good[1:])
             return good[0]
