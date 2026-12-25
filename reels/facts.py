@@ -80,7 +80,7 @@ def _wiki(**params) -> dict:
 
 
 def parse_hooks(wikitext: str) -> list[dict]:
-    """[{fact, article}] from a "Recent additions" archive page: lines like  * ... that '''[[Article|text]]''' ... ?"""
+    """[{fact, article}] from a "Did you know archive" page: lines like  * ... that '''[[Article|text]]''' ... ?"""
     hooks = []
     for line in wikitext.splitlines():
         m = re.match(r"\*+\s*(?:\.\.\.|\u2026|\{\{[^}]*\}\})\s*(that\b.+)", line)
@@ -103,7 +103,7 @@ def _ideas(cfg: dict, tried: list[str]) -> list[dict]:
     hooks, months = [], [(y, m) for y in range(2012, datetime.now().year) for m in range(1, 13)]
     for y, m in random.sample(months, 4):
         try:
-            page = _wiki(action="parse", prop="wikitext", page=f"Wikipedia:Recent additions/{y}/{calendar.month_name[m]}")
+            page = _wiki(action="parse", prop="wikitext", redirects=1, page=f"Wikipedia:Did you know archive/{y}/{calendar.month_name[m]}")
             hooks += parse_hooks(page["parse"]["wikitext"])
         except Exception as e:  # noqa: BLE001 - other months will do
             print(f"WARNING: no facts from {y}-{m:02d} ({str(e)[:120]})")

@@ -10,7 +10,8 @@ jobs:
           python - <<'P'
           from reels import facts
           for y,m in ((2013,"May"),(2019,"March"),(2024,"August")):
-              t=facts._wiki(action="parse",prop="wikitext",page=f"Wikipedia:Recent additions/{y}/{m}")["parse"]["wikitext"]
+              t=facts._wiki(action="parse",prop="wikitext",redirects=1,page=f"Wikipedia:Did you know archive/{y}/{m}")["parse"]["wikitext"]
               L=t.splitlines(); print(y,len(t),len(L),len(facts.parse_hooks(t)))
-              for l in [x for x in L if "that" in x][:6]+L[:4]: print("LINE",ascii(l[:260]))
+              for l in [x for x in L if "that" in x][:4]: print("LINE",ascii(l[:260]))
+              for h in facts.parse_hooks(t)[::60]: print("LINE HOOK",h)
           P
