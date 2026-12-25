@@ -72,8 +72,12 @@ WIKI = "https://en.wikipedia.org/w/api.php"
 
 
 def _wiki(**params) -> dict:
-    r = requests.get(WIKI, params={"format": "json", "formatversion": 2, **params}, timeout=30,
-                     headers={"User-Agent": "reel-facts/1.0"})
+    for wait in (15, 40, 0):
+        r = requests.get(WIKI, params={"format": "json", "formatversion": 2, **params}, timeout=30,
+                         headers={"User-Agent": "reel-facts/1.0"})
+        if r.status_code != 429 or not wait:  # 429: asked too fast
+            break
+        time.sleep(wait)
     r.raise_for_status()
     return r.json()
 
@@ -88,7 +92,8 @@ def parse_hooks(wikitext: str) -> list[dict]:
             continue
         text = re.sub(r"<ref.*?(?:/>|</ref>)|<[^>]+>|<!--.*?-->", "", m.group(1))
         text = re.sub(r"\{\{(?:nowrap|lang\|[^|}]*|transl\|[^|}]*)\|([^{}]*)\}\}", r"\1", text)
-        text = re.sub(r"\{\{[^{}]*\}\}", " ", text)
+        if "{{" in text:  # a unit or date we would lose ("over of sand")
+            continue
         text = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", text).replace("&nbsp;", " ")
         text = re.sub(r"'{2,}|\((?:pictured|shown|depicted|example|[^()]* pictured)\)", "", text)
         text = re.sub(r"\s+", " ", text).strip().removeprefix("that ").rstrip("? ")
@@ -97,9 +102,8 @@ def parse_hooks(wikitext: str) -> list[dict]:
     return hooks
 
 
-NOT_FOR_US = re.compile(r"fuck|shit|\\bsex|nude|naked|penis|vagin|porn|prostitut|\\brape|abortion|murder|suicide|nazi|hitler|"
-                        r"lynch|massacre|terroris|\\bfilm\\b|\\bsong\\b|\\balbum\\b|video game|football|baseball|"
-                        r"\\b(?:Muslim|Islam|Quran|Prophet|Jesus)", re.I)
+NOT_FOR_US = re.compile(r"fuck|shit|\bsex|nude|naked|penis|vagin|porn|prostitut|\brape|abortion|murder|suicide|nazi|hitler|"
+                        r"lynch|massacre|terroris|\bfilm\b|\bsong\b|\balbum\b|video game|football|baseball", re.I)
 
 PICK_RULES = (
     "a Telugu viewer aged 18-34 would say 'no way!' and send it to a friend. Imagine it as a question: the viewer must "
