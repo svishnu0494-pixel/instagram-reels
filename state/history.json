@@ -488,6 +488,15 @@
       "slot": "2026-12-24 20:00",
       "youtube_id": "0wnRSWGLEBI",
       "facebook_id": "2412557502849584"
+    },
+    {
+      "title": "Devotional 2026-12-25 Vaikunta Ekadasi series: Bhakta Ramadasu and Bhadrachalam uttara dwara darshan",
+      "video": "output/20261225-0749-devotional-2026-12-25-vaikunta-ekadasi-s",
+      "media_id": "17972975412227831",
+      "at": "2026-12-25T02:21:44+00:00",
+      "slot": "2026-12-25 08:00",
+      "youtube_id": "yN9ZGov5OO4",
+      "facebook_id": "1013638114725098"
     }
   ],
   "series": {
@@ -1109,7 +1118,8 @@
     "ekadasi-series-ambarisha",
     "ekadasi-series-jaya-vijaya",
     "ekadasi-series-gajendra",
-    "ekadasi-series-srirangam"
+    "ekadasi-series-srirangam",
+    "ekadasi-series-bhadrachalam"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
