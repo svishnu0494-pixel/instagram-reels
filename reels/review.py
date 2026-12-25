@@ -7,7 +7,7 @@ import json
 import os
 from collections import defaultdict
 from datetime import datetime, timedelta
-from statistics import mean
+from statistics import mean, median
 
 import requests
 
@@ -19,8 +19,12 @@ from .instagram import InstagramPublisher
 from .weekly import IST, week
 
 STATE_FILE = ROOT / "state" / "weekly_review.json"  # follower totals of earlier weeks (public numbers)
-IG_METRICS = ["views", "reach", "saved", "shares", "likes", "comments", "reels_skip_rate"]
+IG_METRICS = ["views", "reach", "saved", "shares", "likes", "comments", "reels_skip_rate", "ig_reels_avg_watch_time"]
 SLOT_KINDS = {8: "Devotional", 10: "Retro 90s", 14: "Family", 17: "Facts", 20: "Story"}
+OUTLIER = 5  # a Reel with this many times the normal (median) views of the week
+HOOKS = ["curiosity (\"You are probably doing this wrong...\")", "the opposite of what people think (\"Stop doing this if...\")",
+         "relatable (\"If you grew up in the 90s...\")", "a result (\"How he did this without...\")",
+         "a number (\"3 things nobody told you about...\")"]  # one opening style to test each week
 PLATFORMS = {"ig": "Instagram", "yt": "YouTube", "fb": "Facebook"}
 
 
@@ -68,6 +72,8 @@ def instagram(cfg: dict, posts: list[dict]) -> int:
             try:
                 data = _get(ig._url(f"{p['media_id']}/insights"), {"metric": m, "access_token": ig.token})["data"]
                 p["ig"][m] = _value(data[0])
+                if m == "ig_reels_avg_watch_time":
+                    p["ig"][m] /= 1000  # ms to seconds
             except (RuntimeError, LookupError) as e:
                 print(f"Review: Instagram gave no {m} for {p['title']} ({e})")
     return _get(ig._url(ig.user_id), {"fields": "followers_count", "access_token": ig.token})["followers_count"]
@@ -118,10 +124,6 @@ def _views(p: dict, key: str) -> int | None:
     return (p.get(key) or {}).get("views")
 
 
-def _total(p: dict) -> int:
-    return sum(_views(p, k) or 0 for k in PLATFORMS)
-
-
 def name(p: dict) -> str:
     title = p["title"].split(": ", 1)[-1] if p["title"].split(":")[0] in ("Family", "Retro", "Special", "Weekly") else p["title"]
     return title.replace("|", "/")[:60]
@@ -135,37 +137,67 @@ def _kind_means(posts: list[dict], key: str, metric: str) -> list[tuple[str, flo
     return sorted(((k, mean(v)) for k, v in groups.items() if len(v) >= 2), key=lambda x: -x[1])  # one Reel proves nothing
 
 
+def strength(p: dict) -> tuple:
+    """Sends first, then saves, then watch time, then reach: these say more than views and likes."""
+    ig = p.get("ig") or {}
+    return tuple(ig.get(m) or 0 for m in ("shares", "saved", "ig_reels_avg_watch_time", "reach"))
+
+
+def outliers(posts: list[dict]) -> list[tuple[dict, str, float]]:
+    """(Reel, platform, times the normal views) for Reels far above that platform's median of the week."""
+    out = []
+    for key in PLATFORMS:
+        views = [v for p in posts if (v := _views(p, key)) is not None]
+        normal = median(views) if len(views) >= 5 else 0
+        if normal >= 5:  # below that, "5 times normal" means nothing
+            out += [(p, key, _views(p, key) / normal) for p in posts if (_views(p, key) or 0) >= OUTLIER * normal]
+    return sorted(out, key=lambda x: -x[2])
+
+
 def advice(posts: list[dict]) -> tuple[list[str], list[str]]:
     worked, change = [], []
-    for key, label in PLATFORMS.items():
-        means = _kind_means(posts, key, "views")
-        if len(means) < 2:
-            continue
-        (best, b), (low, w) = means[0], means[-1]
-        worked.append(f"{label}: **{best}** did best, about {b:,.0f} views per Reel.")
-        if b >= 3 * max(w, 1):
-            change.append(f"{label}: **{low}** gets only about {w:,.0f} views per Reel ({best} gets {b:,.0f}). "
-                          "Try a new idea or opening there.")
-    if posts:
-        top = max(posts, key=_total)
-        worked.append(f"Most viewed: **{name(top)}** ({kind(top)}), {_total(top):,} views in all. Make another like it.")
     kept = [p for p in posts if p.get("ig")]
     if kept:
-        def score(p: dict) -> int:
-            return p["ig"].get("saved", 0) + p["ig"].get("shares", 0)
-        best = max(kept, key=score)
-        if score(best):
-            worked.append(f"Most saved and shared on Instagram: **{name(best)}** "
-                          f"({best['ig'].get('saved', 0)} saves, {best['ig'].get('shares', 0)} shares).")
-        else:
-            change.append("Nobody saved or shared a Reel on Instagram. End Reels with who to send it to.")
+        sends, saves = (sum(p["ig"].get(m) or 0 for p in kept) for m in ("shares", "saved"))
+        best = max(kept, key=strength)
+        if sends + saves:
+            worked.append(f"Strongest signal on Instagram: **{name(best)}** ({kind(best)}): {best['ig'].get('shares', 0)} sends, "
+                          f"{best['ig'].get('saved', 0)} saves.")
+        if sends + saves < len(kept):
+            change.append(f"Only {sends} sends and {saves} saves on {len(kept)} Reels. End each Reel with who to send it to. "
+                          "With numbers this small, one Reel's lead can be luck.")
+    watch = _kind_means(posts, "ig", "ig_reels_avg_watch_time")
+    if len(watch) > 1:
+        worked.append(f"Watched longest on Instagram: **{watch[0][0]}**, {watch[0][1]:.0f} seconds on average "
+                      f"({watch[-1][0]}: {watch[-1][1]:.0f}).")
     skips = _kind_means(posts, "ig", "reels_skip_rate")
     if len(skips) > 1:
         worked.append(f"Best opening: **{skips[-1][0]}**, {skips[-1][1]:.0f}% of viewers skip at the start.")
         if skips[0][1] >= 50:
             change.append(f"Weakest opening: **{skips[0][0]}**, {skips[0][1]:.0f}% skip at the start. "
-                          "Start with the strangest moment or a question.")
+                          "Make the first picture, the first words on screen and the first spoken line all strong.")
+    for key, label in PLATFORMS.items():
+        means = _kind_means(posts, key, "views")
+        if len(means) > 1:
+            worked.append(f"{label} views: **{means[0][0]}** leads with about {means[0][1]:,.0f} per Reel, "
+                          f"**{means[-1][0]}** is last with {means[-1][1]:,.0f}.")
     return worked, change
+
+
+def next_week(posts: list[dict], now: datetime) -> list[str]:
+    """70% more of what is proven, 30% tests. Proven = a kind with two outliers, not one lucky Reel."""
+    hits = defaultdict(set)
+    for p, key, _ in outliers(posts):
+        hits[(kind(p), key)].add(p["media_id"])
+    proven = [f"**{k}** ({len(ids)} Reels far above normal on {PLATFORMS[key]})"
+              for (k, key), ids in sorted(hits.items(), key=lambda x: -len(x[1])) if len(ids) >= 2]
+    if not proven:
+        proven = [f"**{m[0][0]}** (most views on {PLATFORMS[key]})" for key in PLATFORMS if (m := _kind_means(posts, key, "views"))]
+    out = ["**70%, repeat:** " + (", ".join(proven) or "not enough numbers yet") + ". Same kind of idea and opening, new story."]
+    skips = _kind_means(posts, "ig", "reels_skip_rate")
+    where = f"in **{skips[0][0]}**, the kind most people skip" if skips else "in one kind of Reel"
+    return out + [f"**30%, test:** a new opening style {where}. This week's style: {HOOKS[now.isocalendar().week % len(HOOKS)]}. "
+                  "Try it on 3 or more Reels before judging it."]
 
 
 def report(posts: list[dict], followers: dict, before: dict, now: datetime) -> str:
@@ -181,18 +213,23 @@ def report(posts: list[dict], followers: dict, before: dict, now: datetime) -> s
         out.append(line)
     worked, change = advice(posts)
     out += ["", "## What worked", *(f"- {x}" for x in worked or ["Not enough numbers this week."])]
+    far = [f"- **{name(p)}** ({kind(p)}): {x:.0f} times the normal views on {PLATFORMS[key]}" for p, key, x in outliers(posts)]
+    out += ["", f"## Outliers ({OUTLIER} times normal or more)", *(far[:8] or ["- None this week."])]
     out += ["", "## What to change", *(f"- {x}" for x in change or ["Nothing stands out. Keep going."])]
+
+    out += ["", "## Next week: 70/30", *(f"- {x}" for x in next_week(posts, now))]
 
     def cell(p: dict, key: str, metric: str, suffix: str = "") -> str:
         v = (p.get(key) or {}).get(metric)
         return "-" if v is None else f"{v:,.0f}{suffix}"
-    out += ["", "## Every Reel (most viewed first)", "",
-            "| Reel | Kind | IG views | IG reach | Saves | Shares | Skip | YT views | FB views |", "|---|---|--:|--:|--:|--:|--:|--:|--:|"]
-    for p in sorted(posts, key=_total, reverse=True):
+    out += ["", "## Every Reel (sends, then saves, then watch time)", "",
+            "| Reel | Kind | Sends | Saves | Watch | Skip | IG reach | IG views | YT views | FB views |",
+            "|---|---|--:|--:|--:|--:|--:|--:|--:|--:|"]
+    for p in sorted(posts, key=strength, reverse=True):
         out.append(f"| {name(p)} | {kind(p)} | " + " | ".join([
-            cell(p, "ig", "views"), cell(p, "ig", "reach"), cell(p, "ig", "saved"), cell(p, "ig", "shares"),
-            cell(p, "ig", "reels_skip_rate", "%"), cell(p, "yt", "views"), cell(p, "fb", "views")]) + " |")
-    out += ["", "Newer Reels had less time to collect views. Saves, shares, reach and skip are Instagram only, and no app "
+            cell(p, "ig", "shares"), cell(p, "ig", "saved"), cell(p, "ig", "ig_reels_avg_watch_time", " s"),
+            cell(p, "ig", "reels_skip_rate", "%"), cell(p, "ig", "reach"), cell(p, "ig", "views"), cell(p, "yt", "views"), cell(p, "fb", "views")]) + " |")
+    out += ["", "Newer Reels had less time to collect views. Sends, saves, watch time, skip and reach are Instagram only, and no app "
             "tells us new followers per Reel, so followers are counted per week."]
     return "\n".join(out) + "\n"
 
