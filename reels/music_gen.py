@@ -82,3 +82,95 @@ def make_track(out: Path, seconds: float = 100, seed: int = 7) -> Path:
         w.setframerate(SR)
         w.writeframes(mix.tobytes())
     return out
+
+
+# ---------- 5 PM facts Reel: a curious, suspenseful beat ----------
+def _pluck(f: float, dur: float = 0.9) -> np.ndarray:
+    """Marimba-like note: a soft body with a quick bright tap."""
+    tt = np.arange(int(dur * SR)) / SR
+    tone = (np.sin(2 * np.pi * f * tt) * np.exp(-tt * 6) + 0.35 * np.sin(2 * np.pi * 4 * f * tt) * np.exp(-tt * 22)
+            + 0.2 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt * 9))
+    return tone * _env(len(tt), 0.003, 0.1)
+
+
+def _pad(freqs: list[float], dur: float) -> np.ndarray:
+    tt = np.arange(int(dur * SR)) / SR
+    tone = sum(np.sin(2 * np.pi * f * d * tt) + 0.3 * np.sin(4 * np.pi * f * d * tt) for f in freqs for d in (0.997, 1.003))
+    return tone / (2.6 * len(freqs)) * _env(len(tt), min(0.4, dur / 3), min(0.5, dur / 3))
+
+
+def _kick() -> np.ndarray:
+    tt = np.arange(int(0.35 * SR)) / SR
+    return np.sin(2 * np.pi * np.cumsum(48 + 80 * np.exp(-tt * 35)) / SR) * np.exp(-tt * 11) * _env(len(tt), 0.002, 0.05)
+
+
+def make_suspense(out: Path, durations: list[float], reveal: int, seed: int = 1) -> Path:
+    """Original music that follows the script: a sparse heartbeat under the hook, one more layer as the question
+    grows, a rise and a breath of silence just before line `reveal` (the answer), then a brighter, open ending.
+    The seed (the date) changes the key, speed and pattern, so two days never sound the same."""
+    rng = np.random.default_rng(seed)
+    total = sum(durations)
+    n = int(total * SR)
+    mix = np.zeros(n)
+    hook_end, answer = durations[0], sum(durations[:reveal])
+    beat = 60 / float(rng.integers(98, 113))
+    root = 220.0 * 2 ** (int(rng.integers(-3, 4)) / 12)
+    note = lambda semis: root * 2 ** (semis / 12)  # noqa: E731
+    dark = [[0, 3, 7], [-4, 0, 3], [5, 8, 12], [-5, -1, 2]]     # minor: i VI iv V
+    bright = [[-4, 0, 3], [3, 7, 10], [-2, 2, 5], [3, 7, 10]]   # its relative major: VI III VII III
+    pattern = rng.permutation([0, 1, 2, 1, 3, 2, 1, 2])
+
+    def add(sound: np.ndarray, at: float, gain: float) -> None:
+        s = int(at * SR)
+        if 0 <= s < n:
+            e = min(n, s + len(sound))
+            mix[s:e] += gain * sound[:e - s]
+
+    kick = _kick()
+
+    def section(start: float, end: float, chords: list, opening: bool) -> None:
+        t, step = start, 0
+        while t < end - 0.05:
+            chord = chords[(step // 8) % 4]
+            progress = (t - start) / max(end - start, 0.1)
+            hook = opening and t < hook_end
+            if step % 8 == 0:
+                length = min(beat * 4.2, end - t)
+                add(_pad([note(c) for c in chord], length), t, 0.16 if opening else 0.26)
+                add(_pad([note(chord[0] - 12)], length), t, 0.2)
+            if step % 8 in ((0, 1) if hook else (0, 4)):  # heartbeat under the hook, then a steady pulse
+                add(kick, t, 0.5)
+            if not hook:
+                tones = [*chord, chord[0] + 12]
+                add(_pluck(note(tones[pattern[step % 8]] + 12)), t, 0.24 + 0.1 * progress)
+                if not opening or progress > 0.45:
+                    L = int(0.05 * SR)
+                    tick = np.diff(rng.standard_normal(L + 1)) * np.exp(-np.arange(L) / SR * 90)
+                    add(tick, t + beat / 4, 0.035)
+            t += beat / 2
+            step += 1
+
+    section(0.0, answer - 0.3, dark, True)
+    rise = min(1.8, answer - hook_end)
+    if rise > 0.5:  # air and pitch climbing into the answer
+        L = int((rise - 0.3) * SR)
+        ramp = np.linspace(0, 1, L) ** 2
+        air = np.diff(rng.standard_normal(L + 1)) * 0.06
+        tone = 0.12 * np.sin(2 * np.pi * np.cumsum(np.linspace(note(0), note(12), L)) / SR)
+        add((air + tone) * ramp * _env(L, 0.05, 0.03), answer - rise, 1.0)
+    cut = slice(max(0, int((answer - 0.3) * SR)), max(0, int(answer * SR)))
+    mix[cut] *= np.linspace(1, 0, len(mix[cut])) ** 2
+    section(answer, total, bright, False)
+
+    wet = mix.copy()  # small room
+    for d, g in ((0.13, 0.22), (0.29, 0.12)):
+        k = int(d * SR)
+        wet[k:] += mix[:-k] * g
+    wet[-int(1.2 * SR):] *= np.linspace(1, 0, int(1.2 * SR))
+    wet = np.tanh(wet / (np.sqrt(np.mean(wet ** 2)) + 1e-9) * 0.14)  # even loudness from day to day
+    with wave.open(str(out), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((wet * 0.95 * 32767).astype(np.int16).tobytes())
+    return out

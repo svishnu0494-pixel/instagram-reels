@@ -27,7 +27,23 @@ max_speedup: 1.25
 # ---- 5 PM "did you know?" facts Reel (Vishnu picked the viral plan, 14 Dec) ----
 facts_target_seconds: 28    # short: shocking first line, 3-5 proof lines, a comment question
 facts_max_seconds: 40
-facts_music_volume: 0.12     # soft flute bed under the voice (0 = voice only)
+# Only true facts that other channels have not told (Vishnu, 25 Dec); the checks are in reels/facts.py.
+facts_max_other_videos: 2    # drop a fact if more non-Telugu YouTube videos tell it (any Telugu one = dropped)
+facts_rounds: 3              # sets of 8 new ideas to try before giving up
+facts_search_minutes: 12     # stop looking after this long, so the slot is not held up
+facts_banned:                # told by hundreds of channels; an entry matches when all its words appear
+  ["apollo phone", "apollo smartphone", "dopamine", "octopus hearts", "sharks trees", "trees milky way", "venus day",
+   "honey spoil", "honey expire", "buffett", "compounding", "roopkund", "lepakshi", "ramappa", "brain percent",
+   "brain sleep", "bermuda triangle", "taj mahal", "kohinoor", "antarctica blood falls", "tardigrade", "bananas radioactive",
+   "eiffel summer", "cleopatra pyramid", "kailasa ellora", "konark", "padmanabhaswamy", "zero aryabhata",
+   "immortal jellyfish", "mawsynram", "kodinhi", "magnetic hill", "shani shingnapur", "jatinga"]
+# Voice for this Reel only: each part has its own delivery, so it doesn't sound flat.
+facts_gemini_tts_voice: "Puck"
+facts_gemini_tts_styles:
+  hook: "astonished and intense, a little fast"
+  middle: "curious and conversational, building suspense"
+  end: "amazed, then warm and friendly"
+facts_music_volume: 0.5      # curious beat made for each script (reels/music_gen.py), lowered while the voice speaks (0 = voice only)
 
 # ---- 10 AM market Reel ----
 market_weekdays_only: true  # no market Reel on Saturday/Sunday

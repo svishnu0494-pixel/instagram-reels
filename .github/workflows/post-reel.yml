@@ -82,6 +82,7 @@ jobs:
       - name: Build (and post) reel
         env:
           TZ: Asia/Kolkata
+          PYTHONUNBUFFERED: "1"   # log lines get their real time
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           UNSPLASH_APP_NAME: ${{ secrets.UNSPLASH_APP_NAME }}
