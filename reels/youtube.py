@@ -62,10 +62,12 @@ def make_title(caption: str, limit: int = 100) -> str:
 
 
 def upload_short(video: Path, caption: str, cfg: dict, tags: list[str] | None = None) -> str:
-    """youtube_title.txt next to the video (hook + English search words) wins over the caption's first line."""
+    """youtube_title.txt next to the video (hook + English search words) wins over the caption's first line.
+    A file named made_for_kids next to the video marks a children's cartoon as YouTube requires."""
     own = video.with_name("youtube_title.txt")
     text = own.read_text(encoding="utf-8").strip() if own.exists() else ""
-    return upload_video(video, make_title(text or caption), caption, cfg, tags)
+    return upload_video(video, make_title(text or caption), caption, cfg, tags,
+                        made_for_kids=video.with_name("made_for_kids").exists())
 
 
 def upload_video(video: Path, title: str, description: str, cfg: dict, tags: list[str] | None = None,
