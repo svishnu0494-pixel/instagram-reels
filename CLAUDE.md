@@ -21,6 +21,7 @@ README.md is partly out of date (it still describes the first English version); 
 | 5 PM | facts | `reels/facts.py` (unique + true checks), `facts_*` in `config.yaml` |
 | 8 PM | story part | `story_clips/<series>/` |
 | Sunday 12 PM | best of the week (automatic top 3) | `reels/weekly.py`, `sunday_slots` in `config.yaml` |
+| Sunday 12 PM | stats review: private draft release + issue with the link | `reels/review.py` (logs are public: never print numbers) |
 | any | one-off Reel | `special_queue/YYYY-MM-DD-HH/` replaces that slot once |
 
 - YouTube-only full stories (by hand, not a slot): `youtube_queue/NNN-name/`, `reels/youtube_story.py`, workflow kind `youtube-story`.
