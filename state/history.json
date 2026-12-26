@@ -533,6 +533,15 @@
       "slot": "2026-12-25 20:00",
       "youtube_id": "tJlCDeK3klw",
       "facebook_id": "1080479828395563"
+    },
+    {
+      "title": "Devotional 2026-12-26 Vaikunta Ekadasi series: Where the Vaikunta Dwaram is at Tirumala (Vaikunta pradakshinam)",
+      "video": "output/20261226-0749-devotional-2026-12-26-vaikunta-ekadasi-s",
+      "media_id": "17962365348326845",
+      "at": "2026-12-26T02:21:47+00:00",
+      "slot": "2026-12-26 08:00",
+      "youtube_id": "QwZHPoc-6YQ",
+      "facebook_id": "1704379481414597"
     }
   ],
   "series": {
@@ -1160,7 +1169,8 @@
     "ekadasi-series-jaya-vijaya",
     "ekadasi-series-gajendra",
     "ekadasi-series-srirangam",
-    "ekadasi-series-bhadrachalam"
+    "ekadasi-series-bhadrachalam",
+    "ekadasi-series-tirumala-dwaram"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
