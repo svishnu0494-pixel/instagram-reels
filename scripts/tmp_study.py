@@ -42,8 +42,15 @@ def voice(lines):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "-b:a", "160k", str(O / f"test{n}-{who}.mp3")], input=b, check=True); print("TTS OK", n, who, len(b) / 48000); ok += 1
             if ok == 1 and n == 0: break
         except Exception as e: print("TTS FAILED", n, who, repr(e)[:200])
+def money(cfg):
+    from reels.gemini import _post, _text
+    q = ("Listen to this whole Telugu video. Reply in English. 1) Translate, close to word for word, everything the speaker says about WHY YouTube turned off or refused monetization: the exact policy name or message shown on screen, dates, numbers, earnings. "
+         "2) What did they say they did differently (voice, AI video, editing, reused content)? 3) What do they advise others? 4) Do they plan to appeal or re-apply, and when? 5) Read all on-screen text from YouTube Studio or emails. Say 'not said' when something is not in the video. Add timestamps.")
+    for v in ("8hMflPAVAms", "sb3ScnnuGig"):
+        for m in (cfg["gemini_model"], cfg["gemini_backup_model"]):
+            try:
+                a = _text(_post(m, {"contents": [{"parts": [{"fileData": {"fileUri": "https://www.youtube.com/watch?v=" + v}}, {"text": q}]}]}, timeout=400))
+                (O / f"money-{v}.txt").write_text(m + "\n" + a, encoding="utf-8"); break
+            except Exception as e: print("WATCH FAILED", v, m, str(e)[:250])
 def go(cfg, lines):
-    O.mkdir(parents=True, exist_ok=True)
-    for f in (lambda: study(cfg), lambda: voice(lines)):
-        try: f()
-        except Exception as e: print("STEP FAILED", repr(e)[:300])
+    O.mkdir(parents=True, exist_ok=True); money(cfg)
