@@ -82,7 +82,7 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
             "title": title[:100],
             "description": description[:4900],
             "tags": (tags or [])[:15],
-            "categoryId": str(yc.get("category_id", 22)),
+            "categoryId": "1" if made_for_kids else str(yc.get("category_id", 22)),  # kids cartoons: Film & Animation
             "defaultLanguage": yc.get("language", "te"),
             "defaultAudioLanguage": yc.get("language", "te"),
         },
@@ -116,6 +116,14 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
             print(f"YouTube upload attempt {attempt} failed ({e}); retrying")
         time.sleep(20 * attempt)
     raise RuntimeError(f"YouTube upload failed {r.status_code}: {r.text[:400]}")
+
+
+def add_to_playlist(video_id: str, playlist_id: str) -> None:
+    r = requests.post("https://www.googleapis.com/youtube/v3/playlistItems", timeout=30, params={"part": "snippet"},
+                      headers={"Authorization": f"Bearer {access_token()}"},
+                      json={"snippet": {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}})
+    if r.status_code >= 400:
+        raise RuntimeError(f"YouTube playlist {r.status_code}: {r.text[:300]}")
 
 
 def wait_processed(video_id: str, timeout_s: int = 180) -> bool:
