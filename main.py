@@ -515,6 +515,17 @@ def current_slot(now: datetime) -> tuple[str, str] | None:
     return (f"{best[0]:%Y-%m-%d %H:00}", best[1]) if best else None
 
 
+def slot_trial(cfg: dict, slot: str, kind: str) -> str:
+    """What this slot makes during a trial (`slot_trials` in config.yaml), otherwise its usual kind."""
+    for t in cfg.get("slot_trials") or []:
+        if int(slot[11:13]) == t["hour"] and str(t["from"]) <= slot[:10] <= str(t["to"]):
+            if kind == "series" and state.series():
+                return kind  # the running story posts its last parts first
+            # an empty queue must not leave the slot empty
+            return t["kind"] if next_family_reel(cfg, t["kind"]) else t.get("backup", kind)
+    return kind
+
+
 def scheduled(cfg: dict) -> None:
     if state.pending_full_stories(int((cfg.get("full_story") or {}).get("max_attempts", 4))):  # a full-story video that failed earlier gets another try
         full_story(cfg)
@@ -547,6 +558,7 @@ def scheduled(cfg: dict) -> None:
     if special:
         post_family(cfg, slot=key, kind="special", folder=special)
         return
+    kind = slot_trial(cfg, key, kind)
     print(f"Posting slot {key} IST ({kind})")
     if kind == "weekly":
         from reels.weekly import make as make_weekly
