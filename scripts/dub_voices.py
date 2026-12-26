@@ -8,14 +8,14 @@ from scripts.dub_lines import EN, HI
 O = ROOT / "output" / "voices"; O.mkdir(parents=True, exist_ok=True)
 MODEL = "gemini-3.1-flash-tts-preview"
 bad = 0
-for code, name, lines in (("hi", "Hindi", HI), ("en", "Indian English", EN)):
+for code, name, lines in (("en", "Indian English", EN),):
     style = f"cute, playful, very expressive {name} storyteller for small children, acting out each character, lively and quick but clear, finishing every word"
     def one(model, v, text, *_a, **_k):
         d = G._post(model, {"contents": [{"parts": [{"text": f"Read this {name} story aloud as a {style}. Pause two full seconds between paragraphs:\n\n" + text.replace("<long pause>", "\n")}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}})
         return base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
     G.tts = one
-    for a, b in ((1, 14), (15, 25), (26, 42)):
+    for a, b in ((26, 33), (34, 42)):
         w = ROOT / "output" / f"take-{code}{a}"; w.mkdir(parents=True, exist_ok=True)
         try:
             out, _ = _gemini_take(lines[a - 1:b], w, {"gemini_tts_model": MODEL, "gemini_tts_voice": "Leda"})
@@ -31,4 +31,4 @@ for code, name, lines in (("hi", "Hindi", HI), ("en", "Indian English", EN)):
                 {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(full.read_bytes()).decode()}}]}]})).split()))
         except Exception as e:
             print("HEARD FAILED", str(e)[:150])
-sys.exit(bad == 6)
+sys.exit(bad == 2)
