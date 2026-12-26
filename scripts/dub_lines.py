@@ -30,7 +30,7 @@ My name is Gunnu. One smell of a flower, and I can't stop sneezing!
 Back home, my sneeze blew away everyone's umbrellas. And they all laughed at me.
 So I hid here, all alone, so that I don't trouble anyone.
 Bujji's eyes filled with tears. With his muffler, he gently wiped Gunnu's nose.
-Just then, cries from outside! Help! The ducklings are being swept down the river!
+Just then, cries from outside! Help! The ducklings are floating away down the river!
 A big waterfall ahead! Nobody can reach them!
 Gunnu! Sneeze, quickly! shouted Minnu. Oh no, now it won't come!
 Bujji ran and brought a big flower, and held it right in front of Gunnu's trunk.

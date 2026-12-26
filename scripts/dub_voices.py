@@ -15,12 +15,16 @@ for code, name, lines in (("en", "Indian English", EN),):
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}}}})
         return base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
     G.tts = one
-    for a, b in ((26, 33), (34, 42)):
+    for a, b in ((26, 29), (30, 33)):
         w = ROOT / "output" / f"take-{code}{a}"; w.mkdir(parents=True, exist_ok=True)
-        try:
-            out, _ = _gemini_take(lines[a - 1:b], w, {"gemini_tts_model": MODEL, "gemini_tts_voice": "Leda"})
-        except Exception as e:
-            print("FAILED", code, a, str(e)[:300]); bad += 1; continue
+        out = None
+        for _t in range(3):
+            try:
+                out, _ = _gemini_take(lines[a - 1:b], w, {"gemini_tts_model": MODEL, "gemini_tts_voice": "Leda"}); break
+            except Exception as e:
+                print("FAILED", code, a, repr(e)[:300])
+        if not out:
+            bad += 1; continue
         for n, f in enumerate(out, a):
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-b:a", "160k", str(O / f"{code}{n:02d}.mp3")], check=True)
         full = O / f"{code}-take{a}.mp3"
