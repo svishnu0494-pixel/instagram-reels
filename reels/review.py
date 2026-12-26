@@ -47,6 +47,8 @@ def kind(post: dict) -> str:
         return "Best of the week"
     if head == "Special":
         return "One-off"
+    if head == "Family":
+        return "Family"  # also when a trial posts it in another slot
     if head.startswith("Market"):
         return "Market"  # stopped on 23 Dec 2026
     hour = int(post["slot"][11:13]) if post.get("slot") else None
