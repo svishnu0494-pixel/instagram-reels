@@ -560,6 +560,15 @@
       "slot": "2026-12-26 14:00",
       "youtube_id": "YTzXLxAwu3A",
       "facebook_id": "1900055114334333"
+    },
+    {
+      "title": "2000 Year Old Shaman Textiles",
+      "video": "output/20261226-1657-2000-year-old-shaman-textiles",
+      "media_id": "18105559703430025",
+      "at": "2026-12-26T11:29:03+00:00",
+      "slot": "2026-12-26 17:00",
+      "youtube_id": "N-NSYrLcI1M",
+      "facebook_id": "1490271369885177"
     }
   ],
   "series": {
@@ -2198,5 +2207,12 @@
       "youtube_id": "8xGg6YDTDrg",
       "posted_at": "2026-12-26T07:23:06+00:00"
     }
-  }
+  },
+  "facts_spare": [],
+  "facts_used": [
+    {
+      "fact": "the Paracas textiles found wrapped around 2,200 year old mummies show a winged shaman carrying a severed head by its hair",
+      "at": "2026-12-26T11:29:03+00:00"
+    }
+  ]
 }
