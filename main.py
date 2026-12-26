@@ -682,8 +682,30 @@ VOICE_SAMPLE = ["ఈ ఊరి తలుపులకు తాళం ఎంద�
 def voice_samples(cfg: dict) -> None:
     """Records one short made-up Telugu line-up in a few free Gemini voices, the way the 5 PM facts Reel
     speaks it, into output/voices/ (workflow kind "voices"). To change that Reel's voice: facts_gemini_tts_voice."""
-    from reels.voice import cleanup, synthesize_all
-    out = ROOT / "output" / "voices"
+    import base64, os, time, requests
+    parts = []
+    for f in sorted((ROOT / "tmp_check").glob("*.mp3")):
+        parts += [{"text": "Clip " + f.stem}, {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(f.read_bytes()).decode()}}]
+    parts.append({"text": "For each clip: write exactly the Telugu words spoken, in Telugu script, with start and end second. Do not correct "
+                          "unclear words, mark them unclear. Say who speaks (man, old man, small child), and list other sounds or music. "
+                          "If nobody speaks write NO SPEECH. One line per clip."})
+    h = {"x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+    api = "https://generativelanguage.googleapis.com/v1beta/models"
+    names = [m["name"].split("/")[1] for m in requests.get(api + "?pageSize=200", headers=h, timeout=30).json().get("models", [])
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+    names = [n for n in names if "flash" in n and not any(x in n for x in ("tts", "image", "live", "audio", "omni"))]
+    print("CHECK models", names, flush=True)
+    done = 0
+    for model in sorted(names, reverse=True)[:8]:
+        r = requests.post(f"{api}/{model}:generateContent", headers=h, timeout=60, json={"contents": [{"parts": parts}]})
+        print("CHECK", model, r.status_code, flush=True)
+        if r.ok:
+            for line in "".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"]).splitlines():
+                print("CHECK", line, flush=True)
+            done += 1
+            if done == 2:
+                break
+    return
     for name in ("Puck", "Fenrir", "Sadachbia"):
         work = out / name
         work.mkdir(parents=True, exist_ok=True)
