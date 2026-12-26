@@ -127,6 +127,21 @@ def make(cfg: dict, dry_run: bool) -> None:
         print("No YouTube story waiting")
         return
     story = _load(folder)
+    if dry_run:  # TEMPORARY
+        import base64
+        import time
+        from .gemini import _post, _text
+        for i, ln in enumerate(story["lines"], 1):
+            for m in (cfg.get("gemini_model"), cfg.get("gemini_backup_model"), cfg.get("gemini_model")):
+                try:
+                    b = base64.b64encode((folder / "voice" / f"line-{i:02d}.mp3").read_bytes()).decode()
+                    print("HEARD", i, " ".join(_text(_post(m, {"contents": [{"parts": [{"text": "Transcribe this Telugu audio exactly as spoken, in Telugu script. Output only the words."}, {"inlineData": {"mimeType": "audio/mp3", "data": b}}]}]})).split()), flush=True)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    print("FAILED", i, m, str(e)[:120], flush=True)
+                    time.sleep(8)
+            time.sleep(4)
+        return
     if not dry_run and not story.get("approved"):
         raise SystemExit(f'{folder.name} is not approved yet (story.json "approved")')
     out = ROOT / "output" / "youtube-story"
