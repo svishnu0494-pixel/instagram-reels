@@ -115,6 +115,8 @@ def build(cfg: dict, folder: Path, out_dir: Path, partial: bool = False) -> tupl
 def description(story: dict, chapters: list[tuple[float, str]]) -> str:
     from .fullstory import _clock
     out = [story["description"], ""]
+    if story.get("playlist"):
+        out += [f"అన్ని కథలు / All stories: https://www.youtube.com/playlist?list={story['playlist']}", ""]
     if len(chapters) >= 3:  # YouTube needs three or more to show chapters
         out += [f"{_clock(s)} {name}" for s, name in chapters] + [""]
     return "\n".join(out + ["కథ నచ్చితే Like, Share చేయండి, ఇలాంటి కథల కోసం Subscribe చేయండి!", "",
@@ -155,5 +157,10 @@ def make(cfg: dict, dry_run: bool) -> None:
         try:
             youtube.set_thumbnail(yt, folder / "thumbnail.jpg")
         except Exception as e:  # noqa: BLE001 - the video is already up; only its cover is missing
+            print(f"WARNING: {e}")
+    if story.get("playlist"):
+        try:
+            youtube.add_to_playlist(yt, story["playlist"])
+        except Exception as e:  # noqa: BLE001 - the video is already up; only the playlist is missing
             print(f"WARNING: {e}")
     print(f"YouTube story uploaded: https://youtu.be/{yt}")
