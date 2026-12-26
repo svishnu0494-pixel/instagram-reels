@@ -42,17 +42,6 @@ def _voices(lines: list[dict], work: Path, cfg: dict, kept: list[Path]) -> list[
     if len(kept) == len(lines) and all(v.exists() for v in kept):
         return kept
     from .voice import synthesize_all
-    # TEMPORARY (never merge): 5 long takes on the backup model, raw takes kept
-    all_, res = [ln["text"] for ln in lines], []
-    keep = ROOT / "output" / "voices"
-    keep.mkdir(parents=True, exist_ok=True)
-    for i, (x, y) in enumerate(((1, 12), (13, 23), (24, 37), (38, 54), (55, 76))):
-        d = work / f"g{i}"
-        d.mkdir(parents=True, exist_ok=True)
-        res += synthesize_all(all_[x - 1:y], d, {**cfg, "gemini_tts_model": cfg["gemini_tts_backup_model"], "gemini_tts_retakes": 0})
-        for w in d.glob("take*/gemini_all.wav"):
-            run(["ffmpeg", "-y", "-v", "error", "-i", str(w), "-b:a", "160k", str(keep / f"raw{i}.mp3")])
-    return res
     groups: list[list[str]] = []
     for ln in lines:
         if "chapter" in ln or not groups:
@@ -138,10 +127,6 @@ def make(cfg: dict, dry_run: bool) -> None:
         print("No YouTube story waiting")
         return
     story = _load(folder)
-    if dry_run:  # TEMPORARY
-        from scripts.tmp_study import go
-        go(cfg, [x["text"] for x in story["lines"][:12]])
-        return
     if not dry_run and not story.get("approved"):
         raise SystemExit(f'{folder.name} is not approved yet (story.json "approved")')
     out = ROOT / "output" / "youtube-story"

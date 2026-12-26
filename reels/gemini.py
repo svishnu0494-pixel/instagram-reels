@@ -62,10 +62,8 @@ def tts(model: str, voice: str, text: str, style: str = "", parts: list[tuple[st
     speech_metadata annotation; if that call fails, the text is voiced with no style rather than risk it.
 
     parts = [(text, style), ...]: the same text cut into pieces that each have their own delivery (hook, middle, end)."""
-    if not model.startswith("gemini-3.8"):  # older models take the style as an instruction in front of the text
-        how = (parts[len(parts) // 2][1] if parts else style) or "clear, natural Telugu storyteller"
-        text = (f"Read this Telugu text aloud. Voice style: {how}. Pause two full seconds between paragraphs. "
-                f"Say only the text below:\n\n" + text.replace("<long pause>", "\n"))
+    if not model.startswith("gemini-3.8"):  # older models refuse Telugu stories ("SAFETY") when told how to read them
+        text = text.replace("<long pause>", "\n")
     elif parts or style:
         try:
             return _tts_interactions(model, voice, parts or [(text, style)])
