@@ -132,7 +132,7 @@ def make(cfg: dict, dry_run: bool) -> None:
         import time
         from .gemini import _post, _text
         for i, ln in enumerate(story["lines"], 1):
-            for m in (cfg.get("gemini_model"), cfg.get("gemini_backup_model"), cfg.get("gemini_model")):
+            for m in (cfg.get("gemini_backup_model"), cfg.get("gemini_model")):
                 try:
                     b = base64.b64encode((folder / "voice" / f"line-{i:02d}.mp3").read_bytes()).decode()
                     print("HEARD", i, " ".join(_text(_post(m, {"contents": [{"parts": [{"text": "Transcribe this Telugu audio exactly as spoken, in Telugu script. Output only the words."}, {"inlineData": {"mimeType": "audio/mp3", "data": b}}]}]})).split()), flush=True)
