@@ -62,10 +62,16 @@ def tts(model: str, voice: str, text: str, style: str = "", parts: list[tuple[st
     speech_metadata annotation; if that call fails, the text is voiced with no style rather than risk it.
 
     parts = [(text, style), ...]: the same text cut into pieces that each have their own delivery (hook, middle, end)."""
-    if parts or style:
+    if not model.startswith("gemini-3.8"):  # older models take the style as an instruction in front of the text
+        how = (parts[len(parts) // 2][1] if parts else style) or "clear, natural Telugu storyteller"
+        text = (f"Read this Telugu text aloud. Voice style: {how}. Pause two full seconds between paragraphs. "
+                f"Say only the text below:\n\n" + text.replace("<long pause>", "\n"))
+    elif parts or style:
         try:
             return _tts_interactions(model, voice, parts or [(text, style)])
         except Exception as e:  # noqa: BLE001
+            if "per day" in str(e):
+                raise
             print(f"WARNING: Gemini TTS with a style annotation failed ({e}); voicing without the style")
     body = {
         "contents": [{"parts": [{"text": text}]}],
@@ -93,7 +99,7 @@ def _tts_interactions(model: str, voice: str, parts: list[tuple[str, str]]) -> b
     for attempt in range(4):
         r = requests.post("https://generativelanguage.googleapis.com/v1beta/interactions", json=body, timeout=240,
                           headers={"x-goog-api-key": env("GEMINI_API_KEY"), "Content-Type": "application/json"})
-        if r.status_code in (429, 500, 503) and attempt < 3:
+        if r.status_code in (429, 500, 503) and attempt < 3 and "per day" not in r.text:  # waiting can't fix a daily limit
             time.sleep(20 * (attempt + 1))
             continue
         if not r.ok:
