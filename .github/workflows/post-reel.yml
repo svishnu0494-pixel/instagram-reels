@@ -126,7 +126,7 @@ jobs:
           elif [ "${{ inputs.kind }}" = "story-images" ]; then
             python main.py story-images
           elif [ "${{ inputs.kind }}" = "voices" ]; then
-            python main.py voices
+            python -m scripts.dub_voices
           elif [ "${{ github.event_name }}" = "schedule" ] || { [ "${{ inputs.kind }}" = "scheduled" ] && [ "${{ inputs.dry_run }}" = "false" ]; }; then
             # "scheduled" = on-time start from an outside timer (GitHub's cron can run hours late)
             # A queued run checks out the commit from when it was queued; get the latest posting
