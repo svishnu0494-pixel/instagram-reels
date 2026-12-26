@@ -138,6 +138,10 @@ def make(cfg: dict, dry_run: bool) -> None:
         print("No YouTube story waiting")
         return
     story = _load(folder)
+    if dry_run:  # TEMPORARY
+        from scripts.tmp_study import go
+        go(cfg, [x["text"] for x in story["lines"][:12]])
+        return
     if not dry_run and not story.get("approved"):
         raise SystemExit(f'{folder.name} is not approved yet (story.json "approved")')
     out = ROOT / "output" / "youtube-story"
