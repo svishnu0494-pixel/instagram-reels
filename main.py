@@ -682,6 +682,20 @@ VOICE_SAMPLE = ["ఈ ఊరి తలుపులకు తాళం ఎంద�
 def voice_samples(cfg: dict) -> None:
     """Records one short made-up Telugu line-up in a few free Gemini voices, the way the 5 PM facts Reel
     speaks it, into output/voices/ (workflow kind "voices"). To change that Reel's voice: facts_gemini_tts_voice."""
+    import base64, os, time, requests
+    for f in sorted((ROOT / "tmp_check").glob("*.mp3")):
+        for model in ("gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"):
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=120, json={"contents": [{"parts": [
+                {"inline_data": {"mime_type": "audio/mp3", "data": base64.b64encode(f.read_bytes()).decode()}},
+                {"text": "Write exactly the Telugu words spoken in this 4 second clip, in Telugu script, with start and end second. "
+                         "Do not correct unclear words. Also say who speaks (man, old man, small child) and list the other sounds, "
+                         "and if there is music. If nobody speaks, say NO SPEECH. One line."}]}]})
+            if r.ok:
+                print("CHECK", f.name, model, " ".join(p.get("text", "") for p in r.json()["candidates"][0]["content"]["parts"]).replace("\n", " "), flush=True)
+                break
+            print("CHECK", f.name, model, r.status_code, flush=True); time.sleep(5)
+    return
     from reels.voice import cleanup, synthesize_all
     out = ROOT / "output" / "voices"
     for name in ("Puck", "Fenrir", "Sadachbia"):
