@@ -149,6 +149,11 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
         try:
             out, rates = _gemini_take(lines, d, cfg)
         except Exception as e:
+            backup = cfg.get("gemini_tts_backup_model")
+            if best is None and backup and backup != cfg.get("gemini_tts_model"):
+                # same voice from an older Gemini model with its own daily limit, before the Microsoft voice
+                print(f"WARNING: {e}\nVoicing with {backup} instead.")
+                return _gemini_reel(lines, work, {**cfg, "gemini_tts_model": backup, "gemini_tts_retakes": min(1, int(cfg.get("gemini_tts_retakes", 2)))})
             if best is None:  # the first take failing goes to the fallback voice, as before
                 raise
             print(f"WARNING: voice retake failed ({e}); keeping the best take so far")
