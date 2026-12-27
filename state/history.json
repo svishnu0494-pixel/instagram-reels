@@ -614,6 +614,15 @@
       "slot": "2026-12-27 14:00",
       "youtube_id": "lKWmgv_LhLs",
       "facebook_id": "1921383472822232"
+    },
+    {
+      "title": "King Coloman dog testicles trick",
+      "video": "output/20261227-1712-king-coloman-dog-testicles-trick",
+      "media_id": "18125513165599834",
+      "at": "2026-12-27T11:46:16+00:00",
+      "slot": "2026-12-27 17:00",
+      "youtube_id": "v0vn6fzDZjc",
+      "facebook_id": "1722746886110722"
     }
   ],
   "series": {
@@ -2271,11 +2280,25 @@
       "posted_at": "2026-12-27T09:16:47+00:00"
     }
   },
-  "facts_spare": [],
+  "facts_spare": [
+    {
+      "fact": "the Centripetal Spring Armchair of 1849 , one of the first modern office chairs, was unsuccessful outside the US because it was considered immorally comfortable",
+      "article": "Centripetal Spring Armchair",
+      "search_en": "office chair banned for being comfortable",
+      "search_te": "చాలా సౌకర్యంగా ఉందని చైర్ బ్యాన్",
+      "telugu": 0,
+      "others": 0,
+      "details": "- The chair was designed in 1849 by American inventor Thomas E. Warren\n- It was produced by the American Chair Company located in Troy, New York\n- The chair is made of cast iron and varnished steel with wood and velvet upholstery\n- It has dimensions of 107 by 61 by 71 centimeters\n- The chair features a revolving seat, caster wheels, tilt movement in all directions, a headrest, and armrests\n- The seat rests on four large flexible C-shaped steel springs\n- It was first presented at the 1851 Great Exhibition in London\n- Victorian morality valued rigid, unsupportive seats to demonstrate willpower and morality through upright posture"
+    }
+  ],
   "facts_used": [
     {
       "fact": "the Paracas textiles found wrapped around 2,200 year old mummies show a winged shaman carrying a severed head by its hair",
       "at": "2026-12-26T11:29:03+00:00"
+    },
+    {
+      "fact": "an account in the Illuminated Chronicle holds that King Coloman of Hungary ordered the castration of his nephew, the future Béla II, but the soldier assigned the task brought him dog testicles instead",
+      "at": "2026-12-27T11:46:16+00:00"
     }
   ]
 }
