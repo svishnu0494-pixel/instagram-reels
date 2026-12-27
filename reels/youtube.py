@@ -133,6 +133,22 @@ def wait_processed(video_id: str, timeout_s: int = 180) -> bool:
         time.sleep(10)
 
 
+def not_counted(video_id: str) -> str:
+    """Why YouTube would not count this video's watch hours (only public long videos do); empty when they count."""
+    r = requests.get("https://www.googleapis.com/youtube/v3/videos", timeout=30,
+                     params={"part": "status", "id": video_id}, headers={"Authorization": f"Bearer {access_token()}"})
+    r.raise_for_status()
+    items = r.json().get("items")
+    if not items:
+        return "YouTube does not list it"
+    privacy = items[0]["status"]["privacyStatus"]
+    if privacy != "public":
+        return f"it is {privacy}, not public"
+    # a Short stays on its /shorts/ page; a long video is sent on to /watch
+    page = requests.get(f"https://www.youtube.com/shorts/{video_id}", allow_redirects=False, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+    return "YouTube shows it as a Short" if page.status_code == 200 else ""
+
+
 def set_thumbnail(video_id: str, image: Path) -> None:
     r = requests.post("https://www.googleapis.com/upload/youtube/v3/thumbnails/set", timeout=120,
                       params={"videoId": video_id, "uploadType": "media"}, data=image.read_bytes(),
