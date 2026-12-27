@@ -7,6 +7,7 @@ runs when started by hand (workflow kind `youtube-story`). Never posted to Insta
 """
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -123,6 +124,16 @@ def description(story: dict, chapters: list[tuple[float, str]]) -> str:
                             " ".join("#" + t for t in story.get("hashtags", []))])
 
 
+def check_long(video: Path) -> None:
+    """Stops an upload YouTube would treat as a Short (upright or square, up to 3 minutes): Shorts earn no watch hours."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(video)],
+                         capture_output=True, text=True, check=True).stdout
+    w, h = (int(x) for x in out.strip().strip(",").split(",")[:2])
+    secs = duration(video)
+    if w <= h or secs <= 180:
+        raise SystemExit(f"Not uploaded: {w}x{h}, {secs:.0f} s would not count as a long video (needs landscape and over 3 minutes)")
+
+
 def make(cfg: dict, dry_run: bool) -> None:
     folder = next_story()
     if not folder:
@@ -148,6 +159,7 @@ def make(cfg: dict, dry_run: bool) -> None:
         small.replace(video)
         print("Dry run: not uploaded")
         return
+    check_long(video)
     from . import youtube
     from .links import with_links
     yt = youtube.upload_video(video, story["title"], with_links(desc, cfg, "youtube"), cfg,
@@ -164,3 +176,8 @@ def make(cfg: dict, dry_run: bool) -> None:
         except Exception as e:  # noqa: BLE001 - the video is already up; only the playlist is missing
             print(f"WARNING: {e}")
     print(f"YouTube story uploaded: https://youtu.be/{yt}")
+    youtube.wait_processed(yt)
+    problem = youtube.not_counted(yt)
+    if problem:
+        raise SystemExit(f"https://youtu.be/{yt} will not count toward watch hours: {problem}")
+    print("Checked: public and long, so its watch hours count")
