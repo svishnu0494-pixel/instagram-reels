@@ -578,6 +578,42 @@
       "slot": "2026-12-26 20:00",
       "youtube_id": "87JvJN7Ah5Q",
       "facebook_id": "1814980403961664"
+    },
+    {
+      "title": "Devotional 2026-12-27 Vaikunta Ekadasi series: Prahlada's devotion and Lord Narasimha",
+      "video": "output/20261227-0748-devotional-2026-12-27-vaikunta-ekadasi-s",
+      "media_id": "17882333406576606",
+      "at": "2026-12-27T02:22:43+00:00",
+      "slot": "2026-12-27 08:00",
+      "youtube_id": "qjW8tJbJblE",
+      "facebook_id": "2181748325803656"
+    },
+    {
+      "title": "Retro: 004-std-booth-meter",
+      "video": "retro_queue/004-std-booth-meter/reel.mp4",
+      "media_id": "17913595737603650",
+      "at": "2026-12-27T04:19:28+00:00",
+      "slot": "2026-12-27 10:00",
+      "youtube_id": "_hgk11SrREU",
+      "facebook_id": "1172761722028956"
+    },
+    {
+      "title": "Weekly: 20261227-1150-weekly",
+      "video": "output/20261227-1150-weekly/reel.mp4",
+      "media_id": "18145302346711136",
+      "at": "2026-12-27T06:21:24+00:00",
+      "slot": "2026-12-27 12:00",
+      "youtube_id": "VXe_e8-Pghw",
+      "facebook_id": "1184050574357603"
+    },
+    {
+      "title": "Family: 013-ammamma-secret-note",
+      "video": "family_queue/013-ammamma-secret-note/reel.mp4",
+      "media_id": "18135415285925946",
+      "at": "2026-12-27T08:20:35+00:00",
+      "slot": "2026-12-27 14:00",
+      "youtube_id": "lKWmgv_LhLs",
+      "facebook_id": "1921383472822232"
     }
   ],
   "series": {
@@ -1211,7 +1247,8 @@
     "ekadasi-series-gajendra",
     "ekadasi-series-srirangam",
     "ekadasi-series-bhadrachalam",
-    "ekadasi-series-tirumala-dwaram"
+    "ekadasi-series-tirumala-dwaram",
+    "ekadasi-series-prahlada"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
@@ -2224,6 +2261,10 @@
     "006-ayyappa-fathers-shawl": {
       "youtube_id": "iN-b4qlcthM",
       "posted_at": "2026-12-26T14:41:57+00:00"
+    },
+    "005-shy-tiger": {
+      "youtube_id": "9Jsq2b90Sec",
+      "posted_at": "2026-12-27T08:46:31+00:00"
     }
   },
   "facts_spare": [],
