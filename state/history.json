@@ -578,6 +578,15 @@
       "slot": "2026-12-26 20:00",
       "youtube_id": "87JvJN7Ah5Q",
       "facebook_id": "1814980403961664"
+    },
+    {
+      "title": "Devotional 2026-12-27 Vaikunta Ekadasi series: Prahlada's devotion and Lord Narasimha",
+      "video": "output/20261227-0748-devotional-2026-12-27-vaikunta-ekadasi-s",
+      "media_id": "17882333406576606",
+      "at": "2026-12-27T02:22:43+00:00",
+      "slot": "2026-12-27 08:00",
+      "youtube_id": "qjW8tJbJblE",
+      "facebook_id": "2181748325803656"
     }
   ],
   "series": {
@@ -1211,7 +1220,8 @@
     "ekadasi-series-gajendra",
     "ekadasi-series-srirangam",
     "ekadasi-series-bhadrachalam",
-    "ekadasi-series-tirumala-dwaram"
+    "ekadasi-series-tirumala-dwaram",
+    "ekadasi-series-prahlada"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
