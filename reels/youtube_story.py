@@ -130,8 +130,8 @@ def make(cfg: dict, dry_run: bool) -> None:
     if not dry_run and not story.get("approved"):
         raise SystemExit(f'{folder.name} is not approved yet (story.json "approved")')
     if dry_run and folder.name.startswith("007"):  # TEMPORARY
-        from .tmp_voice import go
-        return go(cfg, story["lines"])
+        from .tmp_check import go
+        return go()
     out = ROOT / "output" / "youtube-story"
     ready = folder / "video.mp4"
     if ready.exists():
