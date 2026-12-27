@@ -623,6 +623,15 @@
       "slot": "2026-12-27 17:00",
       "youtube_id": "v0vn6fzDZjc",
       "facebook_id": "1722746886110722"
+    },
+    {
+      "title": "పరమానందయ్య శిష్యులు: తెలివితక్కువ శిష్యుల కథ part 6",
+      "video": "output/20261227-1949-part-6",
+      "media_id": "18094751087309820",
+      "at": "2026-12-27T14:23:44+00:00",
+      "slot": "2026-12-27 20:00",
+      "youtube_id": "7yfxNpVyLyI",
+      "facebook_id": "1885308735931673"
     }
   ],
   "series": {
@@ -666,7 +675,7 @@
         }
       ]
     },
-    "next_part": 6,
+    "next_part": 7,
     "target_seconds": 40,
     "scripts": {
       "1": {
@@ -1240,6 +1249,11 @@
         "media_id": "17900546595427360",
         "video": "output/20261226-1949-part-5",
         "cta_seconds": 8.925
+      },
+      "6": {
+        "media_id": "18094751087309820",
+        "video": "output/20261227-1949-part-6",
+        "cta_seconds": 8.5
       }
     }
   },
