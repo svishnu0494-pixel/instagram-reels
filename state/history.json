@@ -632,6 +632,15 @@
       "slot": "2026-12-27 20:00",
       "youtube_id": "7yfxNpVyLyI",
       "facebook_id": "1885308735931673"
+    },
+    {
+      "title": "Devotional 2026-12-28 Vaikunta Ekadasi series: Dhruva and the pole star",
+      "video": "output/20261228-0749-devotional-2026-12-28-vaikunta-ekadasi-s",
+      "media_id": "17952688344367663",
+      "at": "2026-12-28T02:23:46+00:00",
+      "slot": "2026-12-28 08:00",
+      "youtube_id": "zOqntXE5lZA",
+      "facebook_id": "1817818466190368"
     }
   ],
   "series": {
@@ -1271,7 +1280,8 @@
     "ekadasi-series-srirangam",
     "ekadasi-series-bhadrachalam",
     "ekadasi-series-tirumala-dwaram",
-    "ekadasi-series-prahlada"
+    "ekadasi-series-prahlada",
+    "ekadasi-series-dhruva"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
