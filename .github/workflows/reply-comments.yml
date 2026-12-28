@@ -8,7 +8,7 @@ on:
     - cron: "20,50 3,5,9,12,15 * * *"
     - cron: "20 17 * * *"
   pull_request:   # test on pull requests: permission check + dry run, never replies
-    paths: ["reels/comments.py", ".github/workflows/reply-comments.yml"]
+    paths: ["reels/comments.py", "reels/comment_sites.py", ".github/workflows/reply-comments.yml"]
   workflow_dispatch:
     inputs:
       mode:
@@ -41,7 +41,7 @@ jobs:
     # Public repo: pull requests from forks never run here (no secrets, no minutes spent on strangers' code).
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -58,6 +58,9 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           NOTICE_TEXT: ${{ inputs.notice_text }}
           IG_MEDIA: ${{ inputs.ig_media }}
           FB_POST: ${{ inputs.fb_post }}

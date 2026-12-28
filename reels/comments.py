@@ -1,5 +1,7 @@
 """Replies to new comments on recent Reels with short, friendly Telugu replies (Gemini free tier).
 
+Instagram here; Facebook and YouTube go through the same steps with the classes in comment_sites.py.
+
 Run:  python -m reels.comments            (posts replies)
       python -m reels.comments --dry-run  (only prints what it would reply)
       python -m reels.comments --check    (shows the token's permissions and one Reel's comments)
@@ -93,6 +95,8 @@ def save_state(state: dict, keep_days: int = 30) -> None:
 # ---------------------------------------------------------------- Graph API
 
 class Graph:
+    site = "Instagram"
+
     def __init__(self, cfg: dict):
         self.base = f"{env('IG_GRAPH_HOST', required=False) or 'https://graph.facebook.com'}/{cfg.get('graph_api_version', 'v27.0')}"
         self.token = env("IG_ACCESS_TOKEN")
@@ -112,10 +116,10 @@ class Graph:
                 continue
             if r.status_code >= 400 or "error" in data:
                 err = data.get("error", data)
-                raise PermissionError(f"Instagram API {r.status_code}: {err}") if r.status_code in (400, 403) and \
-                    err.get("code") in (10, 200, 3) else RuntimeError(f"Instagram API {r.status_code}: {err}")
+                raise PermissionError(f"{self.site} API {r.status_code}: {err}") if r.status_code in (400, 403) and \
+                    err.get("code") in (10, 200, 3) else RuntimeError(f"{self.site} API {r.status_code}: {err}")
             return data
-        raise RuntimeError("Instagram API kept failing")
+        raise RuntimeError(f"{self.site} API kept failing")
 
     def get(self, path: str, **params) -> dict:
         return self._call("GET", path, **params)
@@ -164,9 +168,12 @@ def _ts(s: str) -> datetime:
 
 # ---------------------------------------------------------------- deciding
 
-def decide(cfg: dict, batch: list[dict]) -> dict[str, dict]:
+def decide(cfg: dict, batch: list[dict], site: str = "Instagram") -> dict[str, dict]:
     """batch items: {id, text, username, reel}. Returns id -> {action, reason, reply}."""
-    prompt = ("Comments to handle (JSON). `reel` is the caption of the Reel the comment is on.\n"
+    where = "" if site == "Instagram" else (
+        f"These comments are on the same creator's {site} {'channel' if site == 'YouTube' else 'Page'}; "
+        f"never mention Instagram{', and say subscribe instead of follow' if site == 'YouTube' else ''}.\n")
+    prompt = (where + "Comments to handle (JSON). `reel` is the caption of the Reel the comment is on.\n"
               + json.dumps(batch, ensure_ascii=False, indent=1)
               + "\nReturn one item per comment id, in the same order.")
     models = cfg.get("comment_models") or ["gemini-3.5-flash-lite", cfg.get("gemini_model", "gemini-3.8-flash")]
@@ -189,13 +196,39 @@ def clean_reply(text: str) -> str:
 
 # ---------------------------------------------------------------- main
 
-def run(dry_run: bool = False) -> None:
+def run_all(dry_run: bool = False) -> None:
+    """Instagram first, then the other sites. A problem on one site never stops the others."""
+    from .comment_sites import SITES
+    cfg, failed = load_config(), None
+    try:
+        run(dry_run)
+    except Exception as e:  # raised again at the end, so the workflow still shows it
+        failed = e
+    for name, site in SITES.items():
+        if not (cfg.get("comment_replies", True) and cfg.get(f"comment_replies_{name}", False)):
+            continue
+        print(f"\n--- {site.site} ---")
+        try:
+            g = site(cfg)
+            if missing := g.missing():
+                print(f"Off until the {site.site} sign-in has: {', '.join(sorted(missing))} ({site.fix}).")
+                continue
+            run(dry_run, g, cfg.get(f"comment_max_replies_{name}"))
+        except Exception as e:
+            print(f"WARNING: {site.site} replies failed: {e}")
+            failed = failed or e
+    if failed:
+        raise failed
+
+
+def run(dry_run: bool = False, g=None, cap: int | None = None) -> None:
     cfg = load_config()
     if not cfg.get("comment_replies", True) and not dry_run:
         print("comment_replies is off in config.yaml; nothing to do.")
         return
-    g = Graph(cfg)
-    if not dry_run and not g.can_reply():
+    instagram = g is None
+    g = g or Graph(cfg)
+    if instagram and not dry_run and not g.can_reply():
         print("The Instagram token can't reply to comments yet (instagram_manage_comments missing). "
               "Run scripts/instagram_token.py on the PC to add it. Nothing done.")
         return
@@ -222,16 +255,17 @@ def run(dry_run: bool = False) -> None:
                 continue
             if now - _ts(c["timestamp"]) > max_age:
                 continue
+            link = c.get("permalink") or m.get("permalink")
             text = (c.get("text") or "").strip()
             if not text or LINK.search(text):
                 handled[cid] = {"at": now.isoformat(), "action": "skip", "reason": "empty or link", "text": text[:200],
-                                "user": c.get("username"), "permalink": m.get("permalink")}
+                                "user": c.get("username"), "permalink": link}
                 continue
-            todo.append({"id": cid, "text": text[:500], "username": c.get("username"), "reel": caption,
-                         "_permalink": m.get("permalink"), "_ts": c["timestamp"]})
+            todo.append({"id": cid, "text": text[:500], "username": c.get("username"), "reel": c.get("caption") or caption,
+                         "_permalink": link, "_ts": c["timestamp"]})
 
     todo.sort(key=lambda c: c["_ts"])  # oldest first: nobody waits more than one run
-    cap = cfg.get("comment_max_replies_per_run", 12)
+    cap = cap or cfg.get("comment_max_replies_per_run", 12)
     print(f"@{me}: {len(todo)} new comment(s) to look at, {already} already answered.")
     if not todo:
         save_state(state)
@@ -241,7 +275,7 @@ def run(dry_run: bool = False) -> None:
     for i in range(0, len(todo), 20):
         batch = todo[i:i + 20]
         try:
-            decisions.update(decide(cfg, [{k: v for k, v in c.items() if not k.startswith("_")} for c in batch]))
+            decisions.update(decide(cfg, [{k: v for k, v in c.items() if not k.startswith("_")} for c in batch], g.site))
         except RuntimeError as e:  # free-tier quota or overload: these comments wait for the next run
             print(f"WARNING: {e}")
             break
@@ -328,6 +362,13 @@ def check() -> None:
             print(f"  {m['timestamp']} comments_count={m.get('comments_count')} readable={len(cs)} {m.get('permalink')}")
         except Exception as e:
             print(f"  {m['timestamp']} cannot read comments: {e}")
+    from .comment_sites import SITES
+    for site in SITES.values():
+        try:
+            s = site(cfg)
+            print(f"{site.site}: missing {', '.join(sorted(s.missing())) or 'nothing, ready to reply'}")
+        except Exception as e:
+            print(f"{site.site}: check failed: {e}")
 
 
 if __name__ == "__main__":
@@ -337,7 +378,7 @@ if __name__ == "__main__":
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     try:
-        selftest() if a.selftest else check() if a.check else run(dry_run=a.dry_run)
+        selftest() if a.selftest else check() if a.check else run_all(dry_run=a.dry_run)
     except PermissionError as e:
         print(f"PERMISSION MISSING: {e}\nThe Instagram token needs the instagram_manage_comments permission.")
         sys.exit(2)
