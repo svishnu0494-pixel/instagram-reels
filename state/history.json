@@ -659,6 +659,15 @@
       "slot": "2026-12-28 14:00",
       "youtube_id": "zGwT-mNVv3s",
       "facebook_id": "1734511301608166"
+    },
+    {
+      "title": "Immoral 1849 Office Chair",
+      "video": "output/20261228-1657-immoral-1849-office-chair",
+      "media_id": "18144494443559408",
+      "at": "2026-12-28T11:30:03+00:00",
+      "slot": "2026-12-28 17:00",
+      "youtube_id": "nOrCaFs_qrs",
+      "facebook_id": "1637366908074982"
     }
   ],
   "series": {
@@ -2330,17 +2339,7 @@
       "posted_at": "2026-12-28T09:05:16+00:00"
     }
   },
-  "facts_spare": [
-    {
-      "fact": "the Centripetal Spring Armchair of 1849 , one of the first modern office chairs, was unsuccessful outside the US because it was considered immorally comfortable",
-      "article": "Centripetal Spring Armchair",
-      "search_en": "office chair banned for being comfortable",
-      "search_te": "చాలా సౌకర్యంగా ఉందని చైర్ బ్యాన్",
-      "telugu": 0,
-      "others": 0,
-      "details": "- The chair was designed in 1849 by American inventor Thomas E. Warren\n- It was produced by the American Chair Company located in Troy, New York\n- The chair is made of cast iron and varnished steel with wood and velvet upholstery\n- It has dimensions of 107 by 61 by 71 centimeters\n- The chair features a revolving seat, caster wheels, tilt movement in all directions, a headrest, and armrests\n- The seat rests on four large flexible C-shaped steel springs\n- It was first presented at the 1851 Great Exhibition in London\n- Victorian morality valued rigid, unsupportive seats to demonstrate willpower and morality through upright posture"
-    }
-  ],
+  "facts_spare": [],
   "facts_used": [
     {
       "fact": "the Paracas textiles found wrapped around 2,200 year old mummies show a winged shaman carrying a severed head by its hair",
@@ -2349,6 +2348,10 @@
     {
       "fact": "an account in the Illuminated Chronicle holds that King Coloman of Hungary ordered the castration of his nephew, the future Béla II, but the soldier assigned the task brought him dog testicles instead",
       "at": "2026-12-27T11:46:16+00:00"
+    },
+    {
+      "fact": "the Centripetal Spring Armchair of 1849 , one of the first modern office chairs, was unsuccessful outside the US because it was considered immorally comfortable",
+      "at": "2026-12-28T11:30:03+00:00"
     }
   ]
 }
