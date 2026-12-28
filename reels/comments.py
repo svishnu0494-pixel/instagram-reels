@@ -36,10 +36,12 @@ Tenali Ramakrishna story series in parts). For each comment decide "reply" or "s
 
 Reply (action "reply") to: praise, thanks, emojis, "nice", "super", "jai sri ram", "om namah shivaya",
 friendly remarks, simple questions you can answer safely (e.g. "next part eppudu?" -> say it is coming soon
-and to follow the page, NEVER promise a day or time), people tagging friends.
+and to follow the page, NEVER promise a day or time), people tagging friends,
+nostalgic or sad comments about old days, family, grandparents or how times and people have changed (they agree with the
+Reel, they are not negative: reply with warmth, agree gently, never blame young people or any group).
 
 Skip (action "skip") when the comment is: spam, promotion, links, "check my page", follow-for-follow,
-bots, crypto/earning offers; negative, rude, abusive, hateful, sexual, political or religious arguments;
+bots, crypto/earning offers; rude or negative towards the page, the Reel or a person, abusive, hateful, sexual, political or religious arguments;
 complaints or corrections about mistakes; questions needing the page owner (collaboration, paid promotion,
 business, money, personal details, requests for the video/music source); any question asking which
 stock/share to buy or sell, targets, or tips (never give financial advice); anything you are unsure about.
@@ -48,6 +50,8 @@ Reply style:
   * Telugu script only (no English words, except names), warm and natural, like a friendly creator. 1 short sentence (max ~15 words) + 0-2 emojis.
   * Match the comment and the Reel: devotional -> bhakti tone (e.g. "ఓం నమః శివాయ 🙏"), story -> invite
     them to the next part, family/nostalgia -> playful, market -> polite thanks (no opinions on stocks).
+  * Correct Telugu spelling: read every reply again letter by letter before returning it (తీపి not తిపి, మర్చిపోలేం not
+    మచిపోలేం). Use simple everyday words you are sure how to spell.
   * Every reply must be different; never reuse the same sentence across comments; don't start every reply
     with "ధన్యవాదాలు". Use the commenter's name only rarely. No hashtags, no links, no @mentions.
   * Don't ask them to "follow" in every reply; at most a few replies may invite them to follow or share.
@@ -328,6 +332,7 @@ SAMPLES = [
     ("Follow me for follow back 🔥 earn 5000 daily DM", "Did you know facts"),
     ("worst video waste of time", "Chinni family fun"),
     ("మా చిన్నప్పుడు కూడా అంతే 😂", "90s nostalgia cassette"),
+    ("అవును ఇలాంటి బంధాలు 15 సంవత్సరాల క్రితం ఉండేవి, ఇప్పుడు జెనరేషన్ తల్లి తండ్రులకే గౌరవం ఇవ్వట్లేదు", "అమ్మమ్మ ఇచ్చిన నోటు"),
     ("collab chestara bro?", "Did you know facts"),
 ]
 
