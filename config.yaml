@@ -200,6 +200,9 @@ share_to_feed: true
 
 # ---- Comment replies (workflow "Reply to comments", 3 runs in the 90 min after each slot) ----
 comment_replies: true             # false = stop replying (the workflow then does nothing)
+comment_replies_facebook: true    # start by themselves once the Facebook sign-in has the comment permissions
+comment_replies_youtube: true     # same, once the YouTube sign-in allows comments
+comment_max_replies_youtube: 5    # per run: each reply costs 50 of YouTube's 10,000 free units a day
 comment_media_days: 7             # look at comments on posts from the last 7 days
 comment_max_age_hours: 48         # don't answer comments older than this
 comment_max_replies_per_run: 12   # cap so the page never looks like a reply bot

@@ -8,7 +8,8 @@ A Page token made from a long-lived user token does not expire. Nothing secret i
 
 How to get the user token (2 minutes):
  1. developers.facebook.com/tools/explorer -> pick your app -> "User or Page": Get User Access Token
- 2. Add permissions: pages_show_list, pages_read_engagement, pages_manage_posts -> Generate Access Token
+ 2. Add permissions: pages_show_list, pages_read_engagement, pages_manage_posts,
+    pages_read_user_content, pages_manage_engagement -> Generate Access Token
  3. Click the (i) next to the token -> "Open in Access Token Tool" -> "Extend Access Token" -> copy it
 """
 import getpass
@@ -24,7 +25,8 @@ from dotenv import load_dotenv
 
 REPO = "svishnu0494-pixel/instagram-reels"
 GRAPH = "https://graph.facebook.com/v27.0"
-NEED = {"pages_show_list", "pages_read_engagement", "pages_manage_posts"}
+NEED = {"pages_show_list", "pages_read_engagement", "pages_manage_posts",
+        "pages_read_user_content", "pages_manage_engagement"}  # the last two: read and answer comments
 
 
 def get(path: str, **params) -> dict:
