@@ -6,6 +6,8 @@ name: Slot clock
 # then dispatches itself again for the next slot. A run may last at most ~5.5 h, so on the long
 # night gap it just wakes up, re-arms and sleeps again.
 #
+# While it waits it also starts "Reply to comments" every 30 minutes, at :05 and :35 IST.
+#
 # "Post a Reel" still decides everything else (pause, weekdays-only market, per-slot dedupe), so an
 # extra start is harmless. The cron below only restarts the chain if it ever breaks: a cron run exits
 # at once when a clock run is already waiting.
@@ -20,7 +22,7 @@ on:
     - cron: "41 */2 * * *"
 
 permissions:
-  actions: write    # to dispatch "Post a Reel" and the next clock run
+  actions: write    # to dispatch "Post a Reel", "Reply to comments" and the next clock run
   contents: read
 
 jobs:
@@ -76,6 +78,28 @@ jobs:
                           return t
               return None
 
+          def next_reply(now):
+              """The next :05 or :35, away from the :47 slot starts."""
+              t = now.replace(minute=5, second=0, microsecond=0)
+              while t <= now:
+                  t += dt.timedelta(minutes=30)
+              return t
+
+          def sleep_until(end):
+              """Sleeps until `end`, starting the comment replies on the way. A failed start is only skipped."""
+              while True:
+                  now = dt.datetime.now(IST)
+                  reply = next_reply(now)
+                  time.sleep(max(0, (min(reply, end) - now).total_seconds()))
+                  if reply >= end:
+                      return
+                  try:
+                      r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{REPO}/actions/workflows/reply-comments.yml/dispatches",
+                                          "-f", "ref=main", "-f", "inputs[mode]=reply"], timeout=60)
+                      print(f"{reply:%H:%M} comment replies", "started" if r.returncode == 0 else "not started", flush=True)
+                  except Exception as e:
+                      print("comment replies not started:", e, flush=True)
+
           now = dt.datetime.now(IST)
           # A run that started a little late still fires a start it just missed, but never one the
           # previous clock run already fired.
@@ -88,10 +112,10 @@ jobs:
               wait = (target - now).total_seconds()
               print(f"now {now:%d %b %H:%M} IST, next start {target:%d %b %H:%M} IST, wait {wait/60:.0f} min")
               if wait <= MAX_SLEEP:
-                  time.sleep(max(0, wait))
+                  sleep_until(target)
                   fire = True
               else:
-                  time.sleep(MAX_SLEEP)
+                  sleep_until(now + dt.timedelta(seconds=MAX_SLEEP))
 
           def gh(*args):
               for attempt in range(4):

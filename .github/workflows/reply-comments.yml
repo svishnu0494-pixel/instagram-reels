@@ -2,11 +2,9 @@ name: Reply to comments
 
 on:
   schedule:
-    # UTC times (IST = UTC + 5:30). Three runs in the ~90 minutes after each posting slot
-    # (8 AM, 10 AM, 2 PM, 5 PM, 8 PM IST): slot +20, +50 and +80 min, plus one 10:50 PM IST sweep.
-    - cron: "50 2,4,8,11,14 * * *"
-    - cron: "20,50 3,5,9,12,15 * * *"
-    - cron: "20 17 * * *"
+    # slot-clock.yml starts this every 30 minutes (:05 and :35 IST); GitHub's own cron skips most runs.
+    # This one is only a backup.
+    - cron: "20 */3 * * *"
   pull_request:   # test on pull requests: permission check + dry run, never replies
     paths: ["reels/comments.py", "reels/comment_sites.py", ".github/workflows/reply-comments.yml"]
   workflow_dispatch:
