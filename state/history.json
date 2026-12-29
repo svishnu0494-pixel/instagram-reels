@@ -677,6 +677,15 @@
       "slot": "2026-12-28 20:00",
       "youtube_id": "4wZm1ZWMzLc",
       "facebook_id": "1474154868258206"
+    },
+    {
+      "title": "Devotional 2026-12-29 Vaikunta Ekadasi series: Kuchela (Sudama) and Krishna; last day of Vaikunta Dwara Darshanam",
+      "video": "output/20261229-0749-devotional-2026-12-29-vaikunta-ekadasi-s",
+      "media_id": "18122877593086308",
+      "at": "2026-12-29T02:21:34+00:00",
+      "slot": "2026-12-29 08:00",
+      "youtube_id": "rNqqBBwGaS8",
+      "facebook_id": "1196245416212555"
     }
   ],
   "series": {
@@ -1322,7 +1331,8 @@
     "ekadasi-series-bhadrachalam",
     "ekadasi-series-tirumala-dwaram",
     "ekadasi-series-prahlada",
-    "ekadasi-series-dhruva"
+    "ekadasi-series-dhruva",
+    "ekadasi-series-kuchela"
   ],
   "finished_series": [
     "తెనాలి రామకృష్ణ: అర్ధరాత్రి దొంగలు"
