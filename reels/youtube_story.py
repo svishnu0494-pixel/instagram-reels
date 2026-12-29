@@ -3,7 +3,8 @@
 One folder per story: youtube_queue/NNN-name/story.json (title, description, lines) + clips/shot-NN.mp4, one
 clip per line. A story already rendered elsewhere has video.mp4 (and "chapters") instead of clips; an optional
 thumbnail.jpg is set after the upload, and "made_for_kids": true marks children's stories. Nothing uploads until every clip is there AND story.json says "approved": true, and it only
-runs when started by hand (workflow kind `youtube-story`). Never posted to Instagram or Facebook.
+runs when started by hand (workflow kind `youtube-story`). The same video then goes to the
+Facebook Page (unless story.json says "facebook": false). Never posted to Instagram.
 """
 import json
 import shutil
@@ -176,6 +177,11 @@ def make(cfg: dict, dry_run: bool) -> None:
         except Exception as e:  # noqa: BLE001 - the video is already up; only the playlist is missing
             print(f"WARNING: {e}")
     print(f"YouTube story uploaded: https://youtu.be/{yt}")
+    if story.get("facebook", True):
+        from .crosspost import long_to_facebook
+        fb = long_to_facebook(cfg, video, story["title"], desc, folder / "thumbnail.jpg")
+        if fb:
+            state.note_youtube_story(folder.name, {"facebook_id": fb})
     youtube.wait_processed(yt)
     problem = youtube.not_counted(yt)
     if problem:

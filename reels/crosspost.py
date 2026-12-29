@@ -82,6 +82,21 @@ def crosspost(cfg: dict, video: Path, caption: str) -> dict:
     return results
 
 
+def long_to_facebook(cfg: dict, video: Path, title: str, caption: str, thumb: Path | None = None) -> str | None:
+    """The full YouTube video on the Facebook Page too (Vishnu, 29 Dec). Never raises: the YouTube upload is already out."""
+    if not (cfg.get("crosspost") or {}).get("facebook", True):
+        return None
+    try:
+        text = caption.replace("Subscribe చేయండి", "మా Page ని Follow అవ్వండి")
+        vid = facebook.FacebookPublisher(cfg).publish_long(video, title, with_links(text, cfg, "facebook"), thumb)
+        print(f"Facebook: posted full video {vid}")
+        return vid
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        print(f"WARNING: Facebook full video failed: {e}")
+        alert(f"Full video not on Facebook: {title}", f"It is on YouTube, but the Facebook upload failed.\n\nError: {e}")
+        return None
+
+
 def _youtube_cover(cfg: dict, video: Path, youtube_id: str) -> None:
     """cover.jpg next to the video, else the title-card frame Instagram uses as its cover."""
     with tempfile.TemporaryDirectory() as tmp:

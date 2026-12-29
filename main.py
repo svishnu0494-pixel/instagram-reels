@@ -554,6 +554,9 @@ def scheduled(cfg: dict) -> None:
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
+    if cfg.get("daily_plan"):  # only what the plan names is posted, never a queue's "next one" or a special
+        run_plan(cfg, key, kind)
+        return
     special = special_reel(key)
     if special:
         post_family(cfg, slot=key, kind="special", folder=special)
@@ -569,6 +572,27 @@ def scheduled(cfg: dict) -> None:
         return
     post(cfg, make(cfg, series=kind == "series", market=kind == "market", devotional=kind == "devotional",
                    facts=kind == "facts"), slot=key)
+
+
+def run_plan(cfg: dict, slot: str, kind: str) -> None:
+    """Posts what `daily_plan` in config.yaml names for this slot: "series" (the running story) or a ready Reel's folder."""
+    item = cfg["daily_plan"].get(slot)
+    if not item:
+        print(f"Nothing planned for {slot} IST (daily_plan); nothing to do.")
+        return
+    if item == "series":
+        if kind != "series" or not state.series():
+            print(f"WARNING: no running story for {slot} IST; nothing posted.")
+            return
+        post(cfg, make(cfg, series=True, market=False, devotional=False, facts=False), slot=slot)
+        return
+    folder = ROOT / item
+    if not ((folder / "reel.mp4").exists() and (folder / "caption.txt").exists()):
+        raise SystemExit(f"daily_plan: {item} has no reel.mp4 + caption.txt")
+    if str((folder / "reel.mp4").relative_to(ROOT)) in {p.get("video") for p in state.load().get("posts", [])}:
+        print(f"WARNING: {item} was already posted; nothing posted for {slot} IST.")
+        return
+    post_family(cfg, slot=slot, kind=item.split("_")[0], folder=folder)
 
 
 def special_reel(slot: str) -> Path | None:
