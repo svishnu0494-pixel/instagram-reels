@@ -128,6 +128,12 @@ def youtube_stories() -> dict:
     return load().get("youtube_stories") or {}
 
 
+def note_youtube_story(name: str, fields: dict) -> None:
+    data = load()
+    data["youtube_stories"][name].update(fields)
+    _save(data)
+
+
 def record_youtube_story(name: str, youtube_id: str) -> None:
     data = load()
     data.setdefault("youtube_stories", {})[name] = {

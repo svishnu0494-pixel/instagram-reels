@@ -179,16 +179,35 @@ presenter_y: 0.6
 
 # ---- Posting ----
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
-paused_until: "2027-12-31 00:00"   # paused 29 Dec until Vishnu picks a slower schedule; "" = posting on
+paused_until: ""
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-# 29 Dec: posting paused (paused_until above; viewers said 4-5 Reels a day is too many, Vishnu). Only the 29 Dec 8 PM
-# story part still posts (unpause_slots below). A slower schedule comes after his choice.
-# Before that it was [8, 10, 14, 17, 20], and sunday_slots was [12].
-enabled_slots: [20]   # 10 AM = retro 90s Reel from retro_queue/ (the market Reel stopped on 23 Dec, Vishnu: not enough views). 8 PM story back on 22 Dec (Vishnu approved Flow Part 1 preview). Story parts need Flow clips, never photos: 8 AM devotional + 10 AM retro 90s + 2 PM family/90s Reel + 5 PM did-you-know facts + 8 PM story (Vishnu: 5 Reels a day, 14 Dec)
+enabled_slots: [14, 20]   # 20 is only for the 29 Dec story part; take it out after that. Until 29 Dec: [8, 10, 14, 17, 20], sunday_slots [12]
+# The schedule (Vishnu, 29 Dec: viewers said 4-5 Reels a day is too many): ONE Reel a day at 2 PM IST, only 90s kids and
+# emotional bonding stories. When this list exists, nothing else posts. A day that is not listed posts nothing, so add
+# new approved Reels at the end: "YYYY-MM-DD HH:00": folder with reel.mp4 + caption.txt.
+daily_plan:
+  "2026-12-29 20:00": series   # last part of the Paramanandayya story
+  "2026-12-30 14:00": family_queue/019-amma-akali
+  "2026-12-31 14:00": retro_queue/009-nanna-cycle
+  "2027-01-01 14:00": retro_queue/008-new-year-cards
+  "2027-01-02 14:00": family_queue/016-nanamma-video-call
+  "2027-01-03 14:00": retro_queue/016-whose-hands
+  "2027-01-04 14:00": family_queue/020-menatta-cheppulu
+  "2027-01-05 14:00": retro_queue/015-sunday-1995
+  "2027-01-06 14:00": family_queue/022-tatayya-birthday
+  "2027-01-07 14:00": retro_queue/014-old-trunk-toys
+  "2027-01-08 14:00": special_queue/2027-01-08-14
+  "2027-01-09 14:00": retro_queue/011-nanna-salary
+  "2027-01-10 14:00": family_queue/032-nanna-is-mine
+  "2027-01-11 14:00": retro_queue/010-tenth-results
+  "2027-01-12 14:00": family_queue/015-chuttalu-vaste
+  "2027-01-13 14:00": retro_queue/013-pandaga-bus
+  "2027-01-14 14:00": family_queue/023-nanna-jada
+  "2027-01-15 14:00": retro_queue/007-gully-cricket
+  "2027-01-16 14:00": retro_queue/012-studio-photo
 # One-week trials: this slot makes another kind on these IST dates, then goes back by itself. `backup` is used if the queue
 # is empty. A story that is still running finishes first. 26 Dec, Vishnu: a second Chinni Reel at 8 PM instead of the story.
-slot_trials:
-  - {hour: 20, kind: family, backup: retro, from: "2026-12-30", to: "2027-01-05"}
+slot_trials: []
 # Extra slots on Sundays only: 12 = "best of the week", a countdown of short bits from the week's 3 most viewed Reels
 # (reels/weekly.py, fully automatic). [] switches it off.
 sunday_slots: []
@@ -197,7 +216,7 @@ sunday_slots: []
 family_queue_dir: "family_queue"
 retro_queue_dir: "retro_queue"    # 10 AM retro 90s cartoon Reels, same folder layout
 # Slots that still post while paused (IST "YYYY-MM-DD HH:00"). Vishnu wants the 13 Dec story part 1.
-unpause_slots: ["2026-12-29 20:00"]   # last part of the Paramanandayya story (Vishnu, 29 Dec)
+unpause_slots: []
 graph_api_version: "v27.0"
 share_to_feed: true
 
@@ -247,7 +266,7 @@ crosspost:
 # "wait for Part N+1" endings cut, NO on-screen captions or text) and uploaded to YouTube
 # as a normal long video with chapter timestamps. Not posted to Instagram or Facebook.
 full_story:
-  enabled: true
+  enabled: false          # Vishnu, 29 Dec: no joined video for Paramanandayya; turning this on uploads any story still marked "pending"
   trim_part_endings: true
   require_clean: true     # Vishnu (15 Dec): no Telugu captions in the full video; parts come from full_story_cache/
   max_attempts: 4          # failed uploads are retried on the next scheduled runs, then a GitHub issue opens

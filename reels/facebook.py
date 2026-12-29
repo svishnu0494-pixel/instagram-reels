@@ -97,9 +97,18 @@ class FacebookPublisher:
             time.sleep(10)
         return video_id
 
-    def _publish_video(self, video: Path, caption: str) -> str:
+    def _publish_video(self, video: Path, caption: str, title: str = "", thumb: Path | None = None) -> str:
+        data = {"description": caption, "access_token": self.token}
+        if title:
+            data["title"] = title
         with open(video, "rb") as f:
+            files = {"source": (video.name, f, "video/mp4")}
+            if thumb and thumb.exists():
+                files["thumb"] = (thumb.name, thumb.read_bytes(), "image/jpeg")
             r = requests.post(f"https://graph-video.facebook.com/{self.version}/{self.page_id}/videos",
-                              timeout=900, data={"description": caption, "access_token": self.token},
-                              files={"source": (video.name, f, "video/mp4")})
+                              timeout=900, data=data, files=files)
         return self._check(r)["id"]
+
+    def publish_long(self, video: Path, title: str, caption: str, thumb: Path | None = None) -> str:
+        """A full-length landscape video on the Page (not a Reel)."""
+        return self._publish_video(video, caption, title, thumb)
