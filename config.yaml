@@ -191,19 +191,19 @@ daily_plan:
   "2026-12-30 14:00": family_queue/019-amma-akali
   "2026-12-31 14:00": retro_queue/008-new-year-cards
   "2027-01-01 14:00": retro_queue/009-nanna-cycle
-  "2027-01-02 14:00": family_queue/016-nanamma-video-call
+  "2027-01-02 14:00": retro_queue/013-pandaga-bus
   "2027-01-03 14:00": retro_queue/016-whose-hands
   "2027-01-04 14:00": family_queue/020-menatta-cheppulu
   "2027-01-05 14:00": retro_queue/015-sunday-1995
-  "2027-01-06 14:00": family_queue/022-tatayya-birthday
+  "2027-01-06 14:00": special_queue/2027-01-14-14   # Bongu, Sankranti doll display (moved from 14 Jan; Vishnu, 30 Dec: "Make it early")
   "2027-01-07 14:00": retro_queue/014-old-trunk-toys
   "2027-01-08 14:00": special_queue/2027-01-08-14
   "2027-01-09 14:00": retro_queue/011-nanna-salary
   "2027-01-10 14:00": family_queue/032-nanna-is-mine
   "2027-01-11 14:00": retro_queue/010-tenth-results
-  "2027-01-12 14:00": family_queue/015-chuttalu-vaste
-  "2027-01-13 14:00": retro_queue/013-pandaga-bus
-  "2027-01-14 14:00": special_queue/2027-01-14-14   # Bongu, Sankranti doll display (Vishnu, 30 Dec)
+  "2027-01-12 14:00": family_queue/022-tatayya-birthday
+  "2027-01-13 14:00": family_queue/016-nanamma-video-call
+  "2027-01-14 14:00": family_queue/015-chuttalu-vaste
   "2027-01-15 14:00": retro_queue/007-gully-cricket
   "2027-01-16 14:00": retro_queue/012-studio-photo
   "2027-01-17 14:00": family_queue/024-detective-chinni-call
