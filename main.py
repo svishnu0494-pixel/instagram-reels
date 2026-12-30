@@ -554,7 +554,8 @@ def scheduled(cfg: dict) -> None:
     if state.slot_done(key):
         print(f"Slot {key} IST already posted; skipping.")
         return
-    if cfg.get("daily_plan"):  # only what the plan names is posted, never a queue's "next one" or a special
+    yt_only_facts = kind == "facts" and cfg.get("facts_youtube_only")  # not on Instagram, so not part of its plan
+    if cfg.get("daily_plan") and not yt_only_facts:  # only what the plan names is posted, never a queue's "next one" or a special
         run_plan(cfg, key, kind)
         return
     special = special_reel(key)
@@ -629,7 +630,7 @@ def post_family(cfg: dict, slot: str | None = None, kind: str = "family", folder
 
 
 def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: str | None) -> str:
-    """Market Reels go to YouTube only. No upload = an error, so the slot stays open for the next try."""
+    """Market Reels and facts go to YouTube only. No upload = an error, so the slot stays open for the next try."""
     from reels.crosspost import crosspost
     only_yt = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": True, "facebook": False}}
     done = crosspost(only_yt, folder / "reel.mp4", caption)
@@ -646,6 +647,11 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
     caption = (folder / "caption.txt").read_text(encoding="utf-8")
     if script.get("market") and cfg.get("market_youtube_only"):
         return post_youtube_only(cfg, folder, script["title"], caption, slot)
+    if script.get("fact") and cfg.get("facts_youtube_only"):
+        from reels.facts import mark_used as fact_used
+        video_id = post_youtube_only(cfg, folder, script["title"], caption, slot)
+        fact_used(script["fact"])
+        return video_id
     print("Uploading to Instagram...")
     media_id = InstagramPublisher(cfg).publish_reel(folder / "reel.mp4", caption)
     state.record(script["title"], str(folder.relative_to(ROOT)), media_id, slot)
