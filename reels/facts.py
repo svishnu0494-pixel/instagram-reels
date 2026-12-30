@@ -9,16 +9,23 @@ Vishnu, 25 Dec: our facts (Apollo phone, dopamine detox, Lepakshi pillar) were a
 Facts that pass but aren't used today wait in state/history.json ("facts_spare") and are checked again before use.
 If nothing passes, it raises: no Reel is better than a copied one, and the slot's later tries start again.
 """
+import json
 import random
 import re
 import time
 from datetime import datetime, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
 from . import state
 from .script_gen import SCHEMA, SYSTEM, _ask, _lang, _wps
 
+# Without "deity": true a scene gets this style: the devotional one turned a gold elephant into a Ganesha idol.
+PLAIN = ("warm painterly cinematic illustration, rich colours, soft golden light, South Indian setting, natural anatomy, "
+         "highly detailed, no text, no letters")
+READY = Path(__file__).resolve().parent.parent / "facts_ready"
 _STR = {"type": "string"}
 
 
@@ -236,6 +243,31 @@ def pick_fact(cfg: dict) -> dict:
                 return good[0]
     _save_spare([])
     raise RuntimeError("No fact passed the 'true and not already posted' check; not posting a copied one.")
+
+
+# ---------- written ahead: temple questions ----------
+def ready_script(day: str | None = None) -> dict | None:
+    """facts_ready/YYYY-MM-DD.json (IST), if there is one: a checked temple question (Vishnu, 30 Dec: temple questions at 5 PM
+    until 14 January). Its scenes are painted like the devotional Reels. No file for the day = the usual facts."""
+    from .devotional import STYLE
+    day = day or f"{datetime.now(ZoneInfo('Asia/Kolkata')):%Y-%m-%d}"
+    path = READY / f"{day}.json"
+    if not path.exists():
+        return None
+    script = json.loads(path.read_text(encoding="utf-8"))
+    if script["fact"] in used_facts():
+        return None
+    if not hook_ok(script["lines"][0]["text"]):
+        raise RuntimeError(f"{path.name}: the first line is too long")
+    print(f"Using the temple question written for {day}")
+    for line in script["lines"]:
+        line.setdefault("highlight", "")
+        line["footage_query"] = "hindu temple diya lamp"
+        line["scene"] = f"{line['scene']}. {STYLE if line.pop('deity', False) else PLAIN}"
+    script["cta_scene"] = f"{script['cta_scene']}. {PLAIN}"
+    script["hook"] = script["lines"][0]["text"]
+    script["ready"] = day
+    return script
 
 
 # ---------- writing ----------
