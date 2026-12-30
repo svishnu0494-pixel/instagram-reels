@@ -626,12 +626,15 @@ def post_family(cfg: dict, slot: str | None = None, kind: str = "family", folder
     media_id = InstagramPublisher(cfg).publish_reel(d / "reel.mp4", caption)
     state.record(f"{kind.capitalize()}: {d.name}", str((d / "reel.mp4").relative_to(ROOT)), media_id, slot)
     print(f"Published Reel, media id {media_id}")
+    if not cfg.get("family_on_youtube", True):
+        cfg = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": False}}
     share_elsewhere(cfg, d / "reel.mp4", caption)
     return media_id
 
 
-def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: str | None) -> str:
-    """Market Reels and facts go to YouTube only. No upload = an error, so the slot stays open for the next try."""
+def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: str | None, also_facebook: bool = False) -> str:
+    """Market Reels and facts skip Instagram. No YouTube upload = an error, so the slot stays open for the next try.
+    Facebook (facts) comes after YouTube is saved, so a retry can never post twice there."""
     from reels.crosspost import crosspost
     only_yt = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": True, "facebook": False}}
     done = crosspost(only_yt, folder / "reel.mp4", caption)
@@ -639,6 +642,10 @@ def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: s
         raise RuntimeError("The YouTube upload failed, so this Reel is not posted anywhere yet.")
     state.record(title, str(folder.relative_to(ROOT)), None, slot)
     state.update_last(done)
+    if also_facebook:
+        # not share_elsewhere: its first comment asks family questions, wrong under a fact. crosspost never raises.
+        only_fb = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": False}}
+        state.update_last(crosspost(only_fb, folder / "reel.mp4", caption))
     return done["youtube_id"]
 
 
@@ -650,7 +657,7 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
         return post_youtube_only(cfg, folder, script["title"], caption, slot)
     if script.get("fact") and cfg.get("facts_youtube_only"):
         from reels.facts import mark_used as fact_used
-        video_id = post_youtube_only(cfg, folder, script["title"], caption, slot)
+        video_id = post_youtube_only(cfg, folder, script["title"], caption, slot, also_facebook=bool(cfg.get("facts_on_facebook")))
         fact_used(script["fact"])
         return video_id
     print("Uploading to Instagram...")
