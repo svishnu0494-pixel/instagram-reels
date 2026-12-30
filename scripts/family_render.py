@@ -9,7 +9,9 @@ marimba tune, a Telugu hook at the top for the first 3 s and a share/follow line
 line = nobody speaks. Voices are levelled; the tune is clearly heard and drops while they speak (Vishnu, 23 Dec: add music).
 --soft plays a slow flute-like tune with gentle plucked notes instead, for emotional Reels.
 --lift 57 makes the --soft tune brighter and fuller from that second (the happy turn of the story).
+--bpm 66 is the speed of the --soft tune; use about 82 for a quicker story.
 --music 0.55 sets how loud the tune is under talking Reels; it drops by itself while somebody speaks.
+--later N shows "ఏళ్ళ తర్వాత..." (years later) at the top of shot N.
 --trim N:START:END keeps only that part of shot N (seconds), e.g. --trim 1:0:1.6.
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
 --zoom N:1.12 zooms shot N on the centre, to hide a rough paper edge around a retro drawing.
@@ -69,10 +71,10 @@ def playful_music(path: Path, secs: float) -> None:
         w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
-def soft_music(path: Path, secs: float, lift: float | None = None) -> None:
+def soft_music(path: Path, secs: float, lift: float | None = None, bpm: float = 66) -> None:
     """Original slow flute-like tune over warm held chords and plucked notes (C major pentatonic), for emotional
     Reels. From `lift` seconds on, the plucked notes double and a low pulse joins."""
-    beat, n = 60 / 66, int(secs * SR)
+    beat, n = 60 / bpm, int(secs * SR)
     out = np.zeros(n + SR * 6)
 
     def tone(f, at, d, amp, attack, vibrato=0.0):
@@ -147,11 +149,15 @@ def ts(s: float) -> str:
 
 def main() -> None:
     args = sys.argv[1:]
-    crop, vintage, trim, zoom, says = set(), set(), {}, {}, None
-    soft, lift, level_music = "--soft" in args, None, 0.55
+    crop, vintage, trim, zoom, says, later = set(), set(), {}, {}, None, 0
+    soft, lift, level_music, bpm = "--soft" in args, None, 0.55, 66.0
     args = [a for a in args if a != "--soft"]
+    if "--later" in args:
+        k = args.index("--later"); later = int(args[k + 1]); del args[k:k + 2]
     if "--lift" in args:
         k = args.index("--lift"); lift = float(args[k + 1]); del args[k:k + 2]
+    if "--bpm" in args:
+        k = args.index("--bpm"); bpm = float(args[k + 1]); del args[k:k + 2]
     if "--music" in args:
         k = args.index("--music"); level_music = float(args[k + 1]); del args[k:k + 2]
     if "--talk" in args:
@@ -176,10 +182,12 @@ def main() -> None:
         cuts.append((a, b))
         if says and says[i].strip():
             subs += f"Dialogue: 0,{ts(total + 0.1)},{ts(total + b - a - 0.1)},Say,,0,0,0,,{says[i].strip()}\n"
+        if i + 1 == later:
+            subs += f"Dialogue: 0,{ts(total)},{ts(total + b - a)},Top,,0,0,0,,{{\\fad(150,150)}}ఏళ్ళ తర్వాత...\n"
         total += b - a
     tmp = Path(tempfile.mkdtemp())
     if soft:
-        soft_music(tmp / "music.wav", total, lift)
+        soft_music(tmp / "music.wav", total, lift, bpm)
     else:
         playful_music(tmp / "music.wav", total)
     (tmp / "t.ass").write_text(ASS.format(hook=hook, end=end, end_start=ts(total - 3.1), end_end=ts(total), says=subs), encoding="utf-8")
@@ -193,7 +201,9 @@ def main() -> None:
                 "noise=alls=8:allf=t,vignette=PI/5" if (i + 1) in vintage else "")
         chains.append(f"[{i}:v]trim={cuts[i][0]}:{cuts[i][1]},setpts=PTS-STARTPTS,{pre}scale=720:1280:flags=lanczos,setsar=1,fps=30{post}[v{i}]")
         a, b = cuts[i]
-        level = "dynaudnorm=f=250:g=15:p=0.9:m=8," if says else ""
+        # voices: less hiss and rumble, a little more brightness, then an even level; silent shots keep their own quiet sound
+        level = ("highpass=f=90,afftdn=nr=10:nf=-40,equalizer=f=3000:t=q:w=1:g=3,dynaudnorm=f=250:g=15:p=0.9:m=8,"
+                 if says and says[i].strip() else "volume=0.8," if says else "")
         chains.append(f"[{i}:a]atrim={a}:{b},asetpts=PTS-STARTPTS,{level}aresample=44100,aformat=channel_layouts=stereo,"
                       f"apad,atrim=0:{b - a},afade=t=in:d=0.02,afade=t=out:st={b - a - 0.04}:d=0.04[a{i}]")
         cat += f"[v{i}][a{i}]"
@@ -203,7 +213,8 @@ def main() -> None:
           + (f"[a]volume=0.85,aresample=44100,asplit[ca][key];[{m}:a]volume={level_music}[mr];"
              "[mr][key]sidechaincompress=threshold=0.06:ratio=3:attack=60:release=500[mu];" if says else
              f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4[mu];") +
-          "[ca][mu]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[ao]")
+          "[ca][mu]amix=inputs=2:duration=first:normalize=0,"
+          f"volume={1.45 if says else 1},alimiter=limit=0.95[ao]")
     # Instagram refused a 25.8 MB, 87 s file (14 Dec), so long Reels get a lower ceiling (about 20 MB at 84 s)
     rate, buf = ("1900k", "3800k") if total > 60 else ("3M", "6M")
     subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"), "-filter_complex", fc,
