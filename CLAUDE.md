@@ -27,6 +27,7 @@ README.md is partly out of date (it still describes the first English version); 
 - YouTube-only full stories (by hand, not a slot): `youtube_queue/NNN-name/`, `reels/youtube_story.py`, workflow kind `youtube-story`.
 - Slots: `SLOTS` in `main.py`; which ones run: `enabled_slots` in `config.yaml`.
 - Rendering `reels/render.py`; queue Reels `scripts/family_render.py`; voice `reels/voice.py`; sound `reels/sfx.py`.
+- First comment under each Reel: `reels/first_comment.py`, texts in `first_comment` in `config.yaml`; long videos: "comment" and "playlist" in their `story.json`.
 - Posting: `reels/instagram.py`, `reels/youtube.py`, `reels/facebook.py`, `reels/crosspost.py`.
 - Run by hand: workflow `post-reel.yml`, inputs `kind` and `dry_run` (keep `dry_run` true unless a real post is wanted).
 

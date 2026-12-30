@@ -126,6 +126,15 @@ def add_to_playlist(video_id: str, playlist_id: str) -> None:
         raise RuntimeError(f"YouTube playlist {r.status_code}: {r.text[:300]}")
 
 
+def add_comment(video_id: str, text: str) -> None:
+    """A first comment from the channel. YouTube has no way to pin it from here; that is one tap in the app."""
+    r = requests.post("https://www.googleapis.com/youtube/v3/commentThreads", timeout=30, params={"part": "snippet"},
+                      headers={"Authorization": f"Bearer {access_token()}"},
+                      json={"snippet": {"videoId": video_id, "topLevelComment": {"snippet": {"textOriginal": text}}}})
+    if r.status_code >= 400:
+        raise RuntimeError(f"YouTube comment {r.status_code}: {r.text[:300]}")
+
+
 def wait_processed(video_id: str, timeout_s: int = 180) -> bool:
     """A Short only keeps a custom thumbnail that is set after YouTube has finished processing it."""
     token, deadline = access_token(), time.time() + timeout_s
