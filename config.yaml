@@ -253,6 +253,21 @@ social_links:
   enabled: true
   instagram: "vishnus_talks"
   header: "🔔 మమ్మల్ని ఇక్కడ కూడా ఫాలో అవ్వండి:"
+# our own first comment under every Reel (reels/first_comment.py): one question a day, then where the full stories are
+first_comment:
+  enabled: true
+  questions:
+    - "ఇది చూస్తుంటే మీకు ఎవరు గుర్తొచ్చారు? కింద చెప్పండి ❤️"
+    - "మీ చిన్నప్పటి ఇలాంటి జ్ఞాపకం ఒకటి చెప్పండి 😊"
+    - "ఈ వీడియోని మీ ఇంట్లో ఎవరికి పంపుతారు? ❤️"
+    - "మీ అమ్మమ్మ, నానమ్మ ఊరు ఏది? కింద చెప్పండి 😊"
+    - "ఇందులో మీకు బాగా నచ్చిన క్షణం ఏది? ❤️"
+    - "మీ ఇంట్లో కూడా ఇలాగే జరిగేదా? చెప్పండి 😊"
+    - "మీ అమ్మా నాన్నలకి ఒక్క మాట చెప్పాలంటే, ఏం చెప్తారు? ❤️"
+  more:
+    instagram: "మా పూర్తి కథలు YouTube లో ఉన్నాయి: Vishnu's Talks (@vishnustalks)"
+    facebook: "మా పూర్తి కథలు YouTube లో చూడండి: https://www.youtube.com/@vishnustalks/videos"
+    youtube: "మా పూర్తి కథలు ఛానెల్ లోని Videos లో ఉన్నాయి 👆"
 crosspost:
   youtube: true
   facebook: true

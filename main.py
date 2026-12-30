@@ -709,6 +709,11 @@ def share_elsewhere(cfg: dict, video: Path, caption: str) -> None:
             state.update_last(extra)
     except Exception as e:  # noqa: BLE001
         print(f"WARNING: cross-posting failed: {e}")
+    try:
+        from reels import first_comment
+        first_comment.add(cfg, state.load()["posts"][-1])
+    except Exception as e:  # noqa: BLE001
+        print(f"WARNING: first comment failed: {e}")
 
 
 VOICE_SAMPLE = ["ఈ ఊరి తలుపులకు తాళం ఎందుకు లేదు?", "రాత్రి అయినా... తలుపులు తెరిచే ఉంటాయి.",
