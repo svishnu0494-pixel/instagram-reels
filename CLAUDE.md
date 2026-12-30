@@ -17,8 +17,8 @@ README.md is partly out of date (it still describes the first English version); 
 |---|---|---|
 | 8 AM | devotional | `reels/devotional.py`, `reels/panchangam.py`, clips in `devotional_cache/<date>/` |
 | 10 AM | retro 90s | `retro_queue/NNN-name/` (oldest unposted goes next) |
-| 2 PM | family | `family_queue/NNN-name/` (cast and rules in its README) |
-| 5 PM | facts, YouTube only (`facts_youtube_only`) | `reels/facts.py` (unique + true checks), `facts_*` in `config.yaml` |
+| 2 PM | family, Instagram + Facebook, not YouTube (`family_on_youtube`) | `family_queue/NNN-name/` (cast and rules in its README) |
+| 5 PM | facts, YouTube + Facebook, never Instagram (`facts_youtube_only`, `facts_on_facebook`) | `reels/facts.py` (unique + true checks), `facts_*` in `config.yaml` |
 | 8 PM | story part | `story_clips/<series>/` |
 | Sunday 12 PM | best of the week (automatic top 3) | `reels/weekly.py`, `sunday_slots` in `config.yaml` |
 | Sunday 12 PM | stats review: private draft release + issue with the link | `reels/review.py` (logs are public: never print numbers) |
