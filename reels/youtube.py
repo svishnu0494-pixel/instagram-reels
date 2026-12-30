@@ -89,6 +89,7 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
         "status": {
             "privacyStatus": privacy,
             "selfDeclaredMadeForKids": made_for_kids,
+            "containsSyntheticMedia": not made_for_kids,  # YouTube's AI label: needed for realistic AI clips, not for kids cartoons
         },
     }
     data = video.read_bytes()
