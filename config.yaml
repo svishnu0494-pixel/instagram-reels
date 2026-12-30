@@ -203,7 +203,7 @@ daily_plan:
   "2027-01-11 14:00": retro_queue/010-tenth-results
   "2027-01-12 14:00": family_queue/015-chuttalu-vaste
   "2027-01-13 14:00": retro_queue/013-pandaga-bus
-  "2027-01-14 14:00": family_queue/023-nanna-jada
+  "2027-01-14 14:00": special_queue/2027-01-14-14   # Bongu, Sankranti doll display (Vishnu, 30 Dec)
   "2027-01-15 14:00": retro_queue/007-gully-cricket
   "2027-01-16 14:00": retro_queue/012-studio-photo
   "2027-01-17 14:00": family_queue/024-detective-chinni-call
@@ -211,6 +211,7 @@ daily_plan:
   "2027-01-19 14:00": retro_queue/026-who-paid-our-debt
   "2027-01-20 14:00": retro_queue/019-ammamma-clock
   "2027-01-21 14:00": retro_queue/021-ammamma-count
+  "2027-01-22 14:00": family_queue/023-nanna-jada
 # One-week trials: this slot makes another kind on these IST dates, then goes back by itself. `backup` is used if the queue
 # is empty. A story that is still running finishes first. 26 Dec, Vishnu: a second Chinni Reel at 8 PM instead of the story.
 slot_trials: []
