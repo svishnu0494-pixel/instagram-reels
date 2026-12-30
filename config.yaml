@@ -189,8 +189,8 @@ enabled_slots: [14, 17]   # 14 = the one Instagram Reel (daily_plan), 17 = facts
 daily_plan:
   "2026-12-29 20:00": series   # last part of the Paramanandayya story
   "2026-12-30 14:00": family_queue/019-amma-akali
-  "2026-12-31 14:00": retro_queue/009-nanna-cycle
-  "2027-01-01 14:00": retro_queue/008-new-year-cards
+  "2026-12-31 14:00": retro_queue/008-new-year-cards
+  "2027-01-01 14:00": retro_queue/009-nanna-cycle
   "2027-01-02 14:00": family_queue/016-nanamma-video-call
   "2027-01-03 14:00": retro_queue/016-whose-hands
   "2027-01-04 14:00": family_queue/020-menatta-cheppulu
