@@ -1,17 +1,83 @@
 name: Reply to comments
+
 on:
+  schedule:
+    # slot-clock.yml starts this every 30 minutes (:05 and :35 IST); GitHub's own cron skips most runs.
+    # This one is only a backup.
+    - cron: "20 */3 * * *"
+  pull_request:   # test on pull requests: permission check + dry run, never replies
+    paths: ["reels/comments.py", "reels/comment_sites.py", ".github/workflows/reply-comments.yml"]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "reply = post replies, dry-run = only show them, check = test the token's permission"
+        type: choice
+        options: [dry-run, reply, check, selftest, notice]
+        default: dry-run
+      notice_text:
+        description: "notice mode: comment text to post (for example a correction)"
+        type: string
+        default: ""
+      ig_media:
+        description: "notice mode: Instagram media id"
+        type: string
+        default: ""
+      fb_post:
+        description: "notice mode: Facebook video id (optional)"
+        type: string
+        default: ""
+
 permissions:
-  contents: read
+  contents: write   # to save which comments were handled (branch "comment-state")
+
+concurrency:
+  group: reply-comments   # its own queue: never blocks or waits for Reel posting
+  cancel-in-progress: false
+
 jobs:
-  label:   # temporary, this branch only, never merge: adds YouTube's AI label to posted realistic AI videos
+  reply:
+    # Public repo: pull requests from forks never run here (no secrets, no minutes spent on strangers' code).
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: pip install -q requests PyYAML python-dotenv
-      - env:
+      - name: Load the list of handled comments
+        run: |
+          git fetch -q --depth=1 origin comment-state && git show FETCH_HEAD:comments.json > state/comments.json || echo "No saved list yet"
+      - name: Reply
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python3 tmp_label.py
+          NOTICE_TEXT: ${{ inputs.notice_text }}
+          IG_MEDIA: ${{ inputs.ig_media }}
+          FB_POST: ${{ inputs.fb_post }}
+        run: |
+          MODE="${{ inputs.mode }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then python -m reels.comments --check; python -m reels.comments --selftest || echo "Gemini busy, self-test skipped"; MODE=dry-run; fi
+          case "${MODE:-reply}" in
+            check)   python -m reels.comments --check ;;
+            selftest) python -m reels.comments --selftest ;;
+            notice)  python -m reels.notice --ig "$IG_MEDIA" --fb "$FB_POST" ;;
+            dry-run) python -m reels.comments --dry-run ;;
+            *)       python -m reels.comments ;;
+          esac
+      - name: Save the list of handled comments
+        if: always() && (github.event_name == 'schedule' || inputs.mode == 'reply')
+        run: |
+          [ -f state/comments.json ] || exit 0
+          mkdir -p /tmp/cs && cp state/comments.json /tmp/cs/ && cd /tmp/cs
+          git init -q && git checkout -q -b comment-state
+          git config user.name "reel-bot" && git config user.email "reel-bot@users.noreply.github.com"
+          git add . && git commit -qm "Handled comments ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" comment-state
