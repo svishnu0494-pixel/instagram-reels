@@ -219,7 +219,8 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
     icfg = {**cfg, "story_image_providers": cfg.get("devotional_image_providers", ["cloudflare", "pollinations"])}
     clips, drawn, failed, used, photographers = [], 0, set(), set(), []
     from reels.devotional import cache_dir, fetch_clips
-    key = script["devotional"].get("key") or script["devotional"]["topic"]
+    dev = script.get("devotional") or {"key": "facts-" + script["ready"]}  # a temple question Short has its own scenes
+    key = dev.get("key") or dev["topic"]
     fetch_clips(key)
     cache = cache_dir(key)
     scenes = work.parent / "scenes"  # every painting is kept with the Reel (to pin or animate later)
@@ -319,8 +320,8 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script = json.loads(script_file.read_text(encoding="utf-8"))
         script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
     elif facts:  # lesser-known, checked against YouTube and Google Search
-        from reels.facts import generate_facts_script
-        script = generate_facts_script(cfg)
+        from reels.facts import generate_facts_script, ready_script
+        script = ready_script() or generate_facts_script(cfg)
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
@@ -365,7 +366,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         clips = flow
     elif demo:
         clips = [demo_clip(i, work / f"clip{i:02d}.mp4") for i in range(len(lines))]
-    elif script.get("devotional"):
+    elif script.get("devotional") or script.get("ready"):
         clips, drawn = devotional_visuals(cfg, script, work)
     else:
         from reels.footage import fetch_clip
@@ -463,7 +464,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["fit_clips"] = True
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
         rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
-    if script.get("devotional"):  # painted deity scenes, floating diya lights, soft flute + tanpura
+    if script.get("devotional") or script.get("ready"):  # painted deity scenes, floating diya lights, soft flute + tanpura
         rcfg.update(presenter=False, particles=True, fit_clips=True, caption_y=cfg.get("story_caption_y", 0.72),
                     caption_words_per_chunk=cfg.get("devotional_caption_words", 4))
         from reels.music_gen import make_track
