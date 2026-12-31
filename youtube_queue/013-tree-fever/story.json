@@ -179,5 +179,15 @@
    "text": "అప్పుడే, పక్క చెట్టు, హాఛ్! అమ్మో! దానికి జలుబా?"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "The Tree That Got a Fever! | Kind Fox and Squirrel Story for Kids",
+   "description": "It is freezing, but one tree is burning hot! And every night, someone leaves hot soup at the doors of the sick animals. A new original moral story for kids. Moral: know someone by what they do, not by their name."
+  },
+  "hi": {
+   "title": "पेड़ को बुखार आ गया! | दयालु लोमड़ी की कहानी | बच्चों की कहानी",
+   "description": "कड़ाके की ठंड है, लेकिन एक पेड़ आग जैसा गरम है! और हर रात कोई बीमार जानवरों के दरवाज़े पर गरम सूप रख जाता है। बच्चों के लिए नई मौलिक कहानी। सीख: किसी को नाम से नहीं, उसके काम से पहचानो।"
+  }
+ }
 }

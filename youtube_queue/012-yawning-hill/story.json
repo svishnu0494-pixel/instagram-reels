@@ -179,5 +179,15 @@
    "text": "అవునూ, ఈ కథ వింటూ, మీరు ఎన్నిసార్లు ఆవలించారు? ఆఆఆవ్!"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "What Happens When a Hill Yawns? | Tortoise and Bat Story for Kids",
+   "description": "A hill yawns, and only slow little Tinku the tortoise can open its stone door. A new original moral story for kids with a tongue twister to play at home. Moral: don't hurry people who speak slowly; listen till the last word."
+  },
+  "hi": {
+   "title": "पहाड़ी जम्हाई ले तो क्या होता है? | कछुआ और चमगादड़ की कहानी",
+   "description": "एक पहाड़ी जम्हाई लेती है, और उसका पत्थर का दरवाज़ा सिर्फ़ धीरे बोलने वाला नन्हा कछुआ टिंकू खोल सकता है। बच्चों के लिए नई मौलिक कहानी। सीख: धीरे बोलने वालों को जल्दी मत कराओ, आखिरी शब्द तक सुनो।"
+  }
+ }
 }

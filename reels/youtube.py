@@ -71,9 +71,11 @@ def upload_short(video: Path, caption: str, cfg: dict, tags: list[str] | None = 
 
 
 def upload_video(video: Path, title: str, description: str, cfg: dict, tags: list[str] | None = None,
-                 short: bool = True, made_for_kids: bool = False) -> str:
+                 short: bool = True, made_for_kids: bool = False,
+                 translations: dict | None = None) -> str:
     """short=False: a long video (e.g. a full story, all parts joined); its own privacy setting if given.
-    made_for_kids: YouTube requires this for children's videos (it turns comments and end screens off)."""
+    made_for_kids: YouTube requires this for children's videos (it turns comments and end screens off).
+    translations: {"en": {"title", "description"}, ...}: shown to and searchable by viewers in that language."""
     yc = cfg.get("youtube", {}) or {}
     privacy = yc.get("privacy", "public") if short else (cfg.get("full_story", {}) or {}).get("privacy") or yc.get("privacy", "public")
     token = access_token()
@@ -92,10 +94,12 @@ def upload_video(video: Path, title: str, description: str, cfg: dict, tags: lis
             "containsSyntheticMedia": not made_for_kids,  # YouTube's AI label: needed for realistic AI clips, not for kids cartoons
         },
     }
+    if translations:
+        body["localizations"] = translations
     data = video.read_bytes()
     # 1) start a resumable session
     r = requests.post(UPLOAD_URL, timeout=60, json=body,
-                      params={"uploadType": "resumable", "part": "snippet,status"},
+                      params={"uploadType": "resumable", "part": "snippet,status" + (",localizations" if translations else "")},
                       headers={"Authorization": f"Bearer {token}",
                                "X-Upload-Content-Type": "video/mp4",
                                "X-Upload-Content-Length": str(len(data))})

@@ -181,5 +181,15 @@
    "text": "అరే! గున్ను ఇక్కడే ఉన్నాడు. మరి ఆ చెట్టు, మళ్లీ ఎందుకు తుమ్మింది?"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "The Tree That Sneezes! | Elephant and Squirrel Moral Story for Kids",
+   "description": "A big old tree sneezes every morning. Minnu the squirrel and Bujji the bear find out why. A new original moral story for kids. Moral: the thing others laugh at can be your strength."
+  },
+  "hi": {
+   "title": "छींकने वाला पेड़! | हाथी और गिलहरी की कहानी | बच्चों की कहानी",
+   "description": "एक बड़ा पुराना पेड़ रोज़ सुबह छींकता है। गिलहरी मिन्नू और भालू बुज्जी वजह ढूँढते हैं। बच्चों के लिए नई मौलिक कहानी। सीख: जिस बात पर लोग हँसते हैं, वही तुम्हारी ताकत बन सकती है।"
+  }
+ }
 }

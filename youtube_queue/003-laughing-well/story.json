@@ -184,5 +184,15 @@
    "text": "అరే! అందరూ పైనే ఉన్నారు. మరి ఇప్పుడు, బావిలో నవ్వుతున్నది ఎవరు?"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "The Well That Laughs at Night | Squirrel and Bear Story for Kids",
+   "description": "Every night an old well laughs, and things go missing. Minnu the squirrel and Bujji the bear go to find out why. A new original moral story for kids about friendship and listening to our grandparents."
+  },
+  "hi": {
+   "title": "रात को हँसने वाला कुआँ | गिलहरी और भालू की कहानी",
+   "description": "हर रात एक पुराना कुआँ हँसता है, और चीज़ें गायब हो जाती हैं। गिलहरी मिन्नू और भालू बुज्जी राज़ जानने निकलते हैं। बच्चों के लिए नई मौलिक कहानी, दोस्ती और बड़ों की बात मानने के बारे में।"
+  }
+ }
 }

@@ -179,5 +179,15 @@
    "text": "మన బుజ్జి! మిగిలిన మిరపకాయలన్నీ, తనే తినేశాడు!"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "Why Did the Baby Crocodile Hide His Tears? | Moral Story for Kids",
+   "description": "A pond gets hiccups! Minnu the squirrel and Bujji the bear find a lost baby crocodile. A new original moral story for kids. Moral: never call someone's tears fake; sharing your sadness makes it lighter."
+  },
+  "hi": {
+   "title": "मगरमच्छ के बच्चे ने आँसू क्यों छिपाए? | बच्चों की कहानी",
+   "description": "तालाब को हिचकियाँ आ रही हैं! गिलहरी मिन्नू और भालू बुज्जी को एक खोया हुआ मगरमच्छ का बच्चा मिलता है। बच्चों के लिए नई मौलिक कहानी। सीख: किसी के आँसुओं को झूठा मत कहो, दुख बाँटने से हल्का होता है।"
+  }
+ }
 }
