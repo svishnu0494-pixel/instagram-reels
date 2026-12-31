@@ -321,7 +321,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
     elif facts:  # lesser-known, checked against YouTube and Google Search
         from reels.facts import generate_facts_script, ready_script
-        script = ready_script() or generate_facts_script(cfg)
+        script = (ready_script() if cfg.get("facts_use_ready", True) else None) or generate_facts_script(cfg)
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
@@ -502,14 +502,17 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
+SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 19: "facts", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
-def current_slot(now: datetime) -> tuple[str, str] | None:
-    # windows can overlap (10 and 11 AM): pick the nearest slot hour
+def current_slot(now: datetime, enabled: list[int] | None = None) -> tuple[str, str] | None:
+    # windows can overlap (10 and 11 AM): pick the nearest slot hour. With `enabled`, only those hours count, so a
+    # switched-off slot (8 PM) never takes the late tries of the one before it (7 PM).
     best = None
     for hour, kind in SLOTS.items():
+        if enabled is not None and hour not in enabled:
+            continue
         at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
         if at - EARLY <= now <= at + LATE and (best is None or abs(now - at) < abs(now - best[0])):
             best = (at, kind)
@@ -531,13 +534,13 @@ def scheduled(cfg: dict) -> None:
     if state.pending_full_stories(int((cfg.get("full_story") or {}).get("max_attempts", 4))):  # a full-story video that failed earlier gets another try
         full_story(cfg)
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
-    slot = current_slot(now)
+    enabled = cfg.get("enabled_slots")  # e.g. [8, 20]: only the market and story Reels
+    sunday = (cfg.get("sunday_slots") or []) if now.weekday() == 6 else []  # extra slots on Sundays only
+    slot = (current_slot(now, [*enabled, *sunday]) if enabled is not None else None) or current_slot(now)
     if not slot:
         print(f"{now:%H:%M} IST is not in a posting slot; nothing to do.")
         return
     key, kind = slot
-    enabled = cfg.get("enabled_slots")  # e.g. [8, 20]: only the market and story Reels
-    sunday = (cfg.get("sunday_slots") or []) if now.weekday() == 6 else []  # extra slots on Sundays only
     if (kind == "weekly" or enabled is not None) and int(key[11:13]) not in [*(enabled or []), *sunday]:
         print(f"Slot {key} IST is switched off (enabled_slots: {enabled}); nothing to do.")
         return
@@ -565,6 +568,8 @@ def scheduled(cfg: dict) -> None:
         return
     kind = slot_trial(cfg, key, kind)
     print(f"Posting slot {key} IST ({kind})")
+    if int(key[11:13]) in (cfg.get("facts_live_slots") or []):  # 7 PM: always a live fact, the temple question is for 5 PM
+        cfg = {**cfg, "facts_use_ready": False}
     if kind == "weekly":
         from reels.weekly import make as make_weekly
         post_family(cfg, slot=key, kind=kind, folder=make_weekly(cfg))

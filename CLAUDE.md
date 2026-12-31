@@ -19,6 +19,7 @@ README.md is partly out of date (it still describes the first English version); 
 | 10 AM | retro 90s | `retro_queue/NNN-name/` (oldest unposted goes next) |
 | 2 PM | family, Instagram + Facebook, not YouTube (`family_on_youtube`) | `family_queue/NNN-name/` (cast and rules in its README) |
 | 5 PM | facts, YouTube + Facebook, never Instagram (`facts_youtube_only`, `facts_on_facebook`) | a temple question from `facts_ready/YYYY-MM-DD.json` if there is one (approved pictures in `devotional_cache/facts-<date>/NN.jpg`), else `reels/facts.py` (unique + true checks), `facts_*` in `config.yaml` |
+| 7 PM | live fact, YouTube + Facebook, never Instagram (`facts_live_slots`) | `reels/facts.py`; ignores `facts_ready/` |
 | 8 PM | story part | `story_clips/<series>/` |
 | Sunday 12 PM | best of the week (automatic top 3) | `reels/weekly.py`, `sunday_slots` in `config.yaml` |
 | Sunday 12 PM | stats review: private draft release + issue with the link | `reels/review.py` (logs are public: never print numbers) |
