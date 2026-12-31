@@ -730,6 +730,14 @@
       "at": "2026-12-30T11:26:46+00:00",
       "slot": "2026-12-30 17:00",
       "youtube_id": "DyJQVgFk3xI"
+    },
+    {
+      "title": "Retro: 008-new-year-cards",
+      "video": "retro_queue/008-new-year-cards/reel.mp4",
+      "media_id": "18004305240060155",
+      "at": "2026-12-31T08:21:43+00:00",
+      "slot": "2026-12-31 14:00",
+      "facebook_id": "2249947665917183"
     }
   ],
   "series": null,
@@ -2429,6 +2437,11 @@
       "youtube_id": "sECFEvLhpPY",
       "posted_at": "2026-12-30T09:44:27+00:00",
       "facebook_id": "1649318096996069"
+    },
+    "013-tree-fever": {
+      "youtube_id": "wRlVt_5s4Iw",
+      "posted_at": "2026-12-31T08:47:38+00:00",
+      "facebook_id": "1204158438792189"
     }
   },
   "facts_spare": [
