@@ -215,6 +215,7 @@ daily_plan:
   "2027-01-22 14:00": family_queue/023-nanna-jada
   "2027-01-23 14:00": retro_queue/030-brother-sister-fight
   "2027-01-24 14:00": retro_queue/031-upside-down-paper
+  "2027-01-25 14:00": retro_queue/032-pulled-seedlings
 # One-week trials: this slot makes another kind on these IST dates, then goes back by itself. `backup` is used if the queue
 # is empty. A story that is still running finishes first. 26 Dec, Vishnu: a second Chinni Reel at 8 PM instead of the story.
 slot_trials: []
