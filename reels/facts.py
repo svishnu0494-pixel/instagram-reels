@@ -51,7 +51,7 @@ JUDGE_SCHEMA = _obj(results={"type": "array", "items": _obj(
 # ---------- what we already used ----------
 def used_facts() -> list[str]:
     data = state.load()
-    posted = [p["title"] for p in data["posts"] if str(p.get("slot", "")).endswith(" 17:00")]
+    posted = [p["title"] for p in data["posts"] if str(p.get("slot", "")).endswith((" 17:00", " 19:00"))]
     return posted + [f["fact"] for f in data.get("facts_used", [])]
 
 

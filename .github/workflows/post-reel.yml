@@ -17,6 +17,7 @@ on:
     - cron: "22 9 * * *"
     - cron: "22,52 11 * * *"  # 17:00 IST  did-you-know facts
     - cron: "22 12 * * *"
+    - cron: "22,52 13 * * *"  # 19:00 IST  did-you-know facts (YouTube + Facebook); the 20:00 tries below also serve it
     - cron: "22,52 14 * * *"  # 20:00 IST  daily story series (next part)
     - cron: "22 15 * * *"
     - cron: "22,52 16 * * *"  # 22:00 IST  mixed topic

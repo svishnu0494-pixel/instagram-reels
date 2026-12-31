@@ -28,6 +28,7 @@ max_speedup: 1.25
 facts_target_seconds: 28    # short: shocking first line, 3-5 proof lines, a comment question
 facts_max_seconds: 40
 facts_youtube_only: true     # Vishnu, 30 Dec: facts get views on YouTube; never on Instagram, which stays at one Reel a day (daily_plan)
+facts_live_slots: [19]       # Vishnu, 31 Dec: a second daily Short at 7 PM; it never uses the temple questions in facts_ready/
 facts_on_facebook: true      # Vishnu, 30 Dec: "facts we can post in facebook too" (after YouTube)
 # Only true facts that other channels have not told (Vishnu, 25 Dec); the checks are in reels/facts.py.
 facts_max_other_videos: 2    # drop a fact if more non-Telugu YouTube videos tell it (any Telugu one = dropped)
@@ -183,7 +184,7 @@ presenter_y: 0.6
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: ""
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [14, 17]   # 14 = the one Instagram Reel (daily_plan), 17 = facts Short on YouTube + Facebook. Until 29 Dec: [8, 10, 14, 17, 20], sunday_slots [12]
+enabled_slots: [14, 17, 19]   # 14 = the one Instagram Reel (daily_plan), 17 = temple question Short (facts_ready) and 19 = live fact Short, both YouTube + Facebook. Until 29 Dec: [8, 10, 14, 17, 20], sunday_slots [12]
 # The schedule (Vishnu, 29 Dec: viewers said 4-5 Reels a day is too many): ONE Reel a day at 2 PM IST, only 90s kids and
 # emotional bonding stories. When this list exists, nothing else posts (only facts, on YouTube and Facebook). A day that is not listed posts nothing, so add
 # new approved Reels at the end: "YYYY-MM-DD HH:00": folder with reel.mp4 + caption.txt.
