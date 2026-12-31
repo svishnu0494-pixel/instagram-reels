@@ -250,7 +250,7 @@ def ready_script(day: str | None = None) -> dict | None:
     """facts_ready/YYYY-MM-DD.json (IST), if there is one: a checked temple question (Vishnu, 30 Dec: temple questions at 5 PM
     until 14 January). Its scenes are painted like the devotional Reels. No file for the day = the usual facts."""
     from .devotional import STYLE
-    day = day or f"{datetime.now(ZoneInfo('Asia/Kolkata')):%Y-%m-%d}"
+    day = '2027-01-03'  # TEMP TEST
     path = READY / f"{day}.json"
     if not path.exists():
         return None
