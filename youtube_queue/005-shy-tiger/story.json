@@ -179,5 +179,15 @@
    "text": "ఒక బుల్లి చీమని చూసి! గున్నూ, ఆగు! నీ పసుపు బట్ట పడిపోయింది!"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "Why Does the Tiger Run From a Tiny Squirrel? | Moral Story for Kids",
+   "description": "A big tiger runs away whenever he sees tiny Minnu the squirrel. Why? A new original moral story for kids. Moral: saying sorry is real courage."
+  },
+  "hi": {
+   "title": "बाघ नन्ही गिलहरी से क्यों भागता है? | बच्चों की कहानी",
+   "description": "बड़ा सा बाघ, नन्ही गिलहरी मिन्नू को देखते ही भाग जाता है। क्यों? बच्चों के लिए नई मौलिक कहानी। सीख: माफ़ी माँगना ही असली हिम्मत है।"
+  }
+ }
 }

@@ -164,7 +164,8 @@ def make(cfg: dict, dry_run: bool) -> None:
     from . import youtube
     from .links import with_links
     yt = youtube.upload_video(video, story["title"], with_links(desc, cfg, "youtube"), cfg,
-                              tags=story.get("tags"), short=False, made_for_kids=bool(story.get("made_for_kids")))
+                              tags=story.get("tags"), short=False, made_for_kids=bool(story.get("made_for_kids")),
+                              translations=story.get("translations"))
     state.record_youtube_story(folder.name, yt)
     if (folder / "thumbnail.jpg").exists():
         try:
