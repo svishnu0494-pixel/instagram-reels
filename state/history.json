@@ -738,6 +738,15 @@
       "at": "2026-12-31T08:21:43+00:00",
       "slot": "2026-12-31 14:00",
       "facebook_id": "2249947665917183"
+    },
+    {
+      "title": "Tiger in Ayyappa's jewel box",
+      "video": "output/20261231-1641-tiger-in-ayyappa-s-jewel-box",
+      "media_id": null,
+      "at": "2026-12-31T11:13:57+00:00",
+      "slot": "2026-12-31 17:00",
+      "youtube_id": "LFsPtF3RRk8",
+      "facebook_id": "1473523344767876"
     }
   ],
   "series": null,
@@ -2480,6 +2489,10 @@
     {
       "fact": "when Cape Cod's village of Long Point, Massachusetts became a ghost town, its residents took their houses with them – by floating them across the harbor",
       "at": "2026-12-30T11:26:46+00:00"
+    },
+    {
+      "fact": "The gold elephant and tiger in Ayyappa's Thiruvabharanam boxes",
+      "at": "2026-12-31T11:14:24+00:00"
     }
   ]
 }
