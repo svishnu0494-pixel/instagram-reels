@@ -208,9 +208,9 @@ daily_plan:
   "2026-12-29 20:00": series   # last part of the Paramanandayya story
   "2026-12-30 14:00": family_queue/019-amma-akali
   "2026-12-31 14:00": retro_queue/008-new-year-cards
-  "2027-01-01 14:00": retro_queue/009-nanna-cycle
-  "2027-01-02 14:00": retro_queue/013-pandaga-bus
-  "2027-01-03 14:00": retro_queue/016-whose-hands
+  "2027-01-01 14:00": family_queue/040-dance-teacher-2027   # New Year, Nanna and Chinni (Vishnu, 1 Jan)
+  "2027-01-02 14:00": retro_queue/009-nanna-cycle
+  "2027-01-03 14:00": retro_queue/013-pandaga-bus
   "2027-01-04 14:00": family_queue/020-menatta-cheppulu
   "2027-01-05 14:00": retro_queue/015-sunday-1995
   "2027-01-06 14:00": special_queue/2027-01-14-14   # Bongu, Sankranti doll display (moved from 14 Jan; Vishnu, 30 Dec: "Make it early")
@@ -233,6 +233,7 @@ daily_plan:
   "2027-01-23 14:00": retro_queue/030-brother-sister-fight
   "2027-01-24 14:00": retro_queue/031-upside-down-paper
   "2027-01-25 14:00": retro_queue/032-pulled-seedlings
+  "2027-01-26 14:00": retro_queue/016-whose-hands
 # One-week trials: this slot makes another kind on these IST dates, then goes back by itself. `backup` is used if the queue
 # is empty. A story that is still running finishes first. 26 Dec, Vishnu: a second Chinni Reel at 8 PM instead of the story.
 slot_trials: []
