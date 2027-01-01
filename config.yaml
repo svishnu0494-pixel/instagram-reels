@@ -29,6 +29,17 @@ facts_target_seconds: 28    # short: shocking first line, 3-5 proof lines, a com
 facts_max_seconds: 40
 facts_youtube_only: true     # Vishnu, 30 Dec: facts get views on YouTube; never on Instagram, which stays at one Reel a day (daily_plan)
 facts_live_slots: [19]       # Vishnu, 31 Dec: a second daily Short at 7 PM; it never uses the temple questions in facts_ready/
+# The live fact (7 PM) only; the temple questions keep their own length and look.
+facts_live:
+  target_seconds: 20
+  max_seconds: 32
+  facts_lines: "5-6"
+  transition_seconds: 0.25   # soft dissolve between pictures
+  end_hold_seconds: 1.5      # the last picture stays after the voice...
+  end_fade_seconds: 1.0      # ...while picture and music fade out
+  video_kbps: 8000           # sharper picture (the 3500 limit is Instagram's, and this never goes there)
+facts_cta_line: "ఇలాంటి నిజాల కోసం ఫాలో అవ్వండి!"
+facts_cta_screen: "రోజూ ఒక కొత్త నిజం • ఫాలో"
 facts_on_facebook: true      # Vishnu, 30 Dec: "facts we can post in facebook too" (after YouTube)
 # Only true facts that other channels have not told (Vishnu, 25 Dec); the checks are in reels/facts.py.
 facts_max_other_videos: 2    # drop a fact if more non-Telugu YouTube videos tell it (any Telugu one = dropped)
@@ -179,6 +190,11 @@ card_y: 0.1                  # top of the market info cards (gold, silver, indic
 presenter: true
 presenter_width: 0.34
 presenter_y: 0.6
+# Vishnu, 1 Jan: himself instead of the cartoon. The cut-out photo is private (this file path is git-ignored).
+presenter_photo: "private/presenter.png"
+presenter_photo_width: 0.46
+presenter_photo_y: 0.54
+presenter_photo_caption_y: 0.46
 
 # ---- Posting ----
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.

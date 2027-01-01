@@ -321,7 +321,10 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
     elif facts:  # lesser-known, checked against YouTube and Google Search
         from reels.facts import generate_facts_script, ready_script
-        script = (ready_script() if cfg.get("facts_use_ready", True) else None) or generate_facts_script(cfg)
+        script = ready_script() if cfg.get("facts_use_ready", True) else None
+        if not script:  # short and crisp, soft joins, an ending that closes (Vishnu, 1 Jan)
+            cfg = {**cfg, **(cfg.get("facts_live") or {})}
+            script = {**generate_facts_script(cfg), "cta_line": cfg.get("facts_cta_line"), "cta_screen": cfg.get("facts_cta_screen")}
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
@@ -771,10 +774,12 @@ def main() -> None:
     m.add_argument("--script", type=Path); m.add_argument("--series", action="store_true")
     m.add_argument("--market", action="store_true"); m.add_argument("--devotional", action="store_true")
     m.add_argument("--facts", action="store_true")
+    m.add_argument("--facts-live", action="store_true", help="the 7 PM fact: ignores facts_ready/")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
     r.add_argument("--devotional", action="store_true")
     r.add_argument("--facts", action="store_true")
+    r.add_argument("--facts-live", action="store_true")
     dp = sub.add_parser("devotional-prep"); dp.add_argument("--date"); dp.add_argument("--topic")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     sub.add_parser("story-clean")
@@ -785,6 +790,8 @@ def main() -> None:
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
     cfg = load_config()
+    if getattr(args, "facts_live", False):
+        args.facts, cfg["facts_use_ready"] = True, False
 
     if args.cmd == "make":
         if args.voice:
