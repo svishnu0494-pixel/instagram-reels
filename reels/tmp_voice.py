@@ -5,7 +5,7 @@ from .gemini import _post, _text
 from .voice import _gemini_take, _split_spread
 O = ROOT / "output" / "story"
 BASE = "Telugu storyteller of a big cinematic devotional film, warm deep voice, natural clear Telugu, real feeling, never flat, never rushed. "
-STYLE = ["Urgent and breathless with danger at first, then hushed like sharing a secret.", "Tender and soft, a little sad, wonder when the prince arrives.",
+STYLE = ["Strong and urgent at first but every word very clearly pronounced, then hushed like sharing a secret.", "Tender and soft, a little sad, wonder when the prince arrives.",
          "Gentle and full of hope, voice close to tears, then joyful wonder.", "Worried and tense, holding something back, heartbroken at the end.",
          "Quiet and lonely at first, then rising excitement, loud and triumphant at the end.", "Very soft, intimate and peaceful, slow, like a prayer."]
 CHILD = [24, 48, 54]
@@ -17,11 +17,12 @@ def go(cfg, lines):
         if "chapter" in l: G.append([])
         G[-1].append(i)
     jobs = [(f"g{k}", g, "Puck", BASE + STYLE[k], "v") for k, g in enumerate(G)] + [("kid", CHILD, "Leda", "A 10-year-old Indian boy, innocent, overwhelmed with emotion and love, voice breaking with happy tears, calling out from the heart.", "c")]
+    jobs = [j for j in jobs if j[0] in ("g4", "g0", "g5")]; jobs.sort(key=lambda j: ("g4", "g5", "g0").index(j[0]))
     heard = {}
     for name, g, voice, style, pre in jobs:
         best = None
-        for model in (cfg["gemini_tts_model"], cfg["gemini_tts_backup_model"]):
-            d = O.parent / "takes" / (name + model[7:10]); d.mkdir(parents=True, exist_ok=True)
+        for model in (cfg["gemini_tts_model"], cfg["gemini_tts_model"]):
+            d = O.parent / "takes" / (name + str(time.time())); d.mkdir(parents=True, exist_ok=True)
             try: out, r = _gemini_take([lines[i]["text"] for i in g], d, {**cfg, "gemini_tts_model": model, "gemini_tts_voice": voice, "gemini_tts_style": style, "gemini_tts_styles": None})
             except Exception as e: print("FAILED", name, model, str(e)[:200], flush=True); continue
             s = _split_spread(r); print("GROUP", name, model, "spread", round(s, 2), flush=True)
