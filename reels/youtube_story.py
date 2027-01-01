@@ -136,9 +136,6 @@ def check_long(video: Path) -> None:
 
 
 def make(cfg: dict, dry_run: bool) -> None:
-    if dry_run:
-        from . import tmp_dubs
-        return tmp_dubs.go(cfg)
     folder = next_story()
     if not folder:
         print("No YouTube story waiting")
