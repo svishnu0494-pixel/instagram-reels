@@ -509,7 +509,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 19: "facts", 20: "series", 22: "mixed"}
+SLOTS = {6: "facts", 8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 19: "facts", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
@@ -583,7 +583,7 @@ def scheduled(cfg: dict) -> None:
         return
     kind = slot_trial(cfg, key, kind)
     print(f"Posting slot {key} IST ({kind})")
-    if int(key[11:13]) in (cfg.get("facts_live_slots") or []):  # 7 PM: always a live fact, the temple question is for 5 PM
+    if int(key[11:13]) in (cfg.get("facts_live_slots") or []):  # 7 PM: always a live fact, the temple question is for 6 AM
         cfg = {**cfg, "facts_use_ready": False}
     if kind == "weekly":
         from reels.weekly import make as make_weekly

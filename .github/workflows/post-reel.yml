@@ -15,8 +15,8 @@ on:
     - cron: "22 7 * * 0"
     - cron: "22,52 8 * * *"   # 14:00 IST  family / 90s Reel (made ahead in Google Flow)
     - cron: "22 9 * * *"
-    - cron: "22,52 11 * * *"  # 17:00 IST  did-you-know facts
-    - cron: "22 12 * * *"
+    - cron: "22,52 0 * * *"   # 06:00 IST  temple question Short (YouTube + Facebook)
+    - cron: "22 1 * * *"
     - cron: "22,52 13 * * *"  # 19:00 IST  did-you-know facts (YouTube + Facebook); the 20:00 tries below also serve it
     - cron: "22,52 14 * * *"  # 20:00 IST  daily story series (next part)
     - cron: "22 15 * * *"
