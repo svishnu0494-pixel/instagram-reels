@@ -59,7 +59,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         hl = _clean(highlights[idx] or "").upper().strip()
         words = _clean(line).upper().split()
         chunks = [" ".join(words[i:i + per]) for i in range(0, len(words), per)] or [""]
-        speak = d - GAP
+        speak = d - GAP - (float(cfg.get("end_hold_seconds", 0.6)) if cta_last and idx == len(lines) - 1 else 0)
         total_chars = sum(len(c) for c in chunks) or 1
         ct = t
         for c in chunks:
@@ -96,9 +96,11 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
     # Instagram's API refuses Reels longer than about 45 s, so speed the voice up a little if needed.
     limit = cfg.get("max_seconds", 44)
-    total = sum(duration(v) + GAP for v in voice_files) + (0.6 if cta_last else 0)
+    hold = float(cfg.get("end_hold_seconds", 0.6)) if cta_last else 0.0  # the closing banner stays a moment after the voice
+    fade = float(cfg.get("transition_seconds") or 0)  # soft dissolve between shots (0 = hard cuts)
+    total = sum(duration(v) + GAP for v in voice_files) + hold
     if total > limit:
-        tempo = (total - GAP * len(voice_files)) / (limit - 0.6 - GAP * len(voice_files) - 0.3)
+        tempo = (total - GAP * len(voice_files)) / (limit - (hold or 0.6) - GAP * len(voice_files) - 0.3)
         if tempo > cfg.get("max_speedup", 1.25):
             raise RuntimeError(f"Script is {total:.0f} s; too long to fit Instagram's limit. The next try writes a new one.")
         print(f"Speeding voice up x{tempo:.2f} to fit {limit} s")
@@ -110,7 +112,7 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         voice_files = sped
     durations = [duration(v) + GAP for v in voice_files]
     if cta_last:
-        durations[-1] += 0.6  # hold the closing banner a moment after the voice ends
+        durations[-1] += hold
 
     vlist, alist = [], []
     for i, (v, c, d) in enumerate(zip(voice_files, clips, durations)):
@@ -120,6 +122,8 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
         alist.append(seg_a)
 
         seg_v = work / f"v{i:02d}.mp4"
+        if fade and i < len(voice_files) - 1:
+            d += fade  # the next shot dissolves in over these extra frames, so voice and captions keep their times
         src_len = duration(c)
         start = random.uniform(0, max(0.0, src_len - d - 0.5)) if src_len > d + 1 else 0
         # slow push-in on every shot keeps motion going even on static footage
@@ -152,7 +156,16 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
 
     (work / "v.txt").write_text("".join(f"file '{p.name}'\n" for p in vlist))
     (work / "a.txt").write_text("".join(f"file '{p.name}'\n" for p in alist))
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "v.txt", "-c", "copy", "video.mp4"], cwd=work)
+    if fade and len(vlist) > 1:
+        chain, last, at = [], "0:v", 0.0
+        for k in range(1, len(vlist)):
+            at += durations[k - 1]
+            chain.append(f"[{last}][{k}:v]xfade=transition=fade:duration={fade}:offset={at:.3f}[x{k}]")
+            last = f"x{k}"
+        run(["ffmpeg", "-y", *[a for p in vlist for a in ("-i", p.name)], "-filter_complex", ";".join(chain), "-map", f"[{last}]",
+             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video.mp4"], cwd=work)
+    else:
+        run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "v.txt", "-c", "copy", "video.mp4"], cwd=work)
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "a.txt", "-c", "copy", "voice.wav"], cwd=work)
 
     if cfg.get("voice_cleanup", True):
@@ -205,10 +218,15 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     total = sum(durations)
     hd = total <= cfg.get("hd_max_seconds", 44)
     vf = "ass=captions.ass" if hd else "ass=captions.ass,scale=720:1280:flags=lanczos"
-    kbps = 3500 if hd else 2000  # 2.5 Mbps 87 s story reel was refused 3x by Instagram (ProcessingFailedError, 14 Dec); 2 Mbps + 48 kHz went through
+    kbps = int(cfg.get("video_kbps", 3500)) if hd else 2000  # 2.5 Mbps 87 s story reel was refused 3x by Instagram (ProcessingFailedError, 14 Dec); 2 Mbps + 48 kHz went through
+    end_fade = float(cfg.get("end_fade_seconds") or 0)  # picture and sound fade out together: a real ending
+    af = []
+    if end_fade:
+        vf += f",fade=t=out:st={total - end_fade:.2f}:d={end_fade}"
+        af = ["-af", f"afade=t=out:st={total - end_fade:.2f}:d={end_fade}"]
     if not hd:
         print(f"Reel is {total:.0f} s: exporting at 720x1280 (Instagram's API limit for longer Reels)")
-    run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", vf,
+    run(["ffmpeg", "-y", "-i", "video.mp4", "-i", audio.name, "-vf", vf, *af,
          "-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k",
          "-bufsize", f"{kbps * 2}k", "-profile:v", "high" if hd else "main", "-pix_fmt", "yuv420p",
          "-r", str(fps), "-c:a", "aac", "-b:a", "192k" if hd else "128k", "-ar", "44100" if hd else "48000",

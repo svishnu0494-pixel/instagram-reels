@@ -147,7 +147,7 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
         d = work / f"take{n}"
         d.mkdir(parents=True, exist_ok=True)
         try:
-            out, rates = _gemini_take(lines, d, cfg)
+            out, rates, clear = _gemini_take(lines, d, cfg)
         except Exception as e:
             backup = cfg.get("gemini_tts_backup_model")
             if best is None and backup and backup != cfg.get("gemini_tts_model"):
@@ -159,7 +159,9 @@ def _gemini_reel(lines: list[str], work: Path, cfg: dict) -> list[Path]:
             print(f"WARNING: voice retake failed ({e}); keeping the best take so far")
             break
         spread = _split_spread(rates)
-        print(f"Voice take {n + 1}: speed spread {spread:.2f}")
+        print(f"Voice take {n + 1}: speed spread {spread:.2f}{'' if clear else ', guessed cuts'}")
+        if not clear:  # guessed cuts always look even, so a take with real pauses wins over them
+            spread += 10
         if best is None or spread < best[0]:
             best = (spread, out)
         if spread <= limit:
@@ -186,9 +188,10 @@ def _styled(lines: list[str], styles: dict | None) -> list[tuple[str, str]] | No
             (PAUSE.join(lines[end:]), styles["end"])]
 
 
-def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], list[float]]:
+def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], list[float], bool]:
     """Gemini TTS for the whole reel in ONE request (free-tier limits are per request), then split into
-    lines at the pauses. Falls back to splitting by text length if the pauses can't be found."""
+    lines at the pauses. Falls back to splitting by text length if the pauses can't be found.
+    The last value is False when a clear pause was missing, so some cut is a guess (31 Dec: 6 pauses for 8 lines)."""
     import re
     from .gemini import tts
     style = cfg.get("gemini_tts_style") or ("Read this in clear, energetic, natural Telugu, like a popular "
@@ -200,11 +203,21 @@ def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], l
     full = work / "gemini_all.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", str(raw), str(full)], check=True)
     total = len(pcm) / 2 / 24000
-    det = subprocess.run(["ffmpeg", "-i", str(full), "-af", "silencedetect=noise=-38dB:d=0.3", "-f", "null", "-"],
-                         capture_output=True, text=True).stderr
-    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", det)]
-    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
-    gaps = [(e - st, (st + e) / 2) for st, e in zip(starts, ends) if 0.2 < st and e < total - 0.2]
+
+    def pauses(shortest: float) -> list[tuple[float, float]]:
+        det = subprocess.run(["ffmpeg", "-i", str(full), "-af", f"silencedetect=noise=-38dB:d={shortest}", "-f", "null", "-"],
+                             capture_output=True, text=True).stderr
+        starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", det)]
+        ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", det)]
+        return [(e - st, (st + e) / 2) for st, e in zip(starts, ends) if 0.2 < st and e < total - 0.2]
+
+    gaps = pauses(0.3)
+    clear = len(gaps) >= len(lines) - 1
+    for shortest in (0.15, 0.08):  # a short gap between two words is still a far better cut than the middle of a word
+        if len(gaps) < len(lines) - 1:
+            gaps = pauses(shortest)
+    if not clear:
+        print(f"WARNING: too few clear pauses for {len(lines)} lines; looking at shorter ones")
     weights = [max(1, len(l)) for l in lines]
     acc, expected = 0, []
     for w in weights[:-1]:  # where each line should end if speech speed were even
@@ -255,7 +268,7 @@ def _gemini_take(lines: list[str], work: Path, cfg: dict) -> tuple[list[Path], l
                            capture_output=True, text=True).stdout.strip()
         rates.append(len(l) / max(float(d), 0.1))
     print("Voice split, characters per second by line: " + " ".join(f"{r:.0f}" for r in rates))
-    return out, rates
+    return out, rates, clear
 
 
 def synthesize_all(lines: list[str], work: Path, cfg: dict) -> list[Path]:
