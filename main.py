@@ -569,6 +569,14 @@ def scheduled(cfg: dict) -> None:
     if cfg.get("daily_plan") and not yt_only_facts:  # only what the plan names is posted, never a queue's "next one" or a special
         run_plan(cfg, key, kind)
         return
+    if kind == "facts":
+        from reels.private_reel import fetch as private_reel
+        own = private_reel(key)
+        if own:  # Vishnu filmed this one himself
+            print(f"Posting slot {key} IST (filmed by Vishnu)")
+            caption = (own / "caption.txt").read_text(encoding="utf-8")
+            post_youtube_only(cfg, own, caption.strip().splitlines()[0], caption, key, also_facebook=bool(cfg.get("facts_on_facebook")))
+            return
     special = special_reel(key)
     if special:
         post_family(cfg, slot=key, kind="special", folder=special)
