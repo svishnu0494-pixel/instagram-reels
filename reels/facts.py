@@ -55,7 +55,7 @@ JUDGE_SCHEMA = _obj(results={"type": "array", "items": _obj(
 # ---------- what we already used ----------
 def used_facts() -> list[str]:
     data = state.load()
-    posted = [p["title"] for p in data["posts"] if str(p.get("slot", "")).endswith((" 17:00", " 19:00"))]
+    posted = [p["title"] for p in data["posts"] if str(p.get("slot", "")).endswith((" 06:00", " 17:00", " 19:00"))]
     return posted + [f["fact"] for f in data.get("facts_used", [])]
 
 
@@ -251,8 +251,8 @@ def pick_fact(cfg: dict) -> dict:
 
 # ---------- written ahead: temple questions ----------
 def ready_script(day: str | None = None) -> dict | None:
-    """facts_ready/YYYY-MM-DD.json (IST), if there is one: a checked temple question (Vishnu, 30 Dec: temple questions at 5 PM
-    until 14 January). Its scenes are painted like the devotional Reels. No file for the day = the usual facts."""
+    """facts_ready/YYYY-MM-DD.json (IST), if there is one: a checked temple question (Vishnu, 30 Dec: temple questions; 1 Jan:
+    at 6 AM instead of 5 PM, until 15 January). Its scenes are painted like the devotional Reels. No file for the day = the usual facts."""
     from .devotional import STYLE
     day = day or f"{datetime.now(ZoneInfo('Asia/Kolkata')):%Y-%m-%d}"
     path = READY / f"{day}.json"
