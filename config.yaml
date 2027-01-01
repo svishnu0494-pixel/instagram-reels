@@ -201,7 +201,7 @@ presenter_photo_caption_y: 0.46
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.
 paused_until: ""
 # Only these IST hours post (Vishnu, 13 Dec: 8 AM market + 8 PM story; 11/2/5/10 to be discussed)
-enabled_slots: [11, 14, 17, 19]   # 11 = only for 1 Jan 2027 (New Year Reel posted early), remove after; 14 = the one Instagram Reel (daily_plan), 17 = temple question Short (facts_ready) and 19 = live fact Short, both YouTube + Facebook. Until 29 Dec: [8, 10, 14, 17, 20], sunday_slots [12]
+enabled_slots: [14, 17, 19]   # 14 = the one Instagram Reel (daily_plan), 17 = temple question Short (facts_ready) and 19 = live fact Short, both YouTube + Facebook. Until 29 Dec: [8, 10, 14, 17, 20], sunday_slots [12]
 # The schedule (Vishnu, 29 Dec: viewers said 4-5 Reels a day is too many): ONE Reel a day at 2 PM IST, only 90s kids and
 # emotional bonding stories. When this list exists, nothing else posts (only facts, on YouTube and Facebook). A day that is not listed posts nothing, so add
 # new approved Reels at the end: "YYYY-MM-DD HH:00": folder with reel.mp4 + caption.txt.
@@ -235,7 +235,8 @@ daily_plan:
   "2027-01-24 14:00": retro_queue/031-upside-down-paper
   "2027-01-25 14:00": retro_queue/032-pulled-seedlings
   "2027-01-26 14:00": retro_queue/016-whose-hands
-  "2027-01-27 14:00": family_queue/043-squeaky-wheel
+  "2027-01-27 14:00": family_queue/044-kongu-needa
+  "2027-01-28 14:00": family_queue/043-squeaky-wheel
 # One-week trials: this slot makes another kind on these IST dates, then goes back by itself. `backup` is used if the queue
 # is empty. A story that is still running finishes first. 26 Dec, Vishnu: a second Chinni Reel at 8 PM instead of the story.
 slot_trials: []
