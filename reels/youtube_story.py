@@ -141,9 +141,6 @@ def make(cfg: dict, dry_run: bool) -> None:
         print("No YouTube story waiting")
         return
     story = _load(folder)
-    if dry_run and folder.name.startswith("014"):
-        from . import tmp_voice
-        return tmp_voice.go(cfg, story["lines"])
     if not dry_run and not story.get("approved"):
         raise SystemExit(f'{folder.name} is not approved yet (story.json "approved")')
     out = ROOT / "output" / "youtube-story"

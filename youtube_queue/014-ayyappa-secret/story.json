@@ -1,7 +1,25 @@
 {
- "title": "x",
- "description": "x",
- "approved": false,
+ "title": "అయ్యప్ప ఎవరో ముందే తెలిసిన పిల్లాడు | Ayyappa Swamy Story Telugu",
+ "description": "పులి మీద వచ్చిన ఆ రాకుమారుడు ఎవరో, ఒక్క పిల్లాడికి ముందే తెలుసు. కానీ వాడు ఎవరికీ చెప్పలేదు. ఎందుకు? గురుదక్షిణగా మణికంఠుడు గురువు గారి కొడుక్కి చూపు, మాట ఇచ్చిన కథ. మీరు కళ్లు మూసుకుంటే ఎవరు కనిపిస్తారు? కామెంట్‌లో చెప్పండి.\n\nThe guru's son who was blind and could not speak, the healing as guru dakshina, the tiger's milk and the return on a tiger come from the traditional Ayyappa story. The boy's name, his feelings and his secret wait are imagined by us. Pictures are AI animation; the voice and the song were made with AI from our own words.",
+ "tags": [
+  "Ayyappa",
+  "Ayyappa story Telugu",
+  "అయ్యప్ప కథ",
+  "అయ్యప్ప స్వామి",
+  "Manikanta",
+  "మణికంఠ",
+  "Sabarimala",
+  "Ayyappa Swamy",
+  "Telugu devotional story",
+  "Ayyappa tiger story"
+ ],
+ "hashtags": [
+  "ayyappa",
+  "sabarimala",
+  "telugustories"
+ ],
+ "approved": true,
+ "comment": "మీరు కళ్లు మూసుకుంటే, ఎవరు కనిపిస్తారు? 🙏 స్వామియే శరణం అయ్యప్ప",
  "lines": [
   {
    "chapter": "పులి మీద రాకుమారుడు",
@@ -183,5 +201,31 @@
   {
    "text": "మీరు కళ్లు మూసుకుంటే, ఎవరు కనిపిస్తారు?"
   }
+ ],
+ "chapters": [
+  [
+   0.0,
+   "పులి మీద రాకుమారుడు"
+  ],
+  [
+   19.8,
+   "మాట లేని మాధవ"
+  ],
+  [
+   73.7,
+   "గురుదక్షిణ"
+  ],
+  [
+   155.2,
+   "చెప్పలేని నిజం"
+  ],
+  [
+   220.4,
+   "పులి గర్జన"
+  ],
+  [
+   320.6,
+   "మొదటి చూపు"
+  ]
  ]
 }
