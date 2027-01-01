@@ -21,31 +21,15 @@ def take(model, code, name, lines, nums, voice, style, pre):
     except Exception as e: print("FAILED", model, code, nums[0], nums[-1], repr(e)[:250], flush=True); return False
     finally:
         if (w / "gemini_all.wav").exists(): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(w / "gemini_all.wav"), "-b:a", "128k", str(O / f"raw-{pre}{code}-{nums[0]:02d}-{nums[-1]:02d}.mp3")])
-    print("GROUP", model, code, nums[0], nums[-1], "spread", round(_split_spread(res[1]), 2), "clear", res[2], flush=True)
+    print("GROUP", model, code, nums[0], nums[-1], "spread", [round(x) for x in res[1]], "clear", res[2], flush=True)
     for i, f in zip(nums, res[0]): subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(f), "-b:a", "160k", str(O / f"{pre}{code}{i:02d}.mp3")], check=True)
     return True
-def salvage():
-    h = {"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"]}; u = f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions"
-    a = requests.get(f"{u}/runs/{OLD}/artifacts", headers=h, timeout=60).json()["artifacts"][0]; z = zipfile.ZipFile(io.BytesIO(requests.get(a["archive_download_url"], headers=h, timeout=300).content))
-    for n in z.namelist():
-        if n.endswith("gemini_all.wav"):
-            t = ROOT / "output" / "old.wav"; t.write_bytes(z.read(n)); subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(t), "-b:a", "128k", str(O / ("old-" + n.split("/")[-2] + ".mp3"))], check=True)
 def go(cfg):
-    O.mkdir(parents=True, exist_ok=True)
-    try: salvage()
-    except Exception as e: print("FAILED salvage", repr(e)[:200])
-    names = [m["name"].split("/")[-1] for m in requests.get(G.API + "?pageSize=200", headers={"x-goog-api-key": env("GEMINI_API_KEY")}, timeout=60).json()["models"]]
-    M = [m for m in names if "tts" in m]; print("GROUP models", M); M = [m for m in M if "3.8" not in m and "3.1" not in m]   # 3.8 is kept for the daily facts
-    N = "Warm deep male storyteller of a big cinematic devotional film, natural, real feeling, clear words, never flat; "
-    def best(*a):
-        for m in M:
-            if m in DEAD: continue
-            if take(m, *a): return True
-            time.sleep(21)
-        return False
-    for code, name, lines in (("hi", "Hindi", HI), ("en", "English (natural Indian accent)", EN)):
-        for a, b in ((1, 13), (14, 26), (27, 41), (42, 58)):
-            g = list(range(a, b + 1)); s = N + STYLE[a]
-            if not best(code, name, lines, g, "Puck", s, ""): m = len(g) // 2; best(code, name, lines, g[:m], "Puck", s, ""); best(code, name, lines, g[m:], "Puck", s, "")
-            time.sleep(21)
-        best(code, name, lines, CHILD, "Leda", "a 10-year-old boy, innocent, overwhelmed with emotion and love, calling out from the heart", "c")
+    O.mkdir(parents=True, exist_ok=True); M = "gemini-3.8-flash-lite-tts"; N = "Warm deep male storyteller of a big cinematic devotional film, natural, real feeling, clear words, never flat; "
+    nm = "English (natural Indian accent)"
+    for a, b in ((1, 13), (14, 26), (27, 41), (42, 58)):
+        g = list(range(a, b + 1)); s = N + STYLE[a]
+        if not take(M, "en", nm, EN, g, "Puck", s, "") and M not in DEAD: m = len(g) // 2; time.sleep(21); take(M, "en", nm, EN, g[:m], "Puck", s, ""); time.sleep(21); take(M, "en", nm, EN, g[m:], "Puck", s, "")
+        time.sleep(21)
+    boy = "a 10-year-old boy, innocent, voice breaking with happy tears and love"
+    for code, name, lines in (("hi", "Hindi", HI), ("en", nm, EN)): take(M, code, name, lines, [55], "Leda", boy, "c"); time.sleep(21)
