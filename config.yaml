@@ -190,6 +190,11 @@ card_y: 0.1                  # top of the market info cards (gold, silver, indic
 presenter: true
 presenter_width: 0.34
 presenter_y: 0.6
+# Vishnu, 1 Jan: himself instead of the cartoon. The cut-out photo is private (this file path is git-ignored).
+presenter_photo: "private/presenter.png"
+presenter_photo_width: 0.46
+presenter_photo_y: 0.54
+presenter_photo_caption_y: 0.46
 
 # ---- Posting ----
 # Scheduled posts are skipped until this IST time (empty = never paused). Vishnu paused 13 Dec.

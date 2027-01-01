@@ -20,6 +20,12 @@ def duration(path: Path) -> float:
     return float(out.strip())
 
 
+def presenter_photo(cfg: dict) -> Path | None:
+    """Vishnu's cut-out photo. It is never in this public repo: the workflow puts the file there just before a real post."""
+    p = Path(cfg.get("presenter_photo") or "")
+    return p.resolve() if p.is_file() else None
+
+
 def _ts(t: float) -> str:
     h, rem = divmod(t, 3600)
     m, s = divmod(rem, 60)
@@ -52,7 +58,8 @@ Style: Cta,{cfg.get('caption_font', 'DejaVu Sans')},{int(w * 0.075)},&H00FFFFFF,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    cap_y = int(h * cfg.get("caption_y", 0.62))
+    cap_y = int(h * (cfg.get("presenter_photo_caption_y", 0.46) if cfg.get("presenter", True) and presenter_photo(cfg)
+                     else cfg.get("caption_y", 0.62)))  # never over his face
     highlights = highlights or [""] * len(lines)
     events, t = [], 0.0
     for idx, (line, d) in enumerate(zip(lines, durations)):
@@ -199,9 +206,10 @@ def render_reel(lines: list[str], voice_files: list[Path], clips: list[Path],
     build_captions(lines, durations, cfg, work / "captions.ass", cta_last, highlights)
     if cfg.get("presenter", True):  # cartoon presenter talking along with the voice, bottom-left
         from .mascot import build_track
-        pw = int(w * cfg.get("presenter_width", 0.34))
-        track = build_track(work / "voice.wav", work, pw, fps)
-        py = int(h * cfg.get("presenter_y", 0.6))
+        photo = presenter_photo(cfg)
+        pw = int(w * cfg.get("presenter_photo_width" if photo else "presenter_width", 0.34))
+        track = build_track(work / "voice.wav", work, pw, fps, photo)
+        py = int(h * cfg.get("presenter_photo_y" if photo else "presenter_y", 0.6))
         run(["ffmpeg", "-y", "-i", "video.mp4", "-i", track.name, "-filter_complex",
              f"[1:v]format=rgba[m];[0:v][m]overlay=x=24:y={py}:eof_action=repeat",
              "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "video_p.mp4"], cwd=work)
