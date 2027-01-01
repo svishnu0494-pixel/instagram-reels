@@ -1,5 +1,9 @@
-"""Original cartoon presenter ("Vishnu's buddy") drawn as SVG, animated by mouth flaps synced to the voice."""
+"""The presenter in the corner of a Reel: Vishnu's own photo when there is one, else an original cartoon.
+
+Original cartoon presenter ("Vishnu's buddy") drawn as SVG, animated by mouth flaps synced to the voice."""
 import array
+import base64
+import struct
 import subprocess
 from pathlib import Path
 
@@ -68,6 +72,30 @@ def render_frames(out_dir: Path, width: int) -> dict[str, Path]:
     return frames
 
 
+def photo_frames(photo: Path, out_dir: Path, width: int, levels: int = 6) -> list[Path]:
+    """The real photo (a cut-out PNG), unchanged: only its size breathes a little and sound bars move with the voice."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    data = photo.read_bytes()
+    pw, ph = struct.unpack(">II", data[16:24])
+    W, H = 600, round(600 * ph / pw)
+    href = "data:image/png;base64," + base64.b64encode(data).decode()
+    shape = (0.35, 0.6, 0.85, 1.0, 0.7, 0.95, 0.55, 0.8, 0.4)
+    frames = []
+    for n in range(levels):
+        loud = n / (levels - 1)
+        s = 0.97 + 0.03 * loud  # grows from the bottom edge
+        bars = "".join(f'<rect x="{165 + i * 31}" y="{H - 50 - (8 + 50 * loud * k) / 2:.1f}" width="17" '
+                       f'height="{8 + 50 * loud * k:.1f}" rx="8" fill="#ffd400"/>' for i, k in enumerate(shape))
+        src = out_dir / f"photo_{n}.svg"
+        src.write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
+<image x="{W * (1 - s) / 2:.1f}" y="{H * (1 - s):.1f}" width="{W * s:.1f}" height="{H * s:.1f}" href="{href}" xlink:href="{href}"/>
+<rect x="135" y="{H - 92}" width="330" height="84" rx="42" fill="#000" opacity="0.72"/>{bars}</svg>''', encoding="utf-8")
+        png = out_dir / f"photo_{n}.png"
+        subprocess.run(["rsvg-convert", "--unlimited", "-w", str(width), "-o", str(png), str(src)], check=True)
+        frames.append(png)
+    return frames
+
+
 def _loudness(audio: Path, step: float) -> list[float]:
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-ac", "1", "-ar", "8000",
                           "-f", "s16le", "-"], check=True, capture_output=True).stdout
@@ -76,14 +104,19 @@ def _loudness(audio: Path, step: float) -> list[float]:
     return [(sum(x * x for x in samples[i:i + n]) / n) ** 0.5 for i in range(0, len(samples), n)]
 
 
-def build_track(audio: Path, work: Path, width: int, fps: int) -> Path:
+def build_track(audio: Path, work: Path, width: int, fps: int, photo: Path | None = None) -> Path:
     """A transparent video of the presenter talking in time with the voice track."""
-    frames = render_frames(work / "mascot", width)
+    frames = photo_frames(photo, work / "mascot", width) if photo else render_frames(work / "mascot", width)
     step = 0.1
     levels = _loudness(audio, step)
     peak = max(levels) or 1.0
     states, last = [], "closed"
-    for i, lv in enumerate(levels):
+    if photo:
+        smooth = 0.0
+        for lv in levels:
+            smooth = 0.4 * smooth + 0.6 * min(1.0, 1.4 * lv / peak)
+            states.append(round(smooth * (len(frames) - 1)))
+    for i, lv in enumerate([] if photo else levels):
         talking = lv > 0.12 * peak
         if talking:
             state = "open" if last != "open" else "closed"  # flap while speaking

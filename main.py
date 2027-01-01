@@ -219,7 +219,8 @@ def devotional_visuals(cfg: dict, script: dict, work: Path) -> tuple[list[Path],
     icfg = {**cfg, "story_image_providers": cfg.get("devotional_image_providers", ["cloudflare", "pollinations"])}
     clips, drawn, failed, used, photographers = [], 0, set(), set(), []
     from reels.devotional import cache_dir, fetch_clips
-    key = script["devotional"].get("key") or script["devotional"]["topic"]
+    dev = script.get("devotional") or {"key": "facts-" + script["ready"]}  # a temple question Short has its own scenes
+    key = dev.get("key") or dev["topic"]
     fetch_clips(key)
     cache = cache_dir(key)
     scenes = work.parent / "scenes"  # every painting is kept with the Reel (to pin or animate later)
@@ -319,8 +320,11 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         script = json.loads(script_file.read_text(encoding="utf-8"))
         script.pop("photo_credit", None)  # re-rendering keeps an existing call to action (cta_added)
     elif facts:  # lesser-known, checked against YouTube and Google Search
-        from reels.facts import generate_facts_script
-        script = generate_facts_script(cfg)
+        from reels.facts import generate_facts_script, ready_script
+        script = ready_script() if cfg.get("facts_use_ready", True) else None
+        if not script:  # short and crisp, soft joins, an ending that closes (Vishnu, 1 Jan)
+            cfg = {**cfg, **(cfg.get("facts_live") or {})}
+            script = {**generate_facts_script(cfg), "cta_line": cfg.get("facts_cta_line"), "cta_screen": cfg.get("facts_cta_screen")}
     else:
         from reels.script_gen import generate_script
         pillar = state.next_pillar(cfg["pillars"])
@@ -365,7 +369,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         clips = flow
     elif demo:
         clips = [demo_clip(i, work / f"clip{i:02d}.mp4") for i in range(len(lines))]
-    elif script.get("devotional"):
+    elif script.get("devotional") or script.get("ready"):
         clips, drawn = devotional_visuals(cfg, script, work)
     else:
         from reels.footage import fetch_clip
@@ -389,7 +393,11 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
                     scenes = scene_prompts(cfg, script, (state.series() or {}).get("plan"))
                 except Exception as e:
                     print(f"WARNING: no scene descriptions ({e}); using photos.")
+        loop_end = bool(script.get("fact") and script.get("cta_added"))  # a fact ends on its first picture, not on a stock photo of app logos
         for i, l in enumerate(script["lines"]):
+            if loop_end and i == len(script["lines"]) - 1:
+                clips.append(clips[0])
+                continue
             if scenes and len(failed) < len(cfg.get("story_image_providers", ["gemini", "pollinations"])):
                 from reels.illustrate import illustrate
                 try:
@@ -463,7 +471,7 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
         rcfg["fit_clips"] = True
         rcfg["caption_y"] = cfg.get("story_caption_y", 0.72)
         rcfg["caption_words_per_chunk"] = cfg.get("story_caption_words", 5)
-    if script.get("devotional"):  # painted deity scenes, floating diya lights, soft flute + tanpura
+    if script.get("devotional") or script.get("ready"):  # painted deity scenes, floating diya lights, soft flute + tanpura
         rcfg.update(presenter=False, particles=True, fit_clips=True, caption_y=cfg.get("story_caption_y", 0.72),
                     caption_words_per_chunk=cfg.get("devotional_caption_words", 4))
         from reels.music_gen import make_track
@@ -501,14 +509,17 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
 # IST posting slots: hour -> what to make. GitHub runs each slot up to 3 times
 # (on time, +30 min, +60 min) because scheduled runs are sometimes late or dropped;
 # the first run that succeeds posts and the later ones skip.
-SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 20: "series", 22: "mixed"}
+SLOTS = {8: "devotional", 10: "retro", 11: "mixed", 12: "weekly", 14: "family", 17: "facts", 19: "facts", 20: "series", 22: "mixed"}
 EARLY, LATE = timedelta(minutes=20), timedelta(minutes=100)
 
 
-def current_slot(now: datetime) -> tuple[str, str] | None:
-    # windows can overlap (10 and 11 AM): pick the nearest slot hour
+def current_slot(now: datetime, enabled: list[int] | None = None) -> tuple[str, str] | None:
+    # windows can overlap (10 and 11 AM): pick the nearest slot hour. With `enabled`, only those hours count, so a
+    # switched-off slot (8 PM) never takes the late tries of the one before it (7 PM).
     best = None
     for hour, kind in SLOTS.items():
+        if enabled is not None and hour not in enabled:
+            continue
         at = now.replace(hour=hour, minute=0, second=0, microsecond=0)
         if at - EARLY <= now <= at + LATE and (best is None or abs(now - at) < abs(now - best[0])):
             best = (at, kind)
@@ -530,13 +541,13 @@ def scheduled(cfg: dict) -> None:
     if state.pending_full_stories(int((cfg.get("full_story") or {}).get("max_attempts", 4))):  # a full-story video that failed earlier gets another try
         full_story(cfg)
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
-    slot = current_slot(now)
+    enabled = cfg.get("enabled_slots")  # e.g. [8, 20]: only the market and story Reels
+    sunday = (cfg.get("sunday_slots") or []) if now.weekday() == 6 else []  # extra slots on Sundays only
+    slot = (current_slot(now, [*enabled, *sunday]) if enabled is not None else None) or current_slot(now)
     if not slot:
         print(f"{now:%H:%M} IST is not in a posting slot; nothing to do.")
         return
     key, kind = slot
-    enabled = cfg.get("enabled_slots")  # e.g. [8, 20]: only the market and story Reels
-    sunday = (cfg.get("sunday_slots") or []) if now.weekday() == 6 else []  # extra slots on Sundays only
     if (kind == "weekly" or enabled is not None) and int(key[11:13]) not in [*(enabled or []), *sunday]:
         print(f"Slot {key} IST is switched off (enabled_slots: {enabled}); nothing to do.")
         return
@@ -558,12 +569,22 @@ def scheduled(cfg: dict) -> None:
     if cfg.get("daily_plan") and not yt_only_facts:  # only what the plan names is posted, never a queue's "next one" or a special
         run_plan(cfg, key, kind)
         return
+    if kind == "facts":
+        from reels.private_reel import fetch as private_reel
+        own = private_reel(key)
+        if own:  # Vishnu filmed this one himself
+            print(f"Posting slot {key} IST (filmed by Vishnu)")
+            caption = (own / "caption.txt").read_text(encoding="utf-8")
+            post_youtube_only(cfg, own, caption.strip().splitlines()[0], caption, key, also_facebook=bool(cfg.get("facts_on_facebook")))
+            return
     special = special_reel(key)
     if special:
         post_family(cfg, slot=key, kind="special", folder=special)
         return
     kind = slot_trial(cfg, key, kind)
     print(f"Posting slot {key} IST ({kind})")
+    if int(key[11:13]) in (cfg.get("facts_live_slots") or []):  # 7 PM: always a live fact, the temple question is for 5 PM
+        cfg = {**cfg, "facts_use_ready": False}
     if kind == "weekly":
         from reels.weekly import make as make_weekly
         post_family(cfg, slot=key, kind=kind, folder=make_weekly(cfg))
@@ -625,12 +646,15 @@ def post_family(cfg: dict, slot: str | None = None, kind: str = "family", folder
     media_id = InstagramPublisher(cfg).publish_reel(d / "reel.mp4", caption)
     state.record(f"{kind.capitalize()}: {d.name}", str((d / "reel.mp4").relative_to(ROOT)), media_id, slot)
     print(f"Published Reel, media id {media_id}")
+    if not cfg.get("family_on_youtube", True):
+        cfg = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": False}}
     share_elsewhere(cfg, d / "reel.mp4", caption)
     return media_id
 
 
-def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: str | None) -> str:
-    """Market Reels and facts go to YouTube only. No upload = an error, so the slot stays open for the next try."""
+def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: str | None, also_facebook: bool = False) -> str:
+    """Market Reels and facts skip Instagram. No YouTube upload = an error, so the slot stays open for the next try.
+    Facebook (facts) comes after YouTube is saved, so a retry can never post twice there."""
     from reels.crosspost import crosspost
     only_yt = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": True, "facebook": False}}
     done = crosspost(only_yt, folder / "reel.mp4", caption)
@@ -638,6 +662,10 @@ def post_youtube_only(cfg: dict, folder: Path, title: str, caption: str, slot: s
         raise RuntimeError("The YouTube upload failed, so this Reel is not posted anywhere yet.")
     state.record(title, str(folder.relative_to(ROOT)), None, slot)
     state.update_last(done)
+    if also_facebook:
+        # not share_elsewhere: its first comment asks family questions, wrong under a fact. crosspost never raises.
+        only_fb = {**cfg, "crosspost": {**(cfg.get("crosspost") or {}), "youtube": False}}
+        state.update_last(crosspost(only_fb, folder / "reel.mp4", caption))
     return done["youtube_id"]
 
 
@@ -649,7 +677,7 @@ def post(cfg: dict, folder: Path, slot: str | None = None) -> str:
         return post_youtube_only(cfg, folder, script["title"], caption, slot)
     if script.get("fact") and cfg.get("facts_youtube_only"):
         from reels.facts import mark_used as fact_used
-        video_id = post_youtube_only(cfg, folder, script["title"], caption, slot)
+        video_id = post_youtube_only(cfg, folder, script["title"], caption, slot, also_facebook=bool(cfg.get("facts_on_facebook")))
         fact_used(script["fact"])
         return video_id
     print("Uploading to Instagram...")
@@ -758,10 +786,12 @@ def main() -> None:
     m.add_argument("--script", type=Path); m.add_argument("--series", action="store_true")
     m.add_argument("--market", action="store_true"); m.add_argument("--devotional", action="store_true")
     m.add_argument("--facts", action="store_true")
+    m.add_argument("--facts-live", action="store_true", help="the 7 PM fact: ignores facts_ready/")
     ps = sub.add_parser("post"); ps.add_argument("folder", type=Path)
     r = sub.add_parser("run"); r.add_argument("--series", action="store_true"); r.add_argument("--market", action="store_true")
     r.add_argument("--devotional", action="store_true")
     r.add_argument("--facts", action="store_true")
+    r.add_argument("--facts-live", action="store_true")
     dp = sub.add_parser("devotional-prep"); dp.add_argument("--date"); dp.add_argument("--topic")
     sub.add_parser("check"); sub.add_parser("cross-check"); sub.add_parser("scheduled"); sub.add_parser("voices"); sub.add_parser("story"); sub.add_parser("story-images")
     sub.add_parser("story-clean")
@@ -772,6 +802,8 @@ def main() -> None:
     pf.add_argument("--title", default="Ready-made reel")
     args = p.parse_args()
     cfg = load_config()
+    if getattr(args, "facts_live", False):
+        args.facts, cfg["facts_use_ready"] = True, False
 
     if args.cmd == "make":
         if args.voice:

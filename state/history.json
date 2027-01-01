@@ -730,6 +730,40 @@
       "at": "2026-12-30T11:26:46+00:00",
       "slot": "2026-12-30 17:00",
       "youtube_id": "DyJQVgFk3xI"
+    },
+    {
+      "title": "Retro: 008-new-year-cards",
+      "video": "retro_queue/008-new-year-cards/reel.mp4",
+      "media_id": "18004305240060155",
+      "at": "2026-12-31T08:21:43+00:00",
+      "slot": "2026-12-31 14:00",
+      "facebook_id": "2249947665917183"
+    },
+    {
+      "title": "Tiger in Ayyappa's jewel box",
+      "video": "output/20261231-1641-tiger-in-ayyappa-s-jewel-box",
+      "media_id": null,
+      "at": "2026-12-31T11:13:57+00:00",
+      "slot": "2026-12-31 17:00",
+      "youtube_id": "LFsPtF3RRk8",
+      "facebook_id": "1473523344767876"
+    },
+    {
+      "title": "Prisoner Forgotten for 13 Years",
+      "video": "output/20261231-1905-prisoner-forgotten-for-13-years",
+      "media_id": null,
+      "at": "2026-12-31T13:37:32+00:00",
+      "slot": "2026-12-31 19:00",
+      "youtube_id": "UYValw9V_vQ",
+      "facebook_id": "1207869004948611"
+    },
+    {
+      "title": "Family: 040-dance-teacher-2027",
+      "video": "family_queue/040-dance-teacher-2027/reel.mp4",
+      "media_id": "18176294764476879",
+      "at": "2027-01-01T05:27:16+00:00",
+      "slot": "2027-01-01 11:00",
+      "facebook_id": "1491643816453748"
     }
   ],
   "series": null,
@@ -2429,18 +2463,14 @@
       "youtube_id": "sECFEvLhpPY",
       "posted_at": "2026-12-30T09:44:27+00:00",
       "facebook_id": "1649318096996069"
+    },
+    "013-tree-fever": {
+      "youtube_id": "wRlVt_5s4Iw",
+      "posted_at": "2026-12-31T08:47:38+00:00",
+      "facebook_id": "1204158438792189"
     }
   },
   "facts_spare": [
-    {
-      "fact": "the Missouri Department of Corrections believed that Cornealious Michael Anderson was in prison for 13 years, when he was actually living a normal life and raising a family",
-      "article": "Cornealious Michael Anderson",
-      "search_en": "man accidentally freed from prison",
-      "search_te": "పదేళ్లు జైలులో ఉన్నానంటూ బయట జీవించిన వ్యక్తి",
-      "telugu": 0,
-      "others": 0,
-      "details": "- Cornealious Michael Anderson was sentenced to thirteen years in the Missouri state prison system after being convicted of armed robbery in 2000.\n- Due to an unknown communication and clerical error, his bond was not revoked when a warrant was issued for his arrest after the Supreme Court of Missouri's ruling.\n- The Missouri Department of Corrections incorrectly believed that Anderson was already serving his time in prison.\n- Anderson filed an appeal in 2004 that stated he was not in prison and gave his current address, but the Department of Corrections did not notice.\n- During the 13 years he remained free, Anderson met his wife LaQonna, married her in 2007, and founded a company named Anderson Construction and Investment.\n- He lived openly, registering his business, voting, and renewing his driver's licence using his full name and address.\n- Marshals arrested Anderson at his home on July 25, 2013, after the mistake was discovered when he was scheduled to be released.\n- On May 5, 2014, Judge Terry Lynn Brown ruled that Anderson received credit for time served from 2000 to 2013, satisfying his entire sentence and making him a free man."
-    },
     {
       "fact": "in order to save the Rollstone Boulder from being demolished, it was blown up",
       "article": "Rollstone Boulder",
@@ -2448,7 +2478,7 @@
       "search_te": "రాయిని కాపాడటానికి పేల్చివేసిన విచిత్రం",
       "telugu": 0,
       "others": 0,
-      "details": "- The Rollstone Boulder is a ten-foot-tall, 110-ton porphyritic granite glacial erratic located in Fitchburg, Massachusetts.\n- By 1899 large cracks had appeared in the boulder and were filled with cement alongside an added iron band.\n- Quarrying on Rollstone Hill threatened the landmark boulder, leading to intervention by officials.\n- When the iron band was removed in 1929, the boulder surprisingly did not fall apart.\n- It took multiple blasts with black powder to even crack the stone into smaller pieces.\n- Local stonemason J. Marc Leblanc faced difficulties reassembling it due to streetcars jarring loose stones.\n- The project ran out of money and time, leading a special committee to discard the inside and use only the exterior shell.\n- Iron rods and concrete were used to fill the interior after the exterior shell was fixed in place."
+      "details": "- The 110-ton, 10-foot-tall granite boulder was perched at the summit of Rollstone Hill until encroaching quarries endangered it in 1929.\n- Planners originally assumed the cracked boulder would simply crumble once its encircling iron band was removed, but it did not fall apart.\n- Workers had to use multiple blasts of black powder just to crack the rock into pieces small enough to transport.\n- Before demolition, lines and numbers were painted on the boulder and it was meticulously photographed and drawn so it could be rebuilt.\n- Stonemason J. Marc Leblanc struggled to reconstruct the boulder partly because passing streetcars jarred stones loose after placement.\n- After the city exhausted all funds for the project, the committee chose to discard the interior of the stone entirely.\n- The reconstructed boulder is only an exterior stone shell hooked together with iron rods and filled with poured concrete.\n- A commemorative plaque added in 1930 falsely claimed the rock came from Mt. Monadnock and was saved by popular subscription."
     }
   ],
   "facts_used": [
@@ -2467,6 +2497,14 @@
     {
       "fact": "when Cape Cod's village of Long Point, Massachusetts became a ghost town, its residents took their houses with them – by floating them across the harbor",
       "at": "2026-12-30T11:26:46+00:00"
+    },
+    {
+      "fact": "The gold elephant and tiger in Ayyappa's Thiruvabharanam boxes",
+      "at": "2026-12-31T11:14:24+00:00"
+    },
+    {
+      "fact": "the Missouri Department of Corrections believed that Cornealious Michael Anderson was in prison for 13 years, when he was actually living a normal life and raising a family",
+      "at": "2026-12-31T13:38:09+00:00"
     }
   ]
 }

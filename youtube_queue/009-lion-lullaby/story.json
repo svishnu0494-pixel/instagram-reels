@@ -179,5 +179,15 @@
    "text": "ఎవరది? మన బుజ్జి గురక! అయ్యో, సింహం పిల్ల మళ్లీ లేచింది!"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "Why Does the Lion Visit the Rabbit's House at Night? | Kids Story",
+   "description": "The big lion goes to the little rabbit's house every night. Minnu the squirrel and Bujji the bear find out why. A new original moral story for kids. Moral: learning what you don't know is never shameful."
+  },
+  "hi": {
+   "title": "शेर रात को खरगोश के घर क्यों जाता है? | बच्चों की कहानी",
+   "description": "बड़ा शेर हर रात नन्हे खरगोश के घर जाता है। गिलहरी मिन्नू और भालू बुज्जी वजह ढूँढते हैं। बच्चों के लिए नई मौलिक कहानी। सीख: जो नहीं आता, उसे सीखने में कोई शर्म नहीं।"
+  }
+ }
 }

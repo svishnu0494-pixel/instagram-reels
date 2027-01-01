@@ -20,7 +20,7 @@ from .weekly import IST, week
 
 STATE_FILE = ROOT / "state" / "weekly_review.json"  # follower totals of earlier weeks (public numbers)
 IG_METRICS = ["views", "reach", "saved", "shares", "likes", "comments", "reels_skip_rate", "ig_reels_avg_watch_time"]
-SLOT_KINDS = {8: "Devotional", 10: "Retro 90s", 14: "Family", 17: "Facts", 20: "Story"}
+SLOT_KINDS = {8: "Devotional", 10: "Retro 90s", 14: "Family", 17: "Facts", 19: "Facts", 20: "Story"}
 OUTLIER = 5  # a Reel with this many times the normal (median) views of the week
 HOOKS = ["curiosity (\"You are probably doing this wrong...\")", "the opposite of what people think (\"Stop doing this if...\")",
          "relatable (\"If you grew up in the 90s...\")", "a result (\"How he did this without...\")",

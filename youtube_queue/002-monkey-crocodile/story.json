@@ -205,5 +205,15 @@
    "text": "ఈ కథ నచ్చిందా? అయితే మీ స్నేహితులకి కూడా చెప్పండి! మళ్లీ ఇంకో మంచి కథతో కలుద్దాం!"
   }
  ],
- "playlist": "PLfz8Hmc63rao"
+ "playlist": "PLfz8Hmc63rao",
+ "translations": {
+  "en": {
+   "title": "Monkey and Crocodile: I Want Your Heart! | Moral Story for Kids",
+   "description": "A hungry crocodile, a clever monkey and a big trick by the river. A Panchatantra moral story for kids. Moral: stay calm in trouble, and never cheat a friend."
+  },
+  "hi": {
+   "title": "बंदर और मगरमच्छ: मुझे तुम्हारा दिल चाहिए! | बच्चों की कहानी",
+   "description": "भूखा मगरमच्छ, चतुर बंदर और नदी में एक चाल। बच्चों के लिए पंचतंत्र की कहानी। सीख: मुसीबत में शांत रहो, और दोस्त को कभी धोखा मत दो।"
+  }
+ }
 }
