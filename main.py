@@ -759,11 +759,14 @@ def voice_samples(cfg: dict) -> None:
     speaks it, into output/voices/ (workflow kind "voices"). To change that Reel's voice: facts_gemini_tts_voice."""
     from reels.voice import cleanup, synthesize_all
     out = ROOT / "output" / "voices"
-    for name in ("Puck", "Fenrir", "Sadachbia"):
+    own = ROOT / "voice_script.txt"  # one line per Reel line: only the facts voice reads it
+    lines = own.read_text(encoding="utf-8").split("\n") if own.exists() else []
+    lines = [x.strip() for x in lines if x.strip()] or VOICE_SAMPLE
+    for name in (cfg.get("facts_gemini_tts_voice", "Puck"),) if own.exists() else ("Puck", "Fenrir", "Sadachbia"):
         work = out / name
         work.mkdir(parents=True, exist_ok=True)
         try:
-            clips = synthesize_all(VOICE_SAMPLE, work, {**cfg, "gemini_tts_voice": name, "gemini_tts_retakes": 0,
+            clips = synthesize_all(lines, work, {**cfg, "gemini_tts_voice": name, "gemini_tts_retakes": 1 if own.exists() else 0,
                                                         "gemini_tts_styles": cfg.get("facts_gemini_tts_styles"),
                                                         "fallback_voice_provider": ""})
             joined = work / "joined.wav"
