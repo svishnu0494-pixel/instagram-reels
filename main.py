@@ -393,7 +393,11 @@ def make(cfg: dict, demo: bool = False, sample: bool = False, script_file: Path 
                     scenes = scene_prompts(cfg, script, (state.series() or {}).get("plan"))
                 except Exception as e:
                     print(f"WARNING: no scene descriptions ({e}); using photos.")
+        loop_end = bool(script.get("fact") and script.get("cta_added"))  # a fact ends on its first picture, not on a stock photo of app logos
         for i, l in enumerate(script["lines"]):
+            if loop_end and i == len(script["lines"]) - 1:
+                clips.append(clips[0])
+                continue
             if scenes and len(failed) < len(cfg.get("story_image_providers", ["gemini", "pollinations"])):
                 from reels.illustrate import illustrate
                 try:

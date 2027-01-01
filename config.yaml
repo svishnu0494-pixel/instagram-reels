@@ -31,11 +31,11 @@ facts_youtube_only: true     # Vishnu, 30 Dec: facts get views on YouTube; never
 facts_live_slots: [19]       # Vishnu, 31 Dec: a second daily Short at 7 PM; it never uses the temple questions in facts_ready/
 # The live fact (7 PM) only; the temple questions keep their own length and look.
 facts_live:
-  target_seconds: 20
+  target_seconds: 25
   max_seconds: 32
-  facts_lines: "5-6"
+  facts_lines: "6-7"
   transition_seconds: 0.25   # soft dissolve between pictures
-  end_hold_seconds: 1.5      # the last picture stays after the voice...
+  end_hold_seconds: 2.0      # the last picture stays after the voice...
   end_fade_seconds: 1.0      # ...while picture and music fade out
   video_kbps: 8000           # sharper picture (the 3500 limit is Instagram's, and this never goes there)
 facts_cta_line: "ఇలాంటి నిజాల కోసం ఫాలో అవ్వండి!"
@@ -50,7 +50,8 @@ facts_banned:                # told by hundreds of channels; an entry matches wh
    "honey spoil", "honey expire", "buffett", "compounding", "roopkund", "lepakshi", "ramappa", "brain percent",
    "brain sleep", "bermuda triangle", "taj mahal", "kohinoor", "antarctica blood falls", "tardigrade", "bananas radioactive",
    "eiffel summer", "cleopatra pyramid", "kailasa ellora", "konark", "padmanabhaswamy", "zero aryabhata",
-   "immortal jellyfish", "mawsynram", "kodinhi", "magnetic hill", "shani shingnapur", "jatinga"]
+   "immortal jellyfish", "mawsynram", "kodinhi", "magnetic hill", "shani shingnapur", "jatinga",
+   "rollstone boulder"]   # kept for Vishnu to film himself (1 Jan)
 # Voice for this Reel only: each part has its own delivery, so it doesn't sound flat.
 facts_gemini_tts_voice: "Puck"
 facts_gemini_tts_styles:
