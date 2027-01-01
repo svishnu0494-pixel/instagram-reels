@@ -15,6 +15,8 @@ line = nobody speaks. Voices are levelled; the tune is clearly heard and drops w
 --trim N:START:END keeps only that part of shot N (seconds), e.g. --trim 1:0:1.6.
 --crop N zooms shot N (1-based) on the centre-left, to hide a continuity slip in the background.
 --zoom N:1.12 zooms shot N on the centre, to hide a rough paper edge around a retro drawing.
+--quiet 21.5-23 nearly stops the tune between those seconds, just before the big moment (can be repeated).
+--hit 23:door_creak.wav:0.6 puts a real sound at that second (a file in sfx/ or a path, then loudness; can be repeated).
 caption.txt is written by hand next to it."""
 import subprocess
 import sys
@@ -25,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 44100
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def playful_music(path: Path, secs: float) -> None:
@@ -162,6 +165,12 @@ def main() -> None:
         k = args.index("--music"); level_music = float(args[k + 1]); del args[k:k + 2]
     if "--talk" in args:
         k = args.index("--talk"); says = Path(args[k + 1]).read_text(encoding="utf-8").splitlines(); del args[k:k + 2]
+    quiet, hits = [], []
+    while "--quiet" in args:  # --quiet 21.5-23: music almost stops here, so the next sound or line lands harder
+        k = args.index("--quiet"); quiet.append(tuple(float(x) for x in args[k + 1].split("-"))); del args[k:k + 2]
+    while "--hit" in args:  # --hit 23:thunder.wav:0.6 (second, a name in sfx/ or a path, loudness)
+        k = args.index("--hit"); t, f, g = args[k + 1].split(":"); del args[k:k + 2]
+        hits.append((float(t), Path(f) if Path(f).exists() else ROOT / "sfx" / f, float(g)))
     while "--trim" in args:
         k = args.index("--trim"); n, a, b = args[k + 1].split(":"); trim[int(n)] = (float(a), float(b)); del args[k:k + 2]
     while "--crop" in args:
@@ -208,16 +217,20 @@ def main() -> None:
                       f"apad,atrim=0:{b - a},afade=t=in:d=0.02,afade=t=out:st={b - a - 0.04}:d=0.04[a{i}]")
         cat += f"[v{i}][a{i}]"
     m = len(shots)
+    dips = "".join(f",volume='max(0.06,clip(max(({a}-t)/0.3,(t-{b})/0.6),0,1))':eval=frame" for a, b in quiet)
+    sounds = "".join(f";[{m + 1 + i}:a]aresample=44100,aformat=channel_layouts=stereo,volume={g},"
+                     f"adelay={int(t * 1000)}:all=1[h{i}]" for i, (t, _, g) in enumerate(hits))
     fc = (";".join(chains) + f";{cat}concat=n={m}:v=1:a=1[v][a];"
           f"[v]unsharp=5:5:0.6,eq=saturation=1.05,ass={tmp / 't.ass'}[vo];"
-          + (f"[a]volume=0.85,aresample=44100,asplit[ca][key];[{m}:a]volume={level_music}[mr];"
+          + (f"[a]volume=0.85,aresample=44100,asplit[ca][key];[{m}:a]volume={level_music}{dips}[mr];"
              "[mr][key]sidechaincompress=threshold=0.06:ratio=3:attack=60:release=500[mu];" if says else
-             f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4[mu];") +
-          "[ca][mu]amix=inputs=2:duration=first:normalize=0,"
+             f"[a]volume=0.85,aresample=44100[ca];[{m}:a]volume=0.4{dips}[mu];") + sounds.lstrip(";") + (";" if hits else "") +
+          "[ca][mu]" + "".join(f"[h{i}]" for i in range(len(hits))) + f"amix=inputs={2 + len(hits)}:duration=first:normalize=0,"
           f"volume={1.45 if says else 1},alimiter=limit=0.95[ao]")
     # Instagram refused a 25.8 MB, 87 s file (14 Dec), so long Reels get a lower ceiling (about 20 MB at 84 s)
     rate, buf = ("1900k", "3800k") if total > 60 else ("3M", "6M")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"), "-filter_complex", fc,
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-i", str(tmp / "music.wav"),
+                    *[x for _, f, _ in hits for x in ("-i", str(f))], "-filter_complex", fc,
                     "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", rate, "-bufsize", buf,
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
                     str(out_dir / "reel.mp4")], check=True)
