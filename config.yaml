@@ -50,7 +50,8 @@ facts_banned:                # told by hundreds of channels; an entry matches wh
    "honey spoil", "honey expire", "buffett", "compounding", "roopkund", "lepakshi", "ramappa", "brain percent",
    "brain sleep", "bermuda triangle", "taj mahal", "kohinoor", "antarctica blood falls", "tardigrade", "bananas radioactive",
    "eiffel summer", "cleopatra pyramid", "kailasa ellora", "konark", "padmanabhaswamy", "zero aryabhata",
-   "immortal jellyfish", "mawsynram", "kodinhi", "magnetic hill", "shani shingnapur", "jatinga"]
+   "immortal jellyfish", "mawsynram", "kodinhi", "magnetic hill", "shani shingnapur", "jatinga",
+   "rollstone boulder"]   # kept for Vishnu to film himself (1 Jan)
 # Voice for this Reel only: each part has its own delivery, so it doesn't sound flat.
 facts_gemini_tts_voice: "Puck"
 facts_gemini_tts_styles:

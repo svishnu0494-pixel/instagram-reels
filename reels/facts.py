@@ -228,7 +228,7 @@ def _passing(cfg: dict, facts: list[dict], stop: float) -> list[dict]:
 
 
 def pick_fact(cfg: dict) -> dict:
-    spare = state.load().get("facts_spare", [])
+    spare = [f for f in state.load().get("facts_spare", []) if not is_banned(f["fact"], cfg.get("facts_banned", []))]
     tried: list[str] = []
     stop = time.time() + 60 * float(cfg.get("facts_search_minutes", 12))
     for n in range(1 + int(cfg.get("facts_rounds", 3))):
