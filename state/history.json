@@ -773,6 +773,15 @@
       "slot": "2027-01-01 19:00",
       "youtube_id": "TAOVOMzX19U",
       "facebook_id": "2642989056126270"
+    },
+    {
+      "title": "The temple paying a chess debt",
+      "video": "output/20270102-0559-the-temple-paying-a-chess-debt",
+      "media_id": null,
+      "at": "2027-01-02T00:33:08+00:00",
+      "slot": "2027-01-02 06:00",
+      "youtube_id": "z2ZyIDNFC_4",
+      "facebook_id": "30343306178587461"
     }
   ],
   "series": null,
@@ -2519,6 +2528,10 @@
     {
       "fact": "the Missouri Department of Corrections believed that Cornealious Michael Anderson was in prison for 13 years, when he was actually living a normal life and raising a family",
       "at": "2026-12-31T13:38:09+00:00"
+    },
+    {
+      "fact": "Ambalappuzha palpayasam: a chess debt of rice to Krishna (legend)",
+      "at": "2027-01-02T00:33:37+00:00"
     }
   ]
 }
