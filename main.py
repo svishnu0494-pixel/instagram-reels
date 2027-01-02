@@ -830,7 +830,7 @@ def main() -> None:
         print(f"Published Reel, media id {media_id}")
         share_elsewhere(cfg, args.video.resolve(), caption)
     elif args.cmd == "voices":
-        from reels.tmp_voice import go; go(cfg)  # TEMPORARY, never merge
+        voice_samples(cfg)
     elif args.cmd == "story":
         story_text(cfg)
     elif args.cmd == "story-images":  # draw the next part's scenes ahead of time
