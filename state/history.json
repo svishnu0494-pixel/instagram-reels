@@ -790,6 +790,15 @@
       "at": "2027-01-02T08:20:35+00:00",
       "slot": "2027-01-02 14:00",
       "facebook_id": "2282408359327554"
+    },
+    {
+      "title": "Paris Bone Cabaret Story",
+      "video": "output/20270102-1938-paris-bone-cabaret-story",
+      "media_id": null,
+      "at": "2027-01-02T14:10:39+00:00",
+      "slot": "2027-01-02 19:00",
+      "youtube_id": "JnuvpFsNuMA",
+      "facebook_id": "2934713846930117"
     }
   ],
   "series": null,
@@ -2506,17 +2515,7 @@
       "facebook_id": "1714887177040262"
     }
   },
-  "facts_spare": [
-    {
-      "fact": "in order to save the Rollstone Boulder from being demolished, it was blown up",
-      "article": "Rollstone Boulder",
-      "search_en": "boulder blown up to save it",
-      "search_te": "రాయిని కాపాడటానికి పేల్చివేసిన విచిత్రం",
-      "telugu": 0,
-      "others": 0,
-      "details": "- The 110-ton, 10-foot-tall granite boulder was perched at the summit of Rollstone Hill until encroaching quarries endangered it in 1929.\n- Planners originally assumed the cracked boulder would simply crumble once its encircling iron band was removed, but it did not fall apart.\n- Workers had to use multiple blasts of black powder just to crack the rock into pieces small enough to transport.\n- Before demolition, lines and numbers were painted on the boulder and it was meticulously photographed and drawn so it could be rebuilt.\n- Stonemason J. Marc Leblanc struggled to reconstruct the boulder partly because passing streetcars jarred stones loose after placement.\n- After the city exhausted all funds for the project, the committee chose to discard the interior of the stone entirely.\n- The reconstructed boulder is only an exterior stone shell hooked together with iron rods and filled with poured concrete.\n- A commemorative plaque added in 1930 falsely claimed the rock came from Mt. Monadnock and was saved by popular subscription."
-    }
-  ],
+  "facts_spare": [],
   "facts_used": [
     {
       "fact": "the Paracas textiles found wrapped around 2,200 year old mummies show a winged shaman carrying a severed head by its hair",
@@ -2545,6 +2544,10 @@
     {
       "fact": "Ambalappuzha palpayasam: a chess debt of rice to Krishna (legend)",
       "at": "2027-01-02T00:33:37+00:00"
+    },
+    {
+      "fact": "patrons of the Cabaret du Néant (Cabaret of Nothingness) drank beverages in the \"Intoxication Hall\" , which had chandeliers made of human bones and coffin-shaped tables",
+      "at": "2027-01-02T14:11:06+00:00"
     }
   ]
 }
