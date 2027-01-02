@@ -790,6 +790,15 @@
       "at": "2027-01-02T08:20:35+00:00",
       "slot": "2027-01-02 14:00",
       "facebook_id": "2282408359327554"
+    },
+    {
+      "title": "Paris Bone Cabaret Story",
+      "video": "output/20270102-1938-paris-bone-cabaret-story",
+      "media_id": null,
+      "at": "2027-01-02T14:10:39+00:00",
+      "slot": "2027-01-02 19:00",
+      "youtube_id": "JnuvpFsNuMA",
+      "facebook_id": "2934713846930117"
     }
   ],
   "series": null,
@@ -2535,6 +2544,10 @@
     {
       "fact": "Ambalappuzha palpayasam: a chess debt of rice to Krishna (legend)",
       "at": "2027-01-02T00:33:37+00:00"
+    },
+    {
+      "fact": "patrons of the Cabaret du Néant (Cabaret of Nothingness) drank beverages in the \"Intoxication Hall\" , which had chandeliers made of human bones and coffin-shaped tables",
+      "at": "2027-01-02T14:11:06+00:00"
     }
   ]
 }
