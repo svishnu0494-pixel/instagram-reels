@@ -237,6 +237,8 @@ daily_plan:
   "2027-01-26 14:00": retro_queue/016-whose-hands
   "2027-01-27 14:00": family_queue/044-kongu-needa
   "2027-01-28 14:00": family_queue/043-squeaky-wheel
+  "2027-01-29 14:00": family_queue/045-natta-yatra   # own devotional song Reel (Vishnu, 2 Jan: yes)
+  "2027-02-20 14:00": family_queue/046-minuguru-deepam   # own Shiva song Reel, two weeks before Shivaratri, 6 March (Vishnu, 2 Jan: yes)
 # One-week trials: this slot makes another kind on these IST dates, then goes back by itself. `backup` is used if the queue
 # is empty. A story that is still running finishes first. 26 Dec, Vishnu: a second Chinni Reel at 8 PM instead of the story.
 slot_trials: []
